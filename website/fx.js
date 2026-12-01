@@ -11,6 +11,28 @@
       const img = new Image(); img.alt = ""; img.src = new URL("platforms/" + li.dataset.pf + ".svg", BASE); img.onload = () => { li.querySelector(".mark").prepend(img); li.classList.add("has-logo"); }; });
   }).catch(() => {});
 
+  // ---- Eigene Fotos: img/fotos.json nennt vorhandene Dateien (z. B. ["traeumen","bauen","teilen"]); sie ersetzen die Zeichnung in der jeweiligen Kachel ----
+  fetch(new URL("img/fotos.json", BASE)).then((r) => r.json()).then((list) => {
+    ["traeumen", "bauen", "teilen"].forEach((n, k) => { const art = document.querySelectorAll(".tri .art")[k]; if (!art || !list.includes(n)) return;
+      const img = new Image(); img.alt = ""; img.className = "foto"; img.src = new URL("img/" + n + ".jpg", BASE); img.onload = () => { art.prepend(img); art.classList.add("has-foto"); }; });
+  }).catch(() => {});
+
+  // ---- Lichtfaden: ein Lichtpunkt aus dem Hero begleitet durch die Seite; die Marken am Faden sind die Kapitel ----
+  const chapters = [...document.querySelectorAll("main > .story, main > section[id]:not(#partner)")].filter((s, i, a) => s.offsetHeight > 200 && a.indexOf(s) === i && !a.some((o) => o !== s && o.contains(s)));
+  if (chapters.length > 3 && document.body.classList.contains("home")) {
+    const rail = document.createElement("nav"); rail.className = "thread"; rail.setAttribute("aria-label", "Kapitel");
+    const label = (s) => { const e = s.querySelector(".eyebrow"); return e ? e.textContent.replace(/^\s*\d+\s*/, "").trim() : "imakio"; };
+    rail.innerHTML = '<i class="th-line"></i><i class="th-dot"></i><span class="th-now"></span>' + chapters.map((s, k) => `<a href="#${s.id || "top"}" style="--t:${(k / (chapters.length - 1) * 100).toFixed(2)}%"><span></span></a>`).join("");
+    document.body.appendChild(rail);
+    const dot = rail.querySelector(".th-dot"), now = rail.querySelector(".th-now"), marks = [...rail.querySelectorAll("a")]; let curCh = -1;
+    marks.forEach((a, k) => { a.addEventListener("mouseenter", () => (a.firstChild.textContent = label(chapters[k]))); a.addEventListener("focus", () => (a.firstChild.textContent = label(chapters[k])));
+      a.addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: chapters[k].getBoundingClientRect().top + scrollY, behavior: reduce ? "auto" : "smooth" }); }); });
+    const thread = () => { const y = scrollY + innerHeight * 0.4, tops = chapters.map((s) => s.getBoundingClientRect().top + scrollY); let k = 0; while (k < tops.length - 1 && y >= tops[k + 1]) k++;
+      const end = k < tops.length - 1 ? tops[k + 1] : document.documentElement.scrollHeight, p = (k + Math.min(1, Math.max(0, (y - tops[k]) / Math.max(1, end - tops[k]))) * (k < tops.length - 1 ? 1 : 0)) / (tops.length - 1);
+      rail.style.setProperty("--p", (p * 100).toFixed(2) + "%"); if (k !== curCh) { curCh = k; marks.forEach((a, n) => a.classList.toggle("on", n <= k)); const c = chapters[k].querySelector(".eyebrow .chap"); now.textContent = (c ? c.textContent + " · " : "") + label(chapters[k]); } };
+    addEventListener("scroll", thread, { passive: true }); addEventListener("resize", thread); thread(); setTimeout(thread, 1200);
+  }
+
   // ---- Lesefortschritt: feine Linie am oberen Rand ----
   const prog = document.createElement("i"); prog.className = "readbar"; prog.setAttribute("aria-hidden", "true"); document.body.appendChild(prog);
   const readP = () => { const max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; };
@@ -35,7 +57,7 @@
 
   // ---- Einblenden beim Scrollen: Überschriften gleiten hoch, Karten folgen gestaffelt ----
   const groups = [
-    ".facts .statline > div", ".manifest .center > *", ".tri article", ".journey .center > *", ".spark .wrap > *", ".ideasky .center > *", ".ways-head > *", ".flow-col, .flow-core", ".product-head > *", ".stage-shots", ".row-head", ".bento article", ".case",
+    ".facts .statline > div", ".manifest .center > *", ".tri article", ".journey .center > *", ".spark .wrap > *", ".ideasky .center > *", ".ways-head > *", ".wk", ".flow-col, .flow-core", ".product-head > *", ".stage-shots", ".row-head", ".bento article", ".case",
     ".usecases h2, .usecases .eyebrow", ".use", ".beta-box", ".prices .center > *", ".calc", ".price",
     ".post", ".faq > *", ".ring-stage > .center > *", ".numbers.strip > div", ".finale > *:not(.giant)"
   ];

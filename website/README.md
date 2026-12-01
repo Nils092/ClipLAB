@@ -46,3 +46,10 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Handschrift-Notizen und treibende Wörter sind aus; im Atelier lassen sie sich wieder zuschalten.
 - Der Atelier-Knopf ist für Besucher unsichtbar. Er erscheint über `imakio.de/?atelier=1` (wird im Browser gemerkt).
 - **Plattform-Logos:** offizielle SVG-Dateien nach `website/platforms/` legen (`youtube.svg`, `twitch.svg`, `kick.svg`, `tiktok.svg`, `instagram.svg`) und die Namen in `platforms/logos.json` eintragen, z. B. `["youtube","tiktok"]`. Die Kacheln zeigen dann das Logo statt des Buchstabens – ohne weitere Änderung am HTML.
+
+## Dezember II: kürzer, Abschnitt 08 neu, Lichtfaden
+
+- Abschnitt „Der Weg einer Idee" ist entfallen; Abschnitt 08 zeigt sechs Kacheln auf einen Blick statt der langen Scroll-Strecke.
+- Die Kacheln in 08 nutzen echte Bildschirmfotos aus `img/wege/` (ClipLab, Autopilot, Web-App, diese Website am Rechner und am Handy).
+- **Eigene Fotos für „Träumen / Bauen / Teilen":** `img/traeumen.jpg`, `img/bauen.jpg`, `img/teilen.jpg` ablegen und in `img/fotos.json` eintragen, z. B. `["traeumen","bauen","teilen"]`.
+- Lichtfaden am linken Rand (ab 1100 px Breite): Lichtpunkt wandert mit, Marken springen zu den Kapiteln.

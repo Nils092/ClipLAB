@@ -1547,3 +1547,50 @@ body:is([data-theme="blau"], [data-theme="silber"], [data-theme="eis"], [data-th
 .flow-col:last-child ul { margin-top: 2px; }
 @media (max-width: 860px) { .flow-col ul, .flow-col:last-child ul { grid-template-columns: minmax(0, 1fr); margin-top: 0; } .flow-col:last-child .pf .mark em, .pf .mark em { font-size: 19px; } .flow-col:last-child .pf b, .pf b { font-size: 15.5px; } .flow-col:last-child .pf b { margin-right: 0; } }
 .atelier-btn[hidden] { display: none !important; }
+
+/* ================= Kürzer, klarer, eigener (Dezember II) ================= */
+/* Übergänge: ein einziges, schlichtes Einblenden – kein Weichzeichner, kurzer Weg */
+.rv { opacity: 0; transform: translateY(12px); filter: none !important; transition: opacity .6s ease var(--d, 0ms), transform .6s var(--ease) var(--d, 0ms) !important; }
+.rv.in { opacity: 1; transform: none; }
+.section { padding-top: clamp(64px, 8vw, 112px); padding-bottom: clamp(64px, 8vw, 112px); }
+.readbar { display: none; } @media (max-width: 1099px) { .readbar { display: block; } }
+
+/* 08 – sechs Kacheln mit echten Bildern */
+.ways.section { border-top: 1px solid var(--line); }
+.ways-head { margin-bottom: clamp(28px, 4vw, 52px); }
+.wgrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.wk { grid-column: span 2; display: flex; flex-direction: column; border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 5%, var(--card)), var(--card)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; transition: border-color .3s ease, transform .3s var(--ease) !important; }
+.wk:hover { border-color: color-mix(in srgb, var(--acc) 70%, transparent); transform: translateY(-3px); }
+.wk-a { grid-column: span 4; grid-row: span 2; } .wk-b { grid-column: span 2; }
+.wpic { position: relative; display: block; margin: 12px 12px 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0B0B0D; aspect-ratio: 16 / 10; }
+.wk-a .wpic { flex: 1; aspect-ratio: auto; min-height: 300px; } .wk-b .wpic { aspect-ratio: 16 / 8; }
+.wpic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; transition: transform .8s var(--ease); }
+.wk:hover .wpic > img { transform: scale(1.03); }
+.wpic.tall > img { object-position: 50% 0; }
+.wph { position: absolute; right: 5%; bottom: -8%; width: 21%; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; border: 4px solid #1B1C20; box-shadow: 0 30px 60px -20px #000; transform: rotate(4deg); transition: transform .5s var(--ease); }
+.wph img { width: 100%; height: 100%; object-fit: cover; display: block; } .wk:hover .wph { transform: rotate(1deg) translateY(-8px); }
+.wpic.plus { display: grid; place-items: center; background: none; border-style: dashed; border-color: color-mix(in srgb, var(--ink) 28%, transparent); text-decoration: none; }
+.wpic.plus i { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font: 300 34px/1 var(--sans); font-style: normal; color: var(--bg); background: var(--acc); box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 60%, transparent); animation: ping2 2.4s ease-out infinite; }
+.wk .wcap { padding: 18px 22px 22px; } .wk .wcap h3 { font-size: clamp(22px, 2vw, 30px); margin: 12px 0 8px; } .wk-a .wcap h3 { font-size: clamp(30px, 3.2vw, 46px); }
+.wk .wcap p { font-size: 14.5px; }
+@media (max-width: 1000px) { .wgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk, .wk-b { grid-column: span 1; } .wk-a { grid-column: span 2; grid-row: auto; } .wk-a .wpic { min-height: 0; aspect-ratio: 16 / 10; flex: none; } }
+@media (max-width: 620px) { .wgrid { grid-template-columns: minmax(0, 1fr); } .wk, .wk-a, .wk-b { grid-column: auto; } .wph { width: 26%; } }
+@media (prefers-reduced-motion: reduce) { .wpic.plus i { animation: none; } }
+
+/* Eigene Fotos in den drei Kacheln der Idee */
+.tri .art.has-foto > :not(.foto) { display: none !important; } .tri .art .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Lichtfaden am linken Rand */
+.thread { display: none; }
+@media (min-width: 1100px) {
+  .thread { display: block; position: fixed; left: 26px; top: 50%; height: min(46vh, 380px); width: 14px; margin-top: calc(min(46vh, 380px) / -2); z-index: 30; }
+  .th-line { position: absolute; left: 6px; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, var(--acc) var(--p, 0%), color-mix(in srgb, var(--ink) 16%, transparent) var(--p, 0%)); }
+  .th-dot { position: absolute; left: 2px; top: var(--p, 0%); width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 35%, transparent), 0 0 18px 4px var(--acc); transition: top .25s linear; }
+  .th-now { position: absolute; left: 24px; top: var(--p, 0%); transform: translateY(-50%); white-space: nowrap; font: 500 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); transition: top .25s linear; pointer-events: none; }
+  .thread a { position: absolute; left: 0; top: var(--t); width: 14px; height: 14px; margin-top: -7px; display: grid; place-items: center; }
+  .thread a::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 30%, var(--bg)); transition: background .3s ease, transform .3s ease; }
+  .thread a.on::before { background: var(--acc); } .thread a:hover::before { transform: scale(1.8); background: var(--ink); }
+  .thread a span { position: absolute; left: 24px; white-space: nowrap; font: 500 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink); background: var(--bg); padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+  .thread a:hover span, .thread a:focus-visible span { opacity: 1; } .thread:hover .th-now { opacity: 0; }
+}
+@media (min-width: 1100px) and (max-width: 1560px) { .th-now { display: none; } }
