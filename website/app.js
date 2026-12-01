@@ -179,7 +179,7 @@
   // Traum-Schau im ersten Bild: ohne Scrollen findet sich der Schwarm reihum zu Figuren und zerstiebt wieder
   const fromLines = (c, sc) => P.map(() => { const [a, b] = c.ln[Math.floor(rnd() * c.ln.length)], t = rnd(), j = () => (rnd() - 0.5) * 0.03;
     return [(c.pts[a][0] + (c.pts[b][0] - c.pts[a][0]) * t) * sc + j(), (c.pts[a][1] + (c.pts[b][1] - c.pts[a][1]) * t) * sc + j(), j() * 3, 0.95]; });
-  const SHOW = [{ sh: bulb, spin: 0 }, { sh: fromLines(CONS[0], 9), spin: 0 }, { sh: globe, spin: 1, globe: 1 }, { sh: fromLines(CONS[1], 8.5), spin: 0 }, { sh: cube, spin: 1, cube: 1 }, { sh: fromLines(CONS[2], 10), spin: 0 }];
+  const SHOW = [{ sh: bulb, spin: 0 }, { sh: fromLines(CONS[0], 9), spin: 0 }, { sh: globe, spin: 1, globe: 1 }, { sh: fromLines(CONS[1], 8.5), spin: 0 }, { sh: cube, spin: 1, cube: 1 }];
   const CYCLE = 7.6;                                          // Sekunden je Figur: sammeln 1,7 · halten 3,1 · zerstieben 1,5 · Pause 1,3
   const tagBox = (x, y, a, l1, l2) => {                      // kleines Glas-Schild mit zwei Zeilen
     ctx.font = '500 13px Poppins, sans-serif'; const w = Math.max(ctx.measureText(l2).width, 90) + 24, hgt = 46;
@@ -266,7 +266,7 @@
         ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 120, y - 65); ctx.lineTo(x, y); ctx.stroke(); }
     }
     // Treibende Wörter
-    const wordA = 0.2 * (1 - sm(shown, 0.6, 1.6) * 0.6) * (1 - sm(shown, 2.6, 3.4) * 0.6);
+    const wordA = ("words" in document.body.dataset ? 0.2 : 0) * (1 - sm(shown, 0.6, 1.6) * 0.6) * (1 - sm(shown, 2.6, 3.4) * 0.6);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (const w of WORDS) {
       const y = ((w.y - T * w.v) % 1 + 1) % 1, edge = Math.sin(y * Math.PI), x = w.x * W + Math.sin(T * 0.2 + w.ph) * 26 - smx * 60 * w.s;
@@ -321,7 +321,9 @@
       ctx.strokeStyle = `rgba(${PC.line},${edgeA.toFixed(3)})`; ctx.lineWidth = 1; ctx.stroke();
     }
 
-    // Der Schwarm
+    // Der Schwarm (auf dunklem Grund additiv gemischt: überlagerte Punkte werden heller, wie echtes Licht)
+    const darkBg = !["morgen", "papier", "weiss"].includes(document.body.dataset.theme);
+    if (darkBg && !GLASS) ctx.globalCompositeOperation = "lighter";
     const A = shapes[seg], B = shapes[seg + 1];
     for (let i = 0; i < N; i++) {
       let a = A[i]; const b = B[i], p = P[i];
@@ -345,6 +347,7 @@
       ctx.fillStyle = `rgba(${PC.c[p.col]},${al.toFixed(3)})`; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, TAU); ctx.fill();
     }
 
+    ctx.globalCompositeOperation = "source-over";
     // Zusätze der übrigen Welt-Motive
     if (globeK > 0.02 && WM === "konst") {
       ctx.lineWidth = 1; ctx.beginPath(); for (const [a, b] of KLINKS) { ctx.moveTo(projX[a], projY[a]); ctx.lineTo(projX[b], projY[b]); }

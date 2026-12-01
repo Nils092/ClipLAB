@@ -1488,3 +1488,62 @@ body[data-theme="lime"] .pill:not(.ghost):not(.ghost-dark):hover { background: #
 /* Petrol: Anthrazit-Grund, weichere Karten */
 body[data-theme="petrol"] .sky .a1 { background: radial-gradient(closest-side, rgba(42,140,173,.28), rgba(42,140,173,0)); }
 body[data-theme="petrol"] .top, body[data-theme="petrol"] .top.on-light { background: linear-gradient(rgba(28,31,34,.9), rgba(28,31,34,0)); }
+
+/* ================= Feinschliff (Dezember): Silber als Grundfassung, ruhiger Hero, einheitliche Bewegung, Plattform-Logos ================= */
+:root { --ease: cubic-bezier(.22,.7,.2,1); }
+html { scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Verspieltes ist aus und nur noch im Atelier zuschaltbar */
+.scribble, .drift { display: none !important; }
+body[data-hand] .scribble { display: inline-block !important; } body[data-hand] .s-hero { display: block !important; } body[data-words] .drift { display: block !important; }
+body:is([data-theme="blau"], [data-theme="silber"], [data-theme="eis"], [data-theme="gold"], [data-theme="cyan"], [data-theme="elfenbein"], [data-theme="lime"], [data-theme="petrol"], [data-theme="weiss"]) .skychip { display: none; }
+
+/* Lesefortschritt */
+.readbar { position: fixed; left: 0; top: 0; z-index: 50; width: 100%; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+
+/* Hero: klare Hierarchie – Live-Hinweis, große Zeile, ein Satz, zwei Knöpfe */
+.livechip { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px; padding: 8px 14px 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink); text-decoration: none; font: 500 12px/1 var(--sans); letter-spacing: .01em; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color .3s var(--ease), background .3s var(--ease); animation: risein .9s var(--ease) both; }
+.livechip:hover { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.livechip i { width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; box-shadow: 0 0 0 0 rgba(61,220,132,.6); animation: livepulse 2.2s ease-out infinite; }
+.livechip b { font-weight: 500; color: var(--muted); transition: transform .3s var(--ease); } .livechip:hover b { transform: translateX(3px); color: var(--ink); }
+@keyframes livepulse { to { box-shadow: 0 0 0 9px rgba(61,220,132,0); } }
+.head[data-step="0"] .kicker { display: none; }
+.stage .head h1, .stage .head h2 { letter-spacing: -0.012em; }
+.stage .head p:not(.kicker) { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.6; max-width: 32em; }
+.stage .head .cta-row { margin-top: 26px; gap: 12px; }
+.stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 70%); z-index: 0; }
+.stage .heads, .stage .hud, .stage .scrollhint { z-index: 2; } .stage .hud { position: absolute; }
+.pill { transition: transform .3s var(--ease), box-shadow .3s var(--ease), background .3s var(--ease), color .3s var(--ease); }
+.pill:active { transform: translateY(0) scale(.98); }
+@media (prefers-reduced-motion: reduce) { .livechip, .livechip i { animation: none; } }
+
+/* Einheitliches Einblenden: kürzerer Weg, gleiche Kurve, ein Hauch Unschärfe */
+.rv { opacity: 0; transform: translateY(18px); filter: blur(6px); transition: opacity .9s var(--ease) var(--d, 0ms), transform .9s var(--ease) var(--d, 0ms), filter .9s var(--ease) var(--d, 0ms) !important; }
+.rv.in { opacity: 1; transform: none; filter: none; }
+.section h2, .ways-head h2 { text-wrap: balance; }
+.section { padding-top: clamp(84px, 11vw, 150px); padding-bottom: clamp(84px, 11vw, 150px); }
+.eyebrow { letter-spacing: .22em; }
+
+/* Karten: gleiche Rundung, feiner Lichtrand oben, ruhiger Hover */
+:is(.tri article, .bento article, .use, .price, .post, .calc-in, .calc-out, .case, .beta-box, .ways-stage, .starfield) { border-radius: 22px; }
+body:is([data-theme="blau"], [data-theme="silber"], [data-theme="eis"], [data-theme="gold"], [data-theme="cyan"], [data-theme="elfenbein"], [data-theme="lime"], [data-theme="petrol"]) :is(.tri article, .bento article, .use, .price, .post, .calc-in, .calc-out, .case, .pf, .ways-stage) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 5%, var(--card)), var(--card)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent); transition: border-color .4s var(--ease), box-shadow .4s var(--ease), transform .4s var(--ease); }
+body:is([data-theme="blau"], [data-theme="silber"], [data-theme="eis"], [data-theme="gold"], [data-theme="cyan"], [data-theme="elfenbein"], [data-theme="lime"], [data-theme="petrol"]) :is(.tri article, .bento article, .use, .price, .post):hover {
+  transform: translateY(-3px); border-color: color-mix(in srgb, var(--acc) 70%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent), 0 30px 60px -40px color-mix(in srgb, var(--acc) 80%, transparent); }
+
+/* Plattform-Fluss: große Kacheln, in denen das Logo wirklich zu sehen ist */
+@media (min-width: 861px) { .flow { grid-template-columns: minmax(0, 1.15fr) minmax(40px, .6fr) auto minmax(40px, .6fr) minmax(0, 1.15fr); } }
+.flow-col ul { grid-auto-rows: 64px; gap: 12px; } .flow-col:last-child ul { grid-auto-rows: 88px; }
+.beams { height: 292px; } @media (min-width: 861px) { .flow-core { margin-bottom: calc(146px - clamp(65px, 7vw, 85px)); } }
+.pf { gap: 16px; padding: 0 20px 0 10px; border-radius: 18px; }
+.flow-col:last-child .pf { padding: 0 10px 0 20px; }
+.pf .mark { width: 46px; height: 46px; border-radius: 13px; } .flow-col:last-child .pf .mark { width: 62px; height: 62px; border-radius: 17px; }
+.pf .mark img { inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); } .flow-col:last-child .pf .mark img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
+.pf.has-logo .mark em { display: none; }
+.pf .mark em { font-size: 20px; } .flow-col:last-child .pf .mark em { font-size: 26px; }
+.pf b { font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; } .flow-col:last-child .pf b { font-size: 17px; }
+@media (max-width: 860px) { .flow-col ul, .flow-col:last-child ul { grid-auto-rows: 60px; } .flow-col:last-child .pf .mark, .pf .mark { width: 42px; height: 42px; } .flow-col:last-child .pf { padding: 0 20px 0 10px; } }
+.flow-col:last-child ul { margin-top: 2px; }
+@media (max-width: 860px) { .flow-col ul, .flow-col:last-child ul { grid-template-columns: minmax(0, 1fr); margin-top: 0; } .flow-col:last-child .pf .mark em, .pf .mark em { font-size: 19px; } .flow-col:last-child .pf b, .pf b { font-size: 15.5px; } .flow-col:last-child .pf b { margin-right: 0; } }
+.atelier-btn[hidden] { display: none !important; }

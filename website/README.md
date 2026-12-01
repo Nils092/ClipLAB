@@ -39,3 +39,10 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - **Ideen-Himmel:** Einträge stehen in `ideen.json` (`text`, optional `text_en`, `name`, `ort`). Nur freigegebene Ideen eintragen.
 - **Plattform-Logos:** offizielle SVGs aus den Presse-Kits der Plattformen nach `platforms/` legen (`youtube.svg`, `twitch.svg`, `kick.svg`, `tiktok.svg`, `instagram.svg`) und in den Kacheln `.pf .mark` je ein `<img src="platforms/NAME.svg" alt="">` vor das `<em>` setzen – das Bild überdeckt dann den Buchstaben.
 - **Himmel nach Uhrzeit:** `fx.js` setzt `body[data-sky]` auf `morning`, `day`, `evening` oder `night`; die Farben dazu stehen am Ende von `style.css`.
+
+## Feinschliff Dezember 2026
+
+- Grundfassung ist jetzt **Schwarz · Blau · Silber** (`data-theme="silber"` am `<body>`), auch auf der ClipLab-Seite.
+- Handschrift-Notizen und treibende Wörter sind aus; im Atelier lassen sie sich wieder zuschalten.
+- Der Atelier-Knopf ist für Besucher unsichtbar. Er erscheint über `imakio.de/?atelier=1` (wird im Browser gemerkt).
+- **Plattform-Logos:** offizielle SVG-Dateien nach `website/platforms/` legen (`youtube.svg`, `twitch.svg`, `kick.svg`, `tiktok.svg`, `instagram.svg`) und die Namen in `platforms/logos.json` eintragen, z. B. `["youtube","tiktok"]`. Die Kacheln zeigen dann das Logo statt des Buchstabens – ohne weitere Änderung am HTML.

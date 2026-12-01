@@ -6,17 +6,21 @@
   const body = document.body, btn = document.getElementById("atelierBtn"), box = document.getElementById("atelier");
   if (!btn || !box) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DEF = { theme: "nacht", accent: "verlauf", font: "serif", fig: "punkte", world: "kugel", map: true, lower: false, illu: false, foto: false, split: false, big: false, tilt: false, cursor: false, sound: false };
+  const DEF = { theme: "silber", accent: "verlauf", font: "serif", fig: "punkte", world: "kugel", map: true, lower: false, words: false, hand: false, illu: false, foto: false, split: false, big: false, tilt: false, cursor: false, sound: false };
   let st = { ...DEF };
-  try { st = { ...DEF, ...JSON.parse(localStorage.getItem("imakio-atelier") || "{}") }; } catch (e) {}
+  // Gemerkt wird unter einem neuen Schlüssel, damit die neue Grundfassung (Silber) bei allen ankommt.
+  let owner = false;
+  try { owner = !!(localStorage.getItem("imakio-atelier") || localStorage.getItem("imakio-owner")); st = { ...DEF, ...JSON.parse(localStorage.getItem("imakio-atelier-2") || "{}") }; } catch (e) {}
   const q = new URLSearchParams(location.search);
-  if (q.get("atelier") === "0") { btn.hidden = true; }
+  // Der Knopf erscheint nur, wenn das Atelier in diesem Browser schon einmal benutzt wurde oder die Adresse ?atelier=1 trägt – Besucher sehen ihn nicht.
+  if (q.get("atelier") === "1") { owner = true; try { localStorage.setItem("imakio-owner", "1"); } catch (e) {} }
+  if (!owner || q.get("atelier") === "0") { btn.hidden = true; }
 
   const apply = () => {
     Object.entries(st).forEach(([k, v]) => { if (typeof v === "boolean") { v ? (body.dataset[k] = "") : delete body.dataset[k]; } else body.dataset[k] = v; });
     box.querySelectorAll("input").forEach((i) => { i.checked = i.type === "radio" ? st[i.name] === i.value : !!st[i.name]; });
     const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = { nacht: "#06071A", morgen: "#FFF1E4", tiefsee: "#03202A", papier: "#F4EEDF", blau: "#050505", weiss: "#FFFFFF", silber: "#050505", eis: "#04060C", gold: "#05070F", cyan: "#030508", elfenbein: "#070707", lime: "#050505", petrol: "#1C1F22" }[st.theme];
-    try { localStorage.setItem("imakio-atelier", JSON.stringify(st)); } catch (e) {}
+    try { localStorage.setItem("imakio-atelier-2", JSON.stringify(st)); } catch (e) {}
   };
   box.addEventListener("change", (e) => { const i = e.target; st[i.name] = i.type === "radio" ? i.value : i.checked; apply(); if (i.name === "sound" && i.checked) chime(660); });
   const open = (on) => { box.hidden = !on; btn.setAttribute("aria-expanded", String(on)); body.classList.toggle("atelier-open", on); if (on) box.querySelector("input:checked, input").focus({ preventScroll: true }); };

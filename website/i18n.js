@@ -16,6 +16,7 @@
     ['.head[data-step="4"] .kicker', "05 · Live"], ['.head[data-step="4"] h2', "And suddenly <em>it’s</em> there."], ['.head[data-step="4"] > p:not(.kicker)', "With its own address and real people using it. The next dream is already waiting."],
     ['.head[data-step="4"] .pill', "See the projects →"],
     [".phases li", "Dream"], [".phases li", "Spark"], [".phases li", "World"], [".phases li", "Build"], [".phases li", "Live"],
+    [".livechip span", "Project 01 is live: ClipLab"],
     [".scrollhint", "Scroll"], ["#heroHint", "move your mouse ✦"], [".marquee .eyebrow", "Partners &amp; friends from Mainz"],
     // Manifest
     ["#idee .eyebrow", '<span class="chap">06</span>The idea behind imakio'], ["#idee-t", "A workshop <em>for daydreams.</em>"],

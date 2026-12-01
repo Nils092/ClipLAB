@@ -3,6 +3,18 @@
 (() => {
   "use strict";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const BASE = new URL(".", (document.currentScript && document.currentScript.src) || location.href);
+
+  // ---- Plattform-Logos: platforms/logos.json nennt die vorhandenen Dateien (z. B. ["youtube","tiktok"]); jede ersetzt den Buchstaben in ihrer Kachel ----
+  fetch(new URL("platforms/logos.json", BASE)).then((r) => r.json()).then((list) => {
+    document.querySelectorAll(".pf[data-pf]").forEach((li) => { if (!list.includes(li.dataset.pf)) return;
+      const img = new Image(); img.alt = ""; img.src = new URL("platforms/" + li.dataset.pf + ".svg", BASE); img.onload = () => { li.querySelector(".mark").prepend(img); li.classList.add("has-logo"); }; });
+  }).catch(() => {});
+
+  // ---- Lesefortschritt: feine Linie am oberen Rand ----
+  const prog = document.createElement("i"); prog.className = "readbar"; prog.setAttribute("aria-hidden", "true"); document.body.appendChild(prog);
+  const readP = () => { const max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; };
+  addEventListener("scroll", readP, { passive: true }); addEventListener("resize", readP); readP();
 
   // ---- Hero-Überschrift: jedes Wort bekommt seinen eigenen Auftritt ----
   const splitHero = () => { const h1 = document.querySelector('.head[data-step="0"] h1'); if (!h1 || h1.querySelector(".w")) return; let i = 0;
