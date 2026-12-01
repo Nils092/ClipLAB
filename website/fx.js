@@ -33,6 +33,32 @@
     addEventListener("scroll", thread, { passive: true }); addEventListener("resize", thread); thread(); setTimeout(thread, 1200);
   }
 
+  const gid = (id) => document.getElementById(id);
+  // ---- Idee einreichen: Dialog; der Text geht über WhatsApp oder das Mailprogramm raus ----
+  const dlg = gid("ideaDlg");
+  if (dlg && dlg.showModal) {
+    const form = gid("ideaForm"), done = gid("ideaDone"), txt = gid("ideaText");
+    const en = () => document.documentElement.lang === "en";
+    document.addEventListener("click", (e) => { const a = e.target.closest("[data-idea]"); if (!a) return; e.preventDefault();
+      form.hidden = false; done.hidden = true; if (a.dataset.idea === "spark" && gid("sparkLine")) txt.value = (en() ? "What if " : "Was wäre, wenn ") + gid("sparkLine").textContent.replace(/^…\s*/, "");
+      dlg.showModal(); txt.focus(); });
+    const msg = () => { if (!form.reportValidity()) return null; const n = gid("ideaName").value.trim(), o = gid("ideaOrt").value.trim();
+      return (en() ? "Hi imakio, I have an idea:" : "Hallo imakio, ich habe eine Idee:") + "\n\n" + txt.value.trim() + (n || o ? "\n\n– " + [n, o].filter(Boolean).join(", ") : ""); };
+    const sent = () => { form.hidden = true; done.hidden = false; gid("ideaOk").focus(); };
+    gid("ideaWa").addEventListener("click", () => { const m = msg(); if (!m) return; open("https://wa.me/4915110526767?text=" + encodeURIComponent(m), "_blank", "noopener"); sent(); });
+    gid("ideaMail").addEventListener("click", () => { const m = msg(); if (!m) return; location.href = "mailto:info@imakio.de?subject=" + encodeURIComponent(en() ? "Idea for imakio" : "Idee für imakio") + "&body=" + encodeURIComponent(m); sent(); });
+    gid("ideaX").addEventListener("click", () => dlg.close()); gid("ideaOk").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  }
+
+  // ---- Handy-Leiste: erscheint nach dem Hero, verschwindet am Kontakt-Abschnitt ----
+  const dock = gid("dock"), kontakt = gid("kontakt");
+  if (dock) { const dk = () => dock.classList.toggle("show", scrollY > innerHeight * 0.9 && (!kontakt || kontakt.getBoundingClientRect().top > innerHeight * 0.7)); addEventListener("scroll", dk, { passive: true }); dk(); }
+
+  // ---- Lichtkegel: Karten leuchten dort auf, wo der Zeiger ist ----
+  if (matchMedia("(hover: hover)").matches) document.querySelectorAll(".wk, .tri article, .pf, .post, .numbers div").forEach((c) => { c.classList.add("spot");
+    c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }); });
+
   // ---- Lesefortschritt: feine Linie am oberen Rand ----
   const prog = document.createElement("i"); prog.className = "readbar"; prog.setAttribute("aria-hidden", "true"); document.body.appendChild(prog);
   const readP = () => { const max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; };

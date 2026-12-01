@@ -1594,3 +1594,41 @@ body:is([data-theme="blau"], [data-theme="silber"], [data-theme="eis"], [data-th
   .thread a:hover span, .thread a:focus-visible span { opacity: 1; } .thread:hover .th-now { opacity: 0; }
 }
 @media (min-width: 1100px) and (max-width: 1560px) { .th-now { display: none; } }
+
+/* ================= Dezember III: Idee-Dialog, Handy-Leiste, Lichtkegel, bewegte Bilder ================= */
+.idea { width: min(560px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--line); border-radius: 26px; color: var(--ink); background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 7%, var(--card)), var(--card)); box-shadow: 0 60px 120px -40px #000, 0 0 0 1px color-mix(in srgb, var(--acc) 25%, transparent), 0 0 90px -20px color-mix(in srgb, var(--acc) 60%, transparent); overflow: visible; }
+.idea[open] { animation: ideain .45s var(--ease); } @keyframes ideain { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+.idea::backdrop { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.idea form, .idea-done { position: relative; padding: clamp(24px, 5vw, 38px); }
+.idea h2 { font-size: clamp(30px, 5vw, 44px); margin: 10px 0 22px; }
+.idea-x { position: absolute; right: 14px; top: 14px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.idea-l { display: block; margin: 0 0 7px; font: 500 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.idea :is(textarea, input) { width: 100%; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--ink); font: 400 16px/1.5 var(--sans); resize: vertical; transition: border-color .2s ease, box-shadow .2s ease; }
+.idea :is(textarea, input):focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 22%, transparent); }
+.idea-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; } @media (max-width: 480px) { .idea-row { grid-template-columns: 1fr; } }
+.idea-send { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; } .idea-send .pill { cursor: pointer; }
+.idea-note { margin: 14px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.idea-done { text-align: center; } .idea-done[hidden], .idea form[hidden] { display: none; }
+.idea-done i { display: block; font-style: normal; font-size: 46px; color: var(--acc); animation: donepop .8s var(--ease); text-shadow: 0 0 40px var(--acc); } @keyframes donepop { from { transform: scale(.2) rotate(-90deg); opacity: 0; } }
+.idea-done p { color: var(--muted); margin: 0 0 22px; }
+
+.dock { display: none; }
+@media (max-width: 760px) {
+  .dock { display: flex; gap: 8px; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 35; padding: 7px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 20px 50px -20px #000; transform: translateY(140%); transition: transform .45s var(--ease); }
+  .dock.show { transform: none; }
+  .dock-idea { flex: 1; display: grid; place-items: center; height: 46px; border-radius: 999px; background: var(--ink); color: var(--bg); text-decoration: none; font: 600 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+  .dock-wa { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #25D366; color: #06210F; }
+  body:has(.atelier-btn:not([hidden])) .dock { right: 120px; }
+}
+
+/* Lichtkegel auf Karten */
+.spot { position: relative; isolation: isolate; }
+.spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0; transition: opacity .35s ease;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--acc) 22%, transparent), transparent 62%); mix-blend-mode: screen; }
+.spot:hover::after { opacity: 1; }
+
+/* Bilder leben: langsame Kamerafahrt im großen ClipLab-Bild, Seitenbilder scrollen beim Überfahren */
+.wk-a .wpic > img { width: 118%; max-width: none; animation: pan 26s ease-in-out infinite alternate; } @keyframes pan { to { transform: translateX(-15%); } }
+.wk-a:hover .wpic > img { transform: none; animation-play-state: paused; }
+.wpic.tall > img { height: auto; transition: transform 5s ease-in-out; } .wk:hover .wpic.tall > img { transform: translateY(calc(-100% + 220px)); }
+@media (prefers-reduced-motion: reduce) { .wk-a .wpic > img, .idea[open], .idea-done i { animation: none; } }

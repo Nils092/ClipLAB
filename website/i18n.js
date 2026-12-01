@@ -16,6 +16,9 @@
     ['.head[data-step="4"] .kicker', "05 · Live"], ['.head[data-step="4"] h2', "And suddenly <em>it’s</em> there."], ['.head[data-step="4"] > p:not(.kicker)', "With its own address and real people using it. The next dream is already waiting."],
     ['.head[data-step="4"] .pill', "See the projects →"],
     [".phases li", "Dream"], [".phases li", "Spark"], [".phases li", "World"], [".phases li", "Build"], [".phases li", "Live"],
+    [".idea-eye", "Submit an idea"], ["#ideaT", "What should <em>get built?</em>"], ['label[for="ideaText"]', "Your idea in a sentence or two"], ['label[for="ideaName"]', "Your name"], ['label[for="ideaOrt"]', "City (if you like)"],
+    ["#ideaWa", "Send via WhatsApp"], ["#ideaMail", "Send via e-mail"], ["#ideaNote", "WhatsApp or your mail app opens with the finished text – you send it yourself."],
+    [".idea-done-t", "Thanks. <em>We’ll be in touch.</em>"], [".idea-done-p", "As soon as your message reaches us, we’ll take a look."], ["#ideaOk", "Close"], [".dock-idea", "Submit an idea"],
     [".livechip span", "Project 01 is live: ClipLab"],
     [".scrollhint", "Scroll"], ["#heroHint", "move your mouse ✦"], [".marquee .eyebrow", "Partners &amp; friends from Mainz"],
     // Manifest
