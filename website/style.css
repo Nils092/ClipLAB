@@ -1654,3 +1654,10 @@ section[data-chap].seen::after { animation: chapin 2.4s var(--ease) both; } @key
 section[data-chap] > * { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { section[data-chap]::after { opacity: .4; transform: none; animation: none; } }
 @media (max-width: 760px) { .wish { justify-content: center !important; width: 100%; } }
+
+/* Auftakt: solange body.opening gesetzt ist, steht nur der Name im Hero; danach blendet alles weich ein */
+.intro { display: none; }
+body.home :is(.top, .heads, .hud, .scrollhint, .thread, .dock, .atelier-btn, .readbar) { transition: opacity 1s ease, transform 1s var(--ease); }
+body.opening { overflow: hidden; }
+body.opening :is(.top, .heads, .hud, .scrollhint, .thread, .dock, .atelier-btn, .readbar) { opacity: 0 !important; pointer-events: none; transition: none; }
+body.opening .heads { transform: translateY(16px); }
