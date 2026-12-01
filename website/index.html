@@ -23,7 +23,7 @@
 <link rel="preload" href="fonts/bodoni-moda-800.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/poppins-500.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/caveat-600.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=202612011800">
+<link rel="stylesheet" href="style.css?v=202612011830">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"Organization","@id":"https://imakio.de/#org","name":"imakio","url":"https://imakio.de/","logo":"https://imakio.de/logo/imakio-icon-weiss-1024.png","email":"info@imakio.de","address":{"@type":"PostalAddress","addressLocality":"Mainz","addressCountry":"DE"},"slogan":"I make it."},
@@ -33,6 +33,7 @@
 </script>
 </head>
 <body class="home" data-theme="silber" data-map>
+<script>/* Auftakt: einmal je Besuch zeichnet sich das Logo, dann öffnet sich die Seite */try{if(!sessionStorage.getItem("imakio-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("imakio-intro","1");var d=document.createElement("div");d.className="intro";d.setAttribute("aria-hidden","true");d.innerHTML="<span>i<b>mak</b>io</span>";document.body.appendChild(d);setTimeout(function(){d.remove()},2100)}}catch(e){}</script>
 <div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i><i class="dawn"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
 <a class="skip" href="#idee">Zum Inhalt springen</a>
 <header class="top gutter">
@@ -64,6 +65,7 @@
             <a class="pill" href="#kontakt" data-idea>Idee einreichen</a>
             <a class="pill ghost" href="#bauen">Was wir bauen</a>
           </div>
+          <form class="wish" id="wish" autocomplete="off"><label for="wishIn">Tipp ein Wort – die Lichter bauen es.</label><span><input id="wishIn" maxlength="14" placeholder="Rakete" enterkeyhint="go"><button type="submit" aria-label="Zeigen">→</button></span></form>
         </div>
         <div class="head" data-step="1">
           <p class="kicker">02 · Funke</p>
@@ -109,44 +111,44 @@
     <p class="eyebrow center">Partner &amp; Freunde aus Mainz</p>
     <div class="track">
       <div class="lane">
-        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
       </div>
       <div class="lane" aria-hidden="true">
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
       </div>
       <div class="lane" aria-hidden="true">
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
-        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011800" alt="" onerror="this.remove()"><span>Content Hero</span></a>
+        <a tabindex="-1" class="pl color" href="https://www.content-hero.io" target="_blank" rel="noopener"><img src="partner/content-hero.svg?v=202612011830" alt="" onerror="this.remove()"><span>Content Hero</span></a>
         <a tabindex="-1" class="pl" href="https://adlethic.com" target="_blank" rel="noopener"><img src="partner/adlethic.png" alt="" onerror="this.remove()"><span>Adlethic</span></a>
         <a tabindex="-1" class="pl color" href="#" data-partner="ecowise"><img src="partner/ecowise.png?v=2" alt="" onerror="this.remove()"><span>EcoWise</span></a>
       </div>
@@ -423,10 +425,10 @@
   </div>
 </footer>
 
-<script src="nav.js?v=202612011800"></script>
-<script src="i18n.js?v=202612011800"></script>
-<script src="app.js?v=202612011800"></script>
-<script src="fx.js?v=202612011800"></script>
-<script src="atelier.js?v=202612011800"></script>
+<script src="nav.js?v=202612011830"></script>
+<script src="i18n.js?v=202612011830"></script>
+<script src="app.js?v=202612011830"></script>
+<script src="fx.js?v=202612011830"></script>
+<script src="atelier.js?v=202612011830"></script>
 </body>
 </html>

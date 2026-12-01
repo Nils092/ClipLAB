@@ -180,6 +180,22 @@
   const fromLines = (c, sc) => P.map(() => { const [a, b] = c.ln[Math.floor(rnd() * c.ln.length)], t = rnd(), j = () => (rnd() - 0.5) * 0.03;
     return [(c.pts[a][0] + (c.pts[b][0] - c.pts[a][0]) * t) * sc + j(), (c.pts[a][1] + (c.pts[b][1] - c.pts[a][1]) * t) * sc + j(), j() * 3, 0.95]; });
   const SHOW = [{ sh: bulb, spin: 0 }, { sh: fromLines(CONS[0], 9), spin: 0 }, { sh: globe, spin: 1, globe: 1 }, { sh: fromLines(CONS[1], 8.5), spin: 0 }, { sh: cube, spin: 1, cube: 1 }];
+  // Ideen-Maschine: bekannte Wörter rufen eine Figur, alles andere schreiben die Lichtpunkte als Wort
+  let wish = null;
+  const KEY = [[/rakete|rocket|start|mond|moon|space/, () => SHOW[3]], [/herz|heart|liebe|love/, () => ({ sh: fromLines(CONS[CONS.length - 1], 9), spin: 0 })], [/flieger|flug|plane|reise|travel/, () => SHOW[1]],
+    [/welt|world|erde|earth|globe|global/, () => SHOW[2]], [/würfel|wuerfel|cube|baukasten|bauen|build|lego/, () => SHOW[4]], [/idee|idea|licht|light|lampe|bulb/, () => SHOW[0]]];
+  const fromText = (word) => {
+    const c = document.createElement("canvas"), g = c.getContext("2d"), fs = 120; g.font = `700 ${fs}px Poppins, sans-serif`;
+    const tw = Math.ceil(g.measureText(word).width) + 20; c.width = tw; c.height = fs * 1.5; g.font = `700 ${fs}px Poppins, sans-serif`; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(word, 10, c.height / 2);
+    const d = g.getImageData(0, 0, c.width, c.height).data, lit = []; for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 128) lit.push([x, y]);
+    if (!lit.length) return null;
+    const sc0 = Math.min(W * (mobile ? 0.36 : 0.2), H * (mobile ? 0.19 : 0.225)), half = Math.min(2.6, W * 0.44 / sc0, tw / fs * 0.62), u = half * 2 / tw;
+    return P.map(() => { const [x, y] = lit[Math.floor(rnd() * lit.length)]; return [(x - tw / 2) * u + (rnd() - 0.5) * 0.02, (y - c.height / 2) * u + (rnd() - 0.5) * 0.02, (rnd() - 0.5) * 0.08, 0.95]; });
+  };
+  window.imakioWish = (raw) => { const word = String(raw || "").trim().slice(0, 14); if (!word || reduce) return false;
+    const hit = KEY.find(([re]) => re.test(word.toLowerCase())); let show = hit ? hit[1]() : null;
+    if (!show) { const sh = fromText(word); if (!sh) return false; show = { sh, spin: 0 }; }
+    wish = { show, t0: T }; return true; };
   const CYCLE = 7.6;                                          // Sekunden je Figur: sammeln 1,7 · halten 3,1 · zerstieben 1,5 · Pause 1,3
   const tagBox = (x, y, a, l1, l2) => {                      // kleines Glas-Schild mit zwei Zeilen
     ctx.font = '500 13px Poppins, sans-serif'; const w = Math.max(ctx.measureText(l2).width, 90) + 24, hgt = 46;
@@ -228,7 +244,9 @@
     const scale = Math.min(W * (mobile ? 0.36 : 0.2), H * (mobile ? 0.19 : 0.225));
     const k = Math.min(3.999, shown), seg = Math.floor(k), t = k - seg;
     // Traum-Schau: läuft nur ganz oben, blendet beim Scrollen aus
-    const ct0 = (T + CYCLE - 1.0) % CYCLE, show = SHOW[Math.floor((T + CYCLE - 1.0) / CYCLE - 1 + SHOW.length * 99) % SHOW.length];
+    let ct0 = (T + CYCLE - 1.0) % CYCLE; let show = SHOW[Math.floor((T + CYCLE - 1.0) / CYCLE - 1 + SHOW.length * 99) % SHOW.length];
+    // Ideen-Maschine: ein getipptes Wort hat Vorrang vor der Schau (sammeln 1,2 s · halten · zerstieben 1,5 s)
+    if (wish) { const wt = T - wish.t0; if (wt > 10.5) wish = null; else { show = wish.show; ct0 = wt < 1.2 ? wt / 1.2 * 1.7 : wt < 9 ? 3 : 4.8 + (wt - 9); } }
     const autoRaw = reduce ? 0 : (ct0 < 1.7 ? ct0 / 1.7 : ct0 < 4.8 ? 1 : ct0 < 6.3 ? 1 - (ct0 - 4.8) / 1.5 : 0) * (T > 0.6 ? 1 : 0);
     const auto = autoRaw * (1 - sm(shown, 0.04, 0.5));
     const dreamK = (1 - sm(shown, 0.15, 1)) * (1 - ease(auto) * 0.85);

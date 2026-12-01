@@ -19,6 +19,7 @@
     [".idea-eye", "Submit an idea"], ["#ideaT", "What should <em>get built?</em>"], ['label[for="ideaText"]', "Your idea in a sentence or two"], ['label[for="ideaName"]', "Your name"], ['label[for="ideaOrt"]', "City (if you like)"],
     ["#ideaWa", "Send via WhatsApp"], ["#ideaMail", "Send via e-mail"], ["#ideaNote", "WhatsApp or your mail app opens with the finished text – you send it yourself."],
     [".idea-done-t", "Thanks. <em>We’ll be in touch.</em>"], [".idea-done-p", "As soon as your message reaches us, we’ll take a look."], ["#ideaOk", "Close"], [".dock-idea", "Submit an idea"],
+    ['label[for="wishIn"]', "Type a word – the lights will build it."],
     [".livechip span", "Project 01 is live: ClipLab"],
     [".scrollhint", "Scroll"], ["#heroHint", "move your mouse ✦"], [".marquee .eyebrow", "Partners &amp; friends from Mainz"],
     // Manifest

@@ -1632,3 +1632,25 @@ body:is([data-theme="blau"], [data-theme="silber"], [data-theme="eis"], [data-th
 .wk-a:hover .wpic > img { transform: none; animation-play-state: paused; }
 .wpic.tall > img { height: auto; transition: transform 5s ease-in-out; } .wk:hover .wpic.tall > img { transform: translateY(calc(-100% + 220px)); }
 @media (prefers-reduced-motion: reduce) { .wk-a .wpic > img, .idea[open], .idea-done i { animation: none; } }
+
+/* ================= Dezember IV: Ideen-Maschine, Auftakt, Kapitelzahl ================= */
+.wish { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); animation: risein 1s var(--ease) .3s both; }
+.stage .head .wish { justify-content: inherit; } .stage .head[data-step="0"] .wish { justify-content: center; }
+.wish span { display: inline-flex; align-items: center; padding: 4px 4px 4px 16px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 5%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color .25s ease, box-shadow .25s ease; }
+.wish span:focus-within { border-color: var(--acc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 20%, transparent), 0 0 40px -8px var(--acc); }
+.wish input { width: 9.5em; border: 0; outline: 0; background: none; color: var(--ink); font: 500 16px/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.wish input::placeholder { color: color-mix(in srgb, var(--ink) 38%, transparent); }
+.wish button { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--acc); color: #fff; font-size: 16px; cursor: pointer; transition: transform .25s var(--ease); } .wish button:hover { transform: translateX(2px); }
+@media (max-width: 760px) { .wish label { display: none; } .wish { margin-top: 14px; } .wish input { width: 12em; } }
+
+.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #050505; pointer-events: none; animation: introout .7s var(--ease) 1.25s both; }
+.intro span { font: 700 clamp(44px, 8vw, 92px)/1 var(--sans); letter-spacing: -0.04em; color: #fff; background: linear-gradient(90deg, #fff 50%, transparent 50%) 100% 0 / 200% 100% no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: introwrite .8s var(--ease) .15s both; }
+.intro b { font-weight: 700; position: relative; } .intro b::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.12em; height: .09em; background: #2F6BFF; box-shadow: 0 0 24px #2F6BFF; transform: scaleX(0); transform-origin: 0 50%; animation: introline .5s var(--ease) .75s both; }
+@keyframes introwrite { to { background-position: 0 0; } } @keyframes introline { to { transform: scaleX(1); } } @keyframes introout { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
+
+section[data-chap] { position: relative; overflow: clip; }
+section[data-chap]::after { content: attr(data-chap); position: absolute; right: -0.04em; top: -0.12em; z-index: 0; pointer-events: none; font: 800 clamp(180px, 34vw, 520px)/1 var(--display); letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 22%, transparent); opacity: 0; transform: translateY(40px); }
+section[data-chap].seen::after { animation: chapin 2.4s var(--ease) both; } @keyframes chapin { 0% { opacity: 0; transform: translateY(40px); } 30% { opacity: 1; -webkit-text-stroke-color: var(--acc); } 100% { opacity: .5; transform: none; } }
+section[data-chap] > * { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { section[data-chap]::after { opacity: .4; transform: none; animation: none; } }
+@media (max-width: 760px) { .wish { justify-content: center !important; width: 100%; } }

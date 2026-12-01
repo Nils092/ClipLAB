@@ -53,3 +53,11 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Die Kacheln in 08 nutzen echte Bildschirmfotos aus `img/wege/` (ClipLab, Autopilot, Web-App, diese Website am Rechner und am Handy).
 - **Eigene Fotos für „Träumen / Bauen / Teilen":** `img/traeumen.jpg`, `img/bauen.jpg`, `img/teilen.jpg` ablegen und in `img/fotos.json` eintragen, z. B. `["traeumen","bauen","teilen"]`.
 - Lichtfaden am linken Rand (ab 1100 px Breite): Lichtpunkt wandert mit, Marken springen zu den Kapiteln.
+
+## Dezember III/IV
+
+- **Idee einreichen** öffnet einen Dialog (drei Felder); gesendet wird über WhatsApp oder das Mailprogramm des Besuchers, ohne Server.
+- **Handy-Leiste** unten mit „Idee einreichen" und WhatsApp.
+- **Ideen-Maschine** im Hero: ein getipptes Wort wird von den Lichtpunkten geschrieben; Wörter wie Rakete, Herz, Welt, Flieger, Würfel, Idee rufen die passende Figur (`KEY` in `app.js`).
+- **Auftakt:** einmal je Besuch zeichnet sich das Logo (Inline-Skript direkt nach `<body>`).
+- **Kapitelzahl** blendet groß hinter den Abschnitten 06 bis 11 auf.

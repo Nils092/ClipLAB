@@ -55,6 +55,16 @@
   const dock = gid("dock"), kontakt = gid("kontakt");
   if (dock) { const dk = () => dock.classList.toggle("show", scrollY > innerHeight * 0.9 && (!kontakt || kontakt.getBoundingClientRect().top > innerHeight * 0.7)); addEventListener("scroll", dk, { passive: true }); dk(); }
 
+  // ---- Ideen-Maschine im Hero ----
+  const wishF = gid("wish");
+  if (wishF) { const EX = { de: ["Rakete", "Mainz", "Herz", "Welt", "Mut", "Baukasten"], en: ["Rocket", "Mainz", "Heart", "World", "Brave", "Build"] }; let n = 0; const inp = gid("wishIn");
+    wishF.addEventListener("submit", (e) => { e.preventDefault(); const list = EX[document.documentElement.lang === "en" ? "en" : "de"], w = inp.value.trim() || list[n++ % list.length];
+      if (window.imakioWish && window.imakioWish(w)) { scrollTo({ top: 0, behavior: "smooth" }); inp.value = ""; inp.placeholder = list[n % list.length]; inp.blur(); } }); }
+
+  // ---- Kapitelzahl: blendet groß hinter der Überschrift auf, wenn der Abschnitt ins Bild kommt ----
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }), { threshold: 0.25 });
+    document.querySelectorAll("section").forEach((s) => { const c = s.querySelector(".eyebrow .chap"); if (c) { s.dataset.chap = c.textContent.trim(); io.observe(s); } }); }
+
   // ---- Lichtkegel: Karten leuchten dort auf, wo der Zeiger ist ----
   if (matchMedia("(hover: hover)").matches) document.querySelectorAll(".wk, .tri article, .pf, .post, .numbers div").forEach((c) => { c.classList.add("spot");
     c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }); });
