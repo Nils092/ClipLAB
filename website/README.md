@@ -61,3 +61,10 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - **Ideen-Maschine** im Hero: ein getipptes Wort wird von den Lichtpunkten geschrieben; Wörter wie Rakete, Herz, Welt, Flieger, Würfel, Idee rufen die passende Figur (`KEY` in `app.js`).
 - **Auftakt:** einmal je Besuch zeichnet sich das Logo (Inline-Skript direkt nach `<body>`).
 - **Kapitelzahl** blendet groß hinter den Abschnitten 06 bis 11 auf.
+
+## Dezember V: Aufbau nach Vorbild (scarelo.io, crayo.ai, adlethic.com)
+
+- Abschnitt 06: Kontrast „Die Schublade → Die Werkstatt".
+- Abschnitt 08: 30-Sekunden-Check (zwei Fragen, Ergebnis füllt das Ideen-Formular vor).
+- Abschnitt 10: Fragen & Antworten statt der drei „Demnächst"-Beiträge (Blog bleibt im Menü).
+- Abschnitt 11: drei Schritte „Was nach dem Einreichen passiert".

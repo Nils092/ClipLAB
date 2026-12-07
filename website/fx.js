@@ -40,7 +40,7 @@
     const form = gid("ideaForm"), done = gid("ideaDone"), txt = gid("ideaText");
     const en = () => document.documentElement.lang === "en";
     document.addEventListener("click", (e) => { const a = e.target.closest("[data-idea]"); if (!a) return; e.preventDefault();
-      form.hidden = false; done.hidden = true; if (a.dataset.idea === "spark" && gid("sparkLine")) txt.value = (en() ? "What if " : "Was wäre, wenn ") + gid("sparkLine").textContent.replace(/^…\s*/, "");
+      form.hidden = false; done.hidden = true; if (a.dataset.prefill) txt.value = a.dataset.prefill; if (a.dataset.idea === "spark" && gid("sparkLine")) txt.value = (en() ? "What if " : "Was wäre, wenn ") + gid("sparkLine").textContent.replace(/^…\s*/, "");
       dlg.showModal(); txt.focus(); });
     const msg = () => { if (!form.reportValidity()) return null; const n = gid("ideaName").value.trim(), o = gid("ideaOrt").value.trim();
       return (en() ? "Hi imakio, I have an idea:" : "Hallo imakio, ich habe eine Idee:") + "\n\n" + txt.value.trim() + (n || o ? "\n\n– " + [n, o].filter(Boolean).join(", ") : ""); };
@@ -64,6 +64,19 @@
   // ---- Kapitelzahl: blendet groß hinter der Überschrift auf, wenn der Abschnitt ins Bild kommt ----
   if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }), { threshold: 0.25 });
     document.querySelectorAll("section").forEach((s) => { const c = s.querySelector(".eyebrow .chap"); if (c) { s.dataset.chap = c.textContent.trim(); io.observe(s); } }); }
+
+  // ---- 30-Sekunden-Check: zwei Fragen, ein Weg ----
+  const quiz = gid("quiz");
+  if (quiz) { const steps = [...quiz.querySelectorAll(".quiz-step")], bar = quiz.querySelector(".quiz-bar i"), ans = [];
+    const R = { de: { web: ["Web-App", "Ein Werkzeug im Browser: ohne Installation, am Rechner wie auf dem Handy."], app: ["Mobile App", "Eine App für die Hosentasche, für iOS und Android."], auto: ["Automatisierung", "Ein Programm, das die Handgriffe im Hintergrund übernimmt."], open: ["Erzähl sie uns", "Den passenden Weg finden wir gemeinsam – du brauchst nur den Einfall."],
+        who: { ich: "für dich selbst", team: "für dein Team", alle: "für alle da draußen" }, lead: "Dein Weg: ", pre: (w, p) => `Weg: ${w} · gedacht ${p}\n\nMeine Idee: ` },
+      en: { web: ["Web app", "A tool in the browser: no install, on desktop and phone alike."], app: ["Mobile app", "An app for your pocket, for iOS and Android."], auto: ["Automation", "A program that takes over the routine work in the background."], open: ["Just tell us", "We’ll find the right way together – all you need is the spark."],
+        who: { ich: "for yourself", team: "for your team", alle: "for everyone out there" }, lead: "Your way: ", pre: (w, p) => `Way: ${w} · meant ${p}\n\nMy idea: ` } };
+    const show = (n) => { steps.forEach((s, k) => s.classList.toggle("on", k === n)); bar.style.transform = `scaleX(${n / 2})`; };
+    quiz.addEventListener("click", (e) => { const b = e.target.closest(".quiz-opts button"); if (b) { const n = +b.closest(".quiz-step").dataset.q; ans[n] = b.dataset.v;
+        if (n === 1) { const L = R[document.documentElement.lang === "en" ? "en" : "de"], w = L[ans[0]]; gid("quizWay").innerHTML = L.lead + "<em>" + w[0] + "</em>"; gid("quizTxt").textContent = w[1]; gid("quizGo").dataset.prefill = L.pre(w[0], L.who[ans[1]]); }
+        show(n + 1); }
+      if (e.target.closest("#quizAgain")) show(0); }); show(0); }
 
   // ---- Lichtkegel: Karten leuchten dort auf, wo der Zeiger ist ----
   if (matchMedia("(hover: hover)").matches) document.querySelectorAll(".wk, .tri article, .pf, .post, .numbers div").forEach((c) => { c.classList.add("spot");
