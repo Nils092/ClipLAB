@@ -93,7 +93,7 @@
       if (ch.nodeType === 3) { const frag = document.createDocumentFragment(); ch.textContent.split(/(\s+)/).forEach((part) => { if (!part) return; if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
           const sp = document.createElement("span"); sp.className = "w"; sp.style.setProperty("--i", i++); sp.textContent = part; frag.appendChild(sp); }); node.replaceChild(frag, ch); }
       else if (ch.nodeType === 1 && ch.tagName === "EM") { ch.classList.add("w"); ch.style.setProperty("--i", i++); } }); };
-    wrap(h1); };
+    wrap(h1); h1.querySelectorAll(".w").forEach((w) => w.addEventListener("animationend", () => w.classList.add("done"), { once: true })); };   // danach ohne eigene Ebene: sonst flimmern Umlautpunkte über der Zeile
   splitHero(); addEventListener("langchange", () => setTimeout(splitHero, 0));
 
   // ---- Kopfzeile: schrumpft zur Glas-Leiste, sobald gescrollt wird ----

@@ -505,7 +505,8 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     time += dt * 0.62; shown += (progress() - shown) * Math.min(1, dt * 1.9); smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
     fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 2.9); rise = 1 - Math.pow(1 - r0, 3);
     drift = 7 * (1 - Math.exp(-time * 0.009)) * (1 - sm(shown, 1.0, 2.6));   // langsames Gleiten, das vor der Stadt ausläuft
-    if (!sea && !seaDone && shown > 0.5 && shown < 1.5 && rise > 0.98) { seaDone = true; seaStart(shown); }   // einmal je Besuch, sobald der See im Frühling erreicht ist
+    if (!sea && shown < 0.08) seaDone = false;                                                                   // zurück am Anfang: die Szene ist wieder scharf
+    if (!sea && !seaDone && shown > 0.45 && shown < 1.6 && rise > 0.98) { seaDone = true; seaStart(shown); }   // einmal je Durchlauf, sobald der See im Frühling erreicht ist
     if (sea && (seaT += dt) > 9) sea = null; body.classList.toggle("sea", !!sea && seaT < 7.2);
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
