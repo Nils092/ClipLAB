@@ -6,7 +6,7 @@
   const body = document.body, btn = document.getElementById("atelierBtn"), box = document.getElementById("atelier");
   if (!btn || !box) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DEF = { theme: "silber", accent: "verlauf", font: "serif", fig: "punkte", world: "kugel", map: true, lower: false, words: false, hand: false, illu: false, foto: false, split: false, big: false, tilt: false, cursor: false, sound: false };
+  const DEF = { theme: "silber", accent: "verlauf", font: "serif", fig: "punkte", world: "kugel", map: true, land3d: true, lower: false, words: false, hand: false, illu: false, foto: false, split: false, big: false, tilt: false, cursor: false, sound: false };
   let st = { ...DEF };
   // Gemerkt wird unter einem neuen Schlüssel, damit die neue Grundfassung (Silber) bei allen ankommt.
   let owner = false;

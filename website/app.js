@@ -239,7 +239,7 @@
     if (!dragging) { userRot += vel; vel *= 0.93; }
     smx += (mx - smx) * Math.min(1, dt * 4); smy += (my - smy) * Math.min(1, dt * 4);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const PC = theme(), GLASS = document.body.dataset.fig === "glas";
+    const SCAPE = document.body.classList.contains("scape"), PC = theme(), GLASS = document.body.dataset.fig === "glas";
 
     const lightBg = document.body.dataset.theme === "morgen" || document.body.dataset.theme === "papier";
     ctx.globalCompositeOperation = "source-over";
@@ -249,10 +249,12 @@
     // Traum-Schau: läuft nur ganz oben, blendet beim Scrollen aus
     let ct0 = (T + CYCLE - 1.0) % CYCLE; let show = SHOW[Math.floor((T + CYCLE - 1.0) / CYCLE - 1 + SHOW.length * 99) % SHOW.length];
     // Ideen-Maschine: ein getipptes Wort hat Vorrang vor der Schau (sammeln 1,2 s · halten · zerstieben 1,5 s)
-    if (wish) { const wt = T - wish.t0; const hold = wish.hold || 9; if (wt > hold + 1.5) wish = null; else { show = wish.show; ct0 = wt < 1.2 ? wt / 1.2 * 1.7 : wt < hold ? 3 : 4.8 + (wt - hold);
+    if (wish) { if (wish.intro && !wish.w0) wish.w0 = now; const wt = wish.intro ? (now - wish.w0) / 1000 : T - wish.t0, hold = wish.hold || 9; if (wish.intro && wt > hold + 0.35) document.body.classList.remove("opening"); // Auftakt läuft nach echter Uhr, die Seite blendet erst danach ein
+      if (wt > hold + 1.5) wish = null; else { show = wish.show; ct0 = wt < 1.2 ? wt / 1.2 * 1.7 : wt < hold ? 3 : 4.8 + (wt - hold);
       if (wish.intro) { const ik = ease(wt < hold ? 1 : Math.max(0, 1 - (wt - hold) / 1.5)); cy += (H * 0.47 - cy) * ik; scale *= 1 + (mobile ? 0.1 : 0.12) * ik; } } }  // Auftakt: der Name steht groß in der Bildmitte
     const autoRaw = reduce ? 0 : (ct0 < 1.7 ? ct0 / 1.7 : ct0 < 4.8 ? 1 : ct0 < 6.3 ? 1 - (ct0 - 4.8) / 1.5 : 0) * (T > 0.6 || (wish && wish.intro) ? 1 : 0);
     const auto = autoRaw * (1 - sm(shown, 0.04, 0.5));
+    window.imakioStory = { auto: ease(auto) };                 // die 3D-Landschaft (landscape.js) leuchtet mit, wenn eine Figur steht
     const dreamK = (1 - sm(shown, 0.15, 1)) * (1 - ease(auto) * 0.85);
     const globeK = Math.max(sm(shown, 1.35, 2) * (1 - sm(shown, 2.25, 2.95)), show.globe ? ease(auto) : 0), liveK = sm(shown, 3.1, 4);
     const turn = Math.max(sm(shown, 1.1, 1.9), show.spin ? ease(auto) : 0);   // Kugel und Würfel drehen sich; alles andere wiegt nur sanft
@@ -266,7 +268,7 @@
 
     // Weltkarte im Hintergrund: immer ein Hauch, im Welt-Kapitel deutlicher; Orte pulsieren auf der Karte
     if ("map" in document.body.dataset) {
-      const m = worldMap(PC), mx0 = (W - m.mw) / 2 - smx * 22, my0 = H * (mobile ? 0.3 : 0.47) - m.mh / 2 - smy * 14, mapA = 0.06 + 0.22 * globeK * (WM === "kugel" ? 0.5 : 1);
+      const m = worldMap(PC), mx0 = (W - m.mw) / 2 - smx * 22, my0 = H * (mobile ? 0.3 : 0.47) - m.mh / 2 - smy * 14, mapA = (SCAPE ? 0 : 0.06) + (SCAPE ? 0.13 : 0.22) * globeK * (WM === "kugel" ? 0.5 : 1);
       ctx.globalAlpha = mapA; ctx.drawImage(m.c, mx0, my0, m.mw, m.mh); ctx.globalAlpha = 1;
       if (globeK > 0.05) PLACES.forEach((pl, pi) => { const x = mx0 + (pl[1] + 180) / 360 * m.mw, y = my0 + (90 - pl[0]) / 180 * m.mh / 0.9, pu = (T * 0.5 + pi * 0.13) % 1;
         ctx.strokeStyle = `rgba(${PC.line},${((1 - pu) * 0.6 * globeK).toFixed(3)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 2 + pu * 14, 0, TAU); ctx.stroke();
@@ -275,7 +277,7 @@
 
     // Hintergrundsterne (funkeln, leichter Parallax) – verblassen, je weiter es Richtung "Live" geht
     const starA = 1 - sm(shown, 2.6, 4) * 0.5;
-    for (const s of STARS) {
+    if (!SCAPE) for (const s of STARS) {
       const a = (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(T * s.tw + s.ph))) * 0.7 * starA;
       ctx.fillStyle = `rgba(${PC.ink},${a.toFixed(3)})`;
       ctx.beginPath(); ctx.arc(s.x * W - smx * 40 * s.d, s.y * H - smy * 30 * s.d, s.r, 0, TAU); ctx.fill();
@@ -324,10 +326,10 @@
     // Erdkugel: zarter Rand
     if (globeK > 0.01 && WM === "kugel") { const R = scale * 0.95;
       const at = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.32);                     // Atmosphäre: weicher Lichtsaum außen
-      at.addColorStop(0, `rgba(${PC.halo[0]},${(0.38 * globeK).toFixed(3)})`); at.addColorStop(1, `rgba(${PC.halo[0]},0)`);
+      at.addColorStop(0, `rgba(${PC.halo[0]},${((SCAPE ? 0.15 : 0.38) * globeK).toFixed(3)})`); at.addColorStop(1, `rgba(${PC.halo[0]},0)`);
       ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.32, 0, TAU); ctx.fill();
       const gg = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.45, R * 0.05, cx, cy, R);         // Körper: Licht von oben links, Nachtseite unten rechts
-      gg.addColorStop(0, `rgba(${PC.halo[0]},${(0.32 * globeK).toFixed(3)})`); gg.addColorStop(0.6, `rgba(${PC.halo[0]},${(0.10 * globeK).toFixed(3)})`); gg.addColorStop(1, `rgba(0,0,0,${(0.35 * globeK).toFixed(3)})`);
+      gg.addColorStop(0, `rgba(${PC.halo[0]},${((SCAPE ? 0.12 : 0.32) * globeK).toFixed(3)})`); gg.addColorStop(0.6, `rgba(${PC.halo[0]},${(0.10 * globeK).toFixed(3)})`); gg.addColorStop(1, `rgba(0,0,0,${((SCAPE ? 0.6 : 0.35) * globeK).toFixed(3)})`);
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = gg; ctx.fill();
       ctx.strokeStyle = `rgba(${PC.line},${(0.45 * globeK).toFixed(3)})`; ctx.lineWidth = 1; ctx.stroke();
       ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();                          // zwei feine Breitenkreise für Halt

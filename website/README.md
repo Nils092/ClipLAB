@@ -68,3 +68,11 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Abschnitt 08: 30-Sekunden-Check (zwei Fragen, Ergebnis füllt das Ideen-Formular vor).
 - Abschnitt 10: Fragen & Antworten statt der drei „Demnächst"-Beiträge (Blog bleibt im Menü).
 - Abschnitt 11: drei Schritte „Was nach dem Einreichen passiert".
+
+## 3D-Landschaft im Hero (`landscape.js`)
+
+- WebGL2 ohne Bibliothek und ohne Bilddateien: Gelände, Schatten, Wasser, Himmel und Stadt werden auf der Grafikkarte berechnet. Die Kamera folgt dem Scrollen (`KEY`: Höhe, Neigung, Weg je Kapitel).
+- Kapitel: Mondnacht am Bergsee → Funke erhellt das Tal → über die Gipfel → Bausteine werden zur Stadt → Sonnenaufgang.
+- Farben kommen aus `--acc` und `--bg` der Farbwelt. Helle Farbwelten zeigen den bisherigen Hintergrund.
+- Auflösung passt sich der Bildrate an; bei zu schwacher Grafik oder ohne WebGL2 erscheint der bisherige Hintergrund. „Bewegung reduzieren" zeigt Standbilder je Scrollstand.
+- Schalter im Atelier: „3D-Landschaft im Hero". Zum Testen: `?scape=1` erzwingt sie, `?scape=0` schaltet sie aus.
