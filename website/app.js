@@ -51,7 +51,7 @@
     const r = story.getBoundingClientRect();
     const total = story.offsetHeight - innerHeight;
     const p = clamp01(-r.top / Math.max(1, total));
-    progress = p * 4;
+    progress = document.body.classList.contains("scape") ? Math.min(4, p * 4.5) : p * 4;   // mit Landschaft bleibt das letzte Bild eine Weile stehen
     const step = Math.min(4, Math.max(0, Math.round(progress - 0.1)));
     heads.forEach((h, i) => h.classList.toggle("on", i === step));
     phases.forEach((li, i) => li.classList.toggle("on", i <= step));

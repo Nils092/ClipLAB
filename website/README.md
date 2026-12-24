@@ -78,3 +78,4 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Auflösung passt sich der gemessenen Rechenzeit an; bei zu schwacher Grafik oder ohne WebGL2 erscheint der bisherige Hintergrund. „Bewegung reduzieren" zeigt Standbilder je Scrollstand.
 - Schalter im Atelier: „3D-Landschaft im Hero". Zum Testen: `?scape=1` erzwingt sie, `?scape=0` schaltet sie aus.
 - Tempo: Scrollweg je Kapitel in `style.css` (`body.scape .story`), Kameraträgheit (`dt * 1.9`) und Eigenbewegung (`dt * 0.62`) in `landscape.js`.
+- Farbstärke der hellen Jahreszeiten: `uGrade` in `landscape.js` (0 = grau, 1 = volle Farbe, aktuell 0,40). Verkehr auf der Brücke und Boote: Geschwindigkeiten im Abschnitt „Verkehr" bzw. `MOVE`.
