@@ -216,23 +216,26 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   // Schnittstelle für Tests: einzelnes Bild an fester Stelle rendern
   if (force) window.imakioScape = { shot(p, t = 12) { this.hold = true; time = t; rise = fade = 1; drift = 0.13 * t * 0; cityZ = KEY[3][2] + 1; body.classList.add("scape"); render(p); }, hold: false };
 
-  // ---- Lauf: nur solange der Hero zu sehen ist; Auflösung folgt der gemessenen Bildrate ----
-  let vis = true, last = 0, slow = 0, frames = 0, still = -1, lost = false;
+  // ---- Lauf: nur solange der Hero zu sehen ist; Auflösung folgt der gemessenen Rechenzeit ----
+  let vis = true, last = 0, frames = 0, still = -1, lost = false;
   new IntersectionObserver((es) => { vis = es[0].isIntersecting; }).observe(stage);
   cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; body.classList.remove("scape"); });
+  const px = new Uint8Array(4);
   function loop(now) {
     if (lost) return; requestAnimationFrame(loop); if (window.imakioScape && window.imakioScape.hold) return;
     const on = wanted(); body.classList.toggle("scape", on); if (!vis || !on) { last = 0; return; }
-    const raw = last ? (now - last) / 1000 : 0.016, dt = Math.min(0.05, raw); last = now;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
     if (reduce) { const p = Math.round(progress() * 40) / 40, k = p + "|" + key + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + body.dataset.theme; if (k === still) return; still = k; fade = rise = 1; time = 12; cityZ = KEY[3][2] + 1; render(p); return; }
     time += dt; shown += (progress() - shown) * Math.min(1, dt * 4.2); smx += (mx - smx) * Math.min(1, dt * 2.6); smy += (my - smy) * Math.min(1, dt * 2.6);
     fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 3.4); rise = 1 - Math.pow(1 - r0, 3);
     drift += dt * 0.17 * (1 - sm(shown, 1.9, 2.3)); if (shown < 2.28) cityZ = KEY[3][2] + drift + 1;
-    render(shown);
-    if (++frames <= 20) { slow = 0.016; return; }
-    slow = slow * 0.93 + Math.min(raw, 0.25) * 0.07; if (frames % 40) return;
-    if (slow > 0.024 && q0 > 0.45) { q0 = Math.max(0.45, q0 * (slow > 0.045 ? 0.65 : 0.82)); slow = 0.016; }
-    else if (slow > 0.06 && !force) { lost = true; body.classList.remove("scape"); }   // selbst klein gerechnet zu langsam: Landschaft aus
+    const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
+    if (probe) gl.finish();
+    render(shown); if (!probe) return;
+    // Echte Rechenzeit eines Bildes messen (nicht die Bildrate: verborgene oder gedrosselte Fenster sähen sonst wie schwache Grafik aus)
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const ms = performance.now() - t0; if (frames === 12) return;
+    if (ms > 15 && q0 > 0.45) { q0 = Math.max(0.45, q0 * (ms > 32 ? 0.65 : 0.82)); frames = 12; }
+    else if (ms > 60 && !force) { lost = true; body.classList.remove("scape"); }     // selbst klein gerechnet zu langsam: Landschaft aus
   }
   requestAnimationFrame(loop);
 })();
