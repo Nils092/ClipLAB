@@ -1714,3 +1714,6 @@ body.scape .stage .pill.ghost { background: color-mix(in srgb, var(--bg) 45%, tr
 @media (max-width: 760px) { body.scape .stage::after { background: radial-gradient(130% 62% at 50% 68%, color-mix(in srgb, var(--bg) 72%, transparent), transparent 100%); } }
 /* Ruhigeres Tempo: mehr Scrollweg je Kapitel, sobald die Landschaft läuft */
 body.scape .story { height: 600vh; } @media (max-width: 860px) { body.scape .story { height: 480vh; } }
+/* Finale: Hafen und Brücke scheinen klarer durch, der Text bekommt dafür einen eigenen weichen Schatten */
+body.scape .stage::after { transition: opacity 1s ease; } body.scape .stage:has(.head[data-step="4"].on)::after { opacity: .55; }
+body.scape .stage .head :is(h1, h2, p) { text-shadow: 0 2px 26px color-mix(in srgb, var(--bg) 75%, transparent), 0 0 3px color-mix(in srgb, var(--bg) 45%, transparent); }

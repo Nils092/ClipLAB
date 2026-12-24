@@ -245,6 +245,7 @@
     ctx.globalCompositeOperation = "source-over";
     const cx = W / 2 - smx * 26; let cy = H * (mobile ? 0.29 : 0.31) - smy * 16;
     let scale = Math.min(W * (mobile ? 0.36 : 0.2), H * (mobile ? 0.19 : 0.225));
+    if (SCAPE) { const lk = sm(shown, 3.35, 4); cy += (H * (mobile ? 0.2 : 0.17) - cy) * lk; scale *= 1 - 0.46 * lk; }   // zum Schluss gibt der Baukasten den Blick auf Stadt, Hafen und Brücke frei
     const k = Math.min(3.999, shown), seg = Math.floor(k), t = k - seg;
     // Traum-Schau: läuft nur ganz oben, blendet beim Scrollen aus
     let ct0 = (T + CYCLE - 1.0) % CYCLE; let show = SHOW[Math.floor((T + CYCLE - 1.0) / CYCLE - 1 + SHOW.length * 99) % SHOW.length];
