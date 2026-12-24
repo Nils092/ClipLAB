@@ -80,3 +80,4 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Tempo: Scrollweg je Kapitel in `style.css` (`body.scape .story`), Kameraträgheit (`dt * 1.9`) und Eigenbewegung (`dt * 0.62`) in `landscape.js`.
 - Farbstärke der hellen Jahreszeiten: `uGrade` in `landscape.js` (0 = einfarbig blau, 1 = volle Farbe, aktuell 0,07). Verkehr auf der Brücke und Boote: Geschwindigkeiten im Abschnitt „Verkehr" bzw. `MOVE`.
 - Stadt: Straßenraster 0,36 × 0,40; Wahrzeichen über `land(...)`, Höhenverteilung über `core` (Downtown, Midtown, Gegenufer).
+- Wal und Delfine: einmalige Sequenz (`seaStart` in `landscape.js`), startet, sobald beim Scrollen der See im Frühling erreicht ist (Scrollstand 0,5 bis 1,5), und dauert rund 7 Sekunden. Währenddessen tritt die Überschrift zurück (`body.sea`).

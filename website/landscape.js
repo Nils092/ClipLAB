@@ -210,11 +210,39 @@ void main(){ if(uClip>.5&&w.y<0.) discard; vec3 N=normalize(n), v=w-uC; float di
 void main(){ float z=aP.z; vec3 P=aP; float ef=1.; if(aR.w>.5){ float u=mod(aP.x+uTime*aR.x+4.2,8.4)-4.2; P.x=u; P.y=deck(u)+aP.y; z=38.+aP.z; ef=smoothstep(4.2,3.9,abs(u)); } else if(aR.x!=0.) z=33.4+mod(aP.z-33.4+uTime*aR.x,15.6); vec4 p=vec4(xc(z)+P.x,P.y*uFlip,z,1.); gl_Position=uM*p; float on=smoothstep(aR.y,aR.y+.12,uBuild); if(aR.z>0.) on*=.25+.75*smoothstep(.75,1.,sin(uTime*1.3+aR.z*40.));
   float s=aQ.w*uPx/gl_Position.w; gl_PointSize=clamp(s,1.6,46.); c=aQ.rgb*on*ef*(1.-.62*uDawn)*min(1.,s*s/2.6)*exp(-gl_Position.w*.045); }`,
         COMMON + `in vec3 c; out vec4 o; void main(){ vec2 q=gl_PointCoord*2.-1.; float d=dot(q,q); if(d>1.) discard; o=vec4(c*(pow(1.-d,3.)*.55+smoothstep(.10,.0,d)),1.); }`),
+      // Meerestiere: Delfine folgen ihrer Sprungbahn (der Körper biegt sich mit), der Wal dreht sich als Ganzes
+      fauna: prog(COMMON + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aQ; uniform mat4 uM; uniform float uFlip,uCy; uniform vec4 uA,uB; out vec3 w,n,ln,lp; out float fin;
+void main(){ float S=uB.y, hd=uA.z; vec3 fw=vec3(sin(hd),0.,cos(hd)), sd=vec3(cos(hd),0.,-sin(hd)); vec3 p=aP*S, m=aN, q, nn;
+  if(uB.x<.5){ float tau=uA.w+p.z/.95; vec2 T=normalize(vec2(.74-1.23*tau,.62)); float yy=p.y+sin(uA.w*11.-aQ.x*4.)*.035*S*smoothstep(.5,1.,aQ.x);
+    q=vec3(p.x,.74*tau-.615*tau*tau-.03+T.y*yy,.62*tau-T.x*yy); nn=vec3(m.x,m.y*T.y+m.z*T.x,-m.y*T.x+m.z*T.y); }
+  else { float cr=cos(uB.w), sr=sin(uB.w), cp=cos(uB.z), sp=sin(uB.z); vec3 a=vec3(p.x*cr-p.y*sr,p.x*sr+p.y*cr,p.z), b=vec3(m.x*cr-m.y*sr,m.x*sr+m.y*cr,m.z);
+    q=vec3(a.x,a.y*cp+a.z*sp+uCy,a.z*cp-a.y*sp); nn=vec3(b.x,b.y*cp+b.z*sp,b.z*cp-b.y*sp); }
+  w=vec3(uA.x,0.,uA.y)+sd*q.x+vec3(0.,q.y,0.)+fw*q.z; n=sd*nn.x+vec3(0.,nn.y,0.)+fw*nn.z; ln=aN; lp=aP; fin=aQ.y; vec3 g=w; g.y*=uFlip; gl_Position=uM*vec4(g,1.); }`,
+        COMMON + NOISE + SKY + `in vec3 w,n,ln,lp; in float fin; uniform vec3 uC; uniform float uClip; uniform vec4 uB; out vec4 o;
+void main(){ if(uClip>.5&&w.y<0.) discard; vec3 N=normalize(n), v=w-uC; float dist=length(v); v/=dist; float nz=vn(lp.xz*38.+lp.y*17.)*.6+vn(lp.zy*90.+lp.x*40.)*.4; vec3 alb;
+  if(uB.x<.5){ float b=smoothstep(.0,-.6,ln.y+(nz-.5)*.2), fl=smoothstep(.5,-.1,ln.y)*(1.-b); alb=mix(vec3(.050,.058,.072),vec3(.150,.165,.185),fl); alb=mix(alb,vec3(.50,.50,.49),b); alb=mix(alb,vec3(.048,.055,.068),fin*.9); }
+  else { float b=smoothstep(-.10,-.62,ln.y+(nz-.5)*.4)*(1.-fin); float pl=.5+.5*sin(atan(ln.x,-ln.y)*42.); float thr=smoothstep(-.12,.05,lp.z);
+    alb=mix(vec3(.020,.024,.031),mix(vec3(.30,.30,.30),vec3(.46,.46,.45)*(.45+.55*pl),thr),b); alb=mix(alb,vec3(.40,.40,.40),fin*step(ln.y,0.)*step(.1,lp.z)*.8); alb*=.72+.56*nz; alb=mix(alb,vec3(.20,.20,.20),smoothstep(.72,.95,vn(lp.xz*23.+lp.y*31.))*.35*(1.-b)); }
+  vec3 ls=normalize(vec3(.8,max(uSun.y,.16)*.95+.10,.42)), lm=normalize(vec3(.8,.52,.42));
+  vec3 amb=mix(vec3(.020,.028,.050),mix(vec3(.155,.200,.290),vec3(.16,.13,.17),uWarm),uDawn)*(.6+.4*N.y)*1.5;
+  vec3 c=alb*(amb+sunCol()*max(dot(N,ls),0.)*1.7*uDawn+vec3(.72,.82,1.)*max(dot(N,lm),0.)*1.2*(1.-uDawn));
+  vec3 rf=reflect(v,N); float F=.045+.955*pow(1.-max(dot(N,-v),0.),5.); c+=haze(vec3(rf.x,abs(rf.y),rf.z))*F*.95;                 // nasse Haut spiegelt den Himmel
+  c+=(sunCol()*uDawn*pow(max(dot(rf,ls),0.),70.)*1.8+vec3(.8,.9,1.)*(1.-uDawn)*pow(max(dot(rf,lm),0.),70.)*1.0)*(.5+.5*nz);
+  c+=vec3(.50,.56,.62)*smoothstep(.07,.0,w.y)*.4*mix(.3,1.,uDawn)*(.5+.5*vn(w.xz*60.));                                          // ablaufendes Wasser an der Wasserlinie
+  vec3 hz=haze(normalize(vec3(v.x,max(v.y,.015),v.z))); c=mix(c,hz*1.05,1.-exp(-pow(dist*mix(.024,.0135,uDawn),1.7))); o=vec4(c,1.); }`),
+      // Gischt: Tropfen und Nebel als weiche Punkte, je Ereignis ein Wurf
+      spray: prog(COMMON + `layout(location=0) in vec4 aS; uniform mat4 uM; uniform vec4 uE,uK; uniform float uPx,uG; out float al;
+void main(){ float age=uE.z-aS.w*uK.w*.22, a=aS.x*6.2831853, sp=.3+.7*aS.y; vec3 vel=vec3(cos(a)*uK.x*sp*aS.z,uK.y*sp*(.6+.4*aS.z),sin(a)*uK.x*sp*aS.z);
+  vec3 p=vec3(uE.x,0.,uE.y)+vec3(cos(a),0.,sin(a))*.05*uE.w*aS.z+vel*age-vec3(0.,.5*uG*age*age,0.); float life=uK.w*(.55+.45*aS.y);
+  al=age<0.||p.y<0.?0.:(1.-smoothstep(.45,1.,age/life))*smoothstep(0.,.06,age); gl_Position=al<=0.?vec4(2.,2.,2.,1.):uM*vec4(p,1.); gl_PointSize=clamp(uK.z*(.45+aS.z)*(1.+age*.8)*uPx/max(gl_Position.w,.01),1.,72.); }`,
+        COMMON + `in float al; uniform vec4 uCol; out vec4 o; void main(){ vec2 q=gl_PointCoord*2.-1.; float d=dot(q,q); if(d>1.) discard; float a=al*(1.-d)*(1.-d)*uCol.a; o=vec4(uCol.rgb*a,a); }`),
       water: prog(COMMON + `layout(location=0) in vec2 aP; uniform mat4 uM; uniform vec3 uC; out vec3 w; void main(){ w=vec3(uC.x+aP.x*60.,0.,uC.z+30.+aP.y*62.); gl_Position=uM*vec4(w,1.); }`,
-        COMMON + NOISE + SKY + `in vec3 w; uniform vec3 uC,uSpark; uniform vec2 uRes; uniform float uSp,uTime,uWk; uniform vec4 uBoat[4]; uniform sampler2D uX; out vec4 o;
+        COMMON + NOISE + SKY + `in vec3 w; uniform vec3 uC,uSpark; uniform vec2 uRes; uniform float uSp,uTime,uWk; uniform vec4 uBoat[4],uSpl[6]; uniform sampler2D uX; out vec4 o;
 void main(){ vec3 v=w-uC; float dist=length(v); v/=dist; vec2 p=w.xz; float t=uTime; float fd=1./(1.+dist*.10);
   vec3 a=nd(p*vec2(1.5,3.4)+vec2(t*.10,t*.34)), b=nd(p*vec2(4.6,9.)+vec2(-t*.22,t*.5)), e=nd(p*vec2(11.,21.)-vec2(t*.3,t*.7)); vec2 g=(a.yz*.05+b.yz*.035+e.yz*.02*fd); float calm=.35+.65*vn(p*.22+t*.02);
-  float foam=0.; if(uWk>0.) for(int i=0;i<4;i++){ vec4 B=uBoat[i]; vec2 rl=vec2(p.x-B.x,(B.y-p.y)*sign(B.z)); float bk=rl.y+B.w*.5; if(bk>0.&&bk<3.2){ float wd=B.w*.13+bk*.16, ed=abs(abs(rl.x)-wd); float fo=exp(-bk*1.05)*uWk; g+=vec2(sign(rl.x)*.10,.05)*exp(-ed*ed*900.)*fo*sin(bk*42.-uTime*3.); foam+=(exp(-ed*ed*1500.)*.35+exp(-rl.x*rl.x/(B.w*B.w*.010+bk*.0012))*.55*exp(-bk*1.4))*fo*(.35+.65*vn(p*46.)); } }
+  float foam=0.; for(int i=0;i<6;i++){ vec4 S=uSpl[i]; if(S.w<=0.) continue; vec2 dv=p-S.xy; float d=length(dv), ag=S.z, rad=(.08+ag*.40)*sqrt(S.w), fd=exp(-ag*.85);
+    float ring=exp(-pow((d-rad)/(.03+.035*ag),2.)); g+=dv/(d+1e-3)*(ring*sin(d*64.-ag*9.)*.12+exp(-d*d/(.05*S.w))*sin(d*90.-ag*14.)*.06)*fd; foam+=(ring*.5+exp(-d*d/(.018*S.w*(1.+ag*1.5)))*1.1*exp(-ag*.5))*fd*(.35+.65*vn(p*56.+ag)); }
+  if(uWk>0.) for(int i=0;i<4;i++){ vec4 B=uBoat[i]; vec2 rl=vec2(p.x-B.x,(B.y-p.y)*sign(B.z)); float bk=rl.y+B.w*.5; if(bk>0.&&bk<3.2){ float wd=B.w*.13+bk*.16, ed=abs(abs(rl.x)-wd); float fo=exp(-bk*1.05)*uWk; g+=vec2(sign(rl.x)*.10,.05)*exp(-ed*ed*900.)*fo*sin(bk*42.-uTime*3.); foam+=(exp(-ed*ed*1500.)*.35+exp(-rl.x*rl.x/(B.w*B.w*.010+bk*.0012))*.55*exp(-bk*1.4))*fo*(.35+.65*vn(p*46.)); } }
   vec3 N=normalize(vec3(-g.x*.55*calm,1.,-g.y*.9*calm)); vec2 s=gl_FragCoord.xy/uRes; s+=vec2(N.x*.16,N.z*.30)*(.35+.65*fd)*.55; s=clamp(s,.002,.998);
   vec3 r=texture(uX,s).rgb; r=r*.6+texture(uX,s+vec2(0.,.006)).rgb*.2+texture(uX,s-vec2(0.,.006)).rgb*.2;
   if(uWk>0.){ vec3 st=vec3(0.); float ws=0.; for(int i=1;i<=7;i++){ float k=float(i); vec2 o=vec2((a.x-.5)*.006*k,k*.0135); float ww=exp(-k*.22); vec3 A=texture(uX,clamp(s+o,.002,.998)).rgb, B=texture(uX,clamp(s-o,.002,.998)).rgb; st+=(max(A-.13,0.)+max(B-.13,0.))*ww; ws+=ww; } r+=st/ws*uWk*(.35+.5*b.x); }
@@ -344,6 +372,39 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const a = vao([[new Float32Array(p), 3]]), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(A.flat()), gl.STATIC_DRAW); const start = []; let k = 0; for (let z = 0; z <= L; z++) { while (k < N && A[k][1] < z) k++; start.push(k); }
     return { a, ib, n: p.length / 3, draw(z0, z1) { const i0 = start[Math.floor(clamp(z0, 0, L))], i1 = start[Math.ceil(clamp(z1, 0, L))]; if (i1 <= i0) return; gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 16, i0 * 16); gl.vertexAttribDivisor(1, 1); gl.drawArraysInstanced(gl.TRIANGLES, 0, this.n, i1 - i0); } }; })();
 
+  // ---- Delfin und Buckelwal: Rumpf als Rotationskörper nach Profil (Schnauze → Schwanz), dazu Finnen und Fluke ----
+  const fauna = (() => {
+    const at3 = (P, u) => { let k = 0; while (k < P.length - 2 && u > P[k + 1][0]) k++; const a = P[k], b = P[k + 1], t = clamp((u - a[0]) / (b[0] - a[0])), e = t * t * (3 - 2 * t); return a.map((x, i) => mix(x, b[i], e)); };
+    const build = (prof, fins) => { const V = [], R = 36, M = 18;
+      const pt = (i, j) => { const u = clamp(i / R), [, rx, ry, yo] = at3(prof, u), th = j / M * Math.PI * 2; return [Math.cos(th) * rx, Math.sin(th) * ry + yo, 0.5 - u]; };
+      const nr = (i, j) => { const a = pt(Math.min(R, i + 1), j), b = pt(Math.max(0, i - 1), j), c = pt(i, j + 1), d = pt(i, j - 1), e1 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], e2 = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+        let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const l = Math.hypot(...n) || 1, th = j / M * Math.PI * 2; n = n.map((x) => x / l); if (n[0] * Math.cos(th) + n[1] * Math.sin(th) < 0) n = n.map((x) => -x); return n; };
+      const push = (i, j) => V.push(...pt(i, j), ...nr(i, j), i / R, 0);
+      for (let i = 0; i < R; i++) for (let j = 0; j < M; j++) { push(i, j); push(i + 1, j); push(i, j + 1); push(i, j + 1); push(i + 1, j); push(i + 1, j + 1); }
+      fins.forEach(([o, a, b, pts, th, u]) => { const la = Math.hypot(...a), A = a.map((x) => x / la), lb = Math.hypot(...b), B = b.map((x) => x / lb); let n = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; const ln = Math.hypot(...n); n = n.map((x) => x / ln);
+        const c = pts.reduce((q, v) => [q[0] + v[0] / pts.length, q[1] + v[1] / pts.length], [0, 0]), P3 = (q, sg) => [0, 1, 2].map((i) => o[i] + A[i] * q[0] + B[i] * q[1] + n[i] * th * sg * (q === c ? 1 : 0.12));
+        for (const sg of [1, -1]) pts.forEach((q, k) => [c, q, pts[(k + 1) % pts.length]].forEach((v) => V.push(...P3(v, sg), ...n.map((x) => x * sg), u, 1))); });
+      const a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); [[3, 0], [3, 12], [2, 24]].forEach(([c, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, 32, o); }); gl.bindVertexArray(null); return { a, n: V.length / 8 }; };
+    const both = (f) => [f(1), f(-1)];
+    const dol = build([[0, 0.008, 0.007, -0.018], [0.07, 0.020, 0.018, -0.016], [0.11, 0.050, 0.058, -0.004], [0.18, 0.078, 0.086, 0], [0.36, 0.098, 0.106, 0], [0.6, 0.075, 0.085, 0], [0.82, 0.032, 0.045, 0], [0.94, 0.012, 0.026, 0], [1, 0.006, 0.012, 0]], [
+      [[0, 0.092, 0.10], [0, 0, -1], [0, 1, 0], [[0, 0], [0.05, 0.06], [0.10, 0.10], [0.125, 0.105], [0.115, 0.07], [0.13, 0]], 0.012, 0.42],
+      ...both((e) => [[e * 0.075, -0.045, 0.23], [e * 0.55, -0.5, -0.67], [0, 0, -1], [[0, -0.02], [0.06, -0.012], [0.12, 0.02], [0.135, 0.045], [0.10, 0.05], [0.04, 0.04], [0, 0.035]], 0.008, 0.27]),
+      ...both((e) => [[0, 0, -0.47], [e, 0, 0], [0, 0, -1], [[0, -0.035], [0.05, -0.02], [0.11, 0.02], [0.135, 0.05], [0.10, 0.05], [0.05, 0.035], [0, 0.03]], 0.008, 1])]);
+    const wh = build([[0, 0.03, 0.02, -0.01], [0.05, 0.075, 0.055, -0.012], [0.18, 0.11, 0.095, -0.015], [0.34, 0.118, 0.112, -0.01], [0.58, 0.09, 0.092, 0], [0.78, 0.048, 0.055, 0], [0.93, 0.016, 0.026, 0], [1, 0.008, 0.012, 0]], [
+      [[0, 0.086, -0.14], [0, 0, -1], [0, 1, 0], [[0, 0], [0.03, 0.02], [0.06, 0.03], [0.075, 0.022], [0.085, 0]], 0.01, 0.64],
+      ...both((e) => [[e * 0.10, -0.05, 0.24], [e * 0.72, -0.52, -0.46], [0, 0, -1], [[0, -0.025], [0.08, -0.03], [0.17, -0.02], [0.26, 0], [0.31, 0.02], [0.29, 0.035], [0.2, 0.04], [0.1, 0.042], [0, 0.04]], 0.012, 0.26]),
+      ...both((e) => [[0, 0, -0.47], [e, 0, 0], [0, 0, -1], [[0, -0.04], [0.06, -0.025], [0.13, 0.02], [0.17, 0.07], [0.12, 0.065], [0.06, 0.045], [0, 0.035]], 0.01, 1])]);
+    let sd = 5; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), S = []; for (let i = 0; i < 900 * 4; i++) S.push(rr());
+    return { dol, wh, spray: vao([[new Float32Array(S), 4]]) }; })();
+  // Einmalige Sequenz: drei Delfine springen je dreimal, dahinter bläst ein Wal, taucht auf und lässt sich zurückfallen
+  let sea = null, seaT = 0, seaDone = false;
+  const seaStart = (p) => { const az = at(p, 2) + drift, leaps = [], ev = [];
+    [[-1.35, 1.9, 0.85, 0.2, 0.46], [-1.75, 2.45, 0.85, 0.6, 0.41], [1.45, 2.7, -0.8, 1.3, 0.47]].forEach(([x, dz, hd, t0, s]) => { for (let k = 0; k < 3; k++) { const adv = k * 1.08, lx = x + Math.sin(hd) * adv, lz = az + dz + Math.cos(hd) * adv, t = t0 + k * 1.75; leaps.push({ t, x: lx, z: lz, hd, s });
+      ev.push({ t: t + 0.03, x: lx + Math.sin(hd) * 0.05, z: lz + Math.cos(hd) * 0.05, s: 0.5, k: 0 }, { t: t + 1.18, x: lx + Math.sin(hd) * 0.74, z: lz + Math.cos(hd) * 0.74, s: 0.85, k: 0 }); } });
+    const Wh = { t: 2.5, x: 0.55, z: az + 5.6, hd: -1.15, s: 2.3 }, wx = (d) => Wh.x + Math.sin(Wh.hd) * d, wz = (d) => Wh.z + Math.cos(Wh.hd) * d;
+    ev.push({ t: 0.9, x: wx(-0.2), z: wz(-0.2), s: 1, k: 2 }, { t: Wh.t + 0.12, x: wx(0.15), z: wz(0.15), s: 2.4, k: 1 }, { t: Wh.t + 2.12, x: wx(1.1), z: wz(1.1), s: 5.2, k: 3 });
+    sea = { leaps, ev, Wh }; seaT = 0; };
+
   // ---- Texturen und Zwischenbilder ----
   const tex = (w, h, mip, wrapT) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, mip ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, gl.RGBA8, w, h);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrapT || gl.CLAMP_TO_EDGE); return t; };
@@ -401,6 +462,10 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const scene = (flip) => {
       set(P.land, flip); bind(0, tH, P.land.u.uH); bind(1, tB, P.land.u.uB); bind(2, tD, P.land.u.uD); gl.uniform1f(P.land.u.uRise, rise); gl.uniform1f(P.land.u.uBuild, build); const k0 = Math.floor(z / L);
       for (let k = k0; k <= k0 + 1; k++) { if (k * L - z > 78) continue; const g = flip > 0 && k === k0 ? hi : lo; gl.uniform1f(P.land.u.uZ, k * L); gl.bindVertexArray(g.a); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); }
+      if (sea) { set(P.fauna, flip); const u = P.fauna.u;
+        sea.leaps.forEach((l) => { const tt = seaT - l.t; if (tt < -0.35 || tt > 1.6) return; gl.uniform4f(u.uA, xc(l.z) + l.x, l.z, l.hd, tt); gl.uniform4f(u.uB, 0, l.s, 0, 0); gl.bindVertexArray(fauna.dol.a); gl.drawArrays(gl.TRIANGLES, 0, fauna.dol.n); });
+        const Wh = sea.Wh, tw = seaT - Wh.t; if (tw > -0.1 && tw < 3.3) { const adv = 0.34 * tw, wz = Wh.z + Math.cos(Wh.hd) * adv; gl.uniform4f(u.uA, xc(wz) + Wh.x + Math.sin(Wh.hd) * adv, wz, Wh.hd, tw); gl.uniform4f(u.uB, 1, Wh.s, mix(1.12, 0.10, sm(tw, 1.0, 2.7)), 2.45 + 1.55 * sm(tw, 0.9, 2.7));
+          gl.uniform1f(u.uCy, (-0.82 + 1.44 * tw - 0.525 * tw * tw) * Wh.s / 1.75); gl.bindVertexArray(fauna.wh.a); gl.drawArrays(gl.TRIANGLES, 0, fauna.wh.n); } }
       if (rise > 0.98) { set(P.tree, flip); bind(0, tH, P.tree.u.uH); bind(1, tB, P.tree.u.uB); const far = flip < 0 ? 13 : 32; for (let k = k0; k <= k0 + 1; k++) { gl.uniform1f(P.tree.u.uZ, k * L); wood.draw(z - 1 - k * L, z + far - k * L); } }
       if (build > 0) { set(P.prop, flip); gl.bindVertexArray(city.pa); gl.drawArrays(gl.TRIANGLES, 0, city.pn); }
       if (build > 0) { set(P.box, flip); gl.uniform1f(P.box.u.uBuild, build); gl.uniform1f(P.box.u.uLive, live); gl.bindVertexArray(city.a); gl.vertexAttrib1f(5, -9); gl.drawArraysInstanced(gl.TRIANGLES, 0, city.n, city.m); gl.bindVertexArray(city.ca); gl.drawArraysInstanced(gl.TRIANGLES, 0, city.cn, city.cm); }
@@ -409,14 +474,23 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.fm.f); gl.viewport(0, 0, R.mw, R.mh); gl.clear(gl.DEPTH_BUFFER_BIT); scene(-1);
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.ms); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); scene(1);
-    set(P.water, 1); bind(0, R.m, P.water.u.uX); gl.uniform2f(P.water.u.uRes, W, H); gl.uniform1f(P.water.u.uWk, sm(build, 0.3, 0.55));
+    set(P.water, 1); bind(0, R.m, P.water.u.uX); gl.uniform2f(P.water.u.uRes, W, H);
+    { const sp = new Float32Array(24); if (sea) sea.ev.filter((e) => seaT >= e.t && seaT < e.t + 4.5 && e.k !== 2).slice(-6).forEach((e, i) => sp.set([xc(e.z) + e.x, e.z, seaT - e.t, e.s], i * 4)); gl.uniform4fv(P.water.u["uSpl[0]"], sp); } gl.uniform1f(P.water.u.uWk, sm(build, 0.3, 0.55));
     if (build > 0) { const w4 = []; city.move.forEach(([x, z0, s0, len]) => { const zz = 33.4 + (((z0 - 33.4 + time * s0) % 15.6) + 15.6) % 15.6; w4.push(xc(zz) + x, zz, s0, len); }); gl.uniform4fv(P.water.u["uBoat[0]"], new Float32Array(w4)); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (sea) { const g = P.spray, u = g.u, lt = mix(0.30, 0.66, day); gl.useProgram(g.p); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform1f(u.uPx, H / ty); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(fauna.spray);
+      const cast = (e, n, spread, up, size, life, grav, alpha) => { gl.uniform4f(u.uE, xc(e.z) + e.x, e.z, seaT - e.t, e.s); gl.uniform4f(u.uK, spread, up, size, life); gl.uniform1f(u.uG, grav); gl.uniform4f(u.uCol, 0.80 * lt, 0.87 * lt, 0.95 * lt, alpha); gl.drawArrays(gl.POINTS, 0, n); };
+      sea.ev.forEach((e) => { const age = seaT - e.t; if (age < 0 || age > 4) return;
+        if (e.k === 0) { cast(e, 190, 0.26, 0.40 + 0.22 * e.s, 0.008, 1.1, 1.3, 0.38); cast(e, 40, 0.14, 0.2, 0.045, 1.2, 0.5, 0.05); }                         // Delfin: feiner Spritzer
+        else if (e.k === 1) { cast(e, 800, 0.42, 0.95, 0.010, 1.8, 1.25, 0.34); cast(e, 200, 0.24, 0.45, 0.07, 2.0, 0.6, 0.03); }                              // Wal taucht auf: Wasser läuft ab
+        else if (e.k === 3) { cast(e, 900, 1.0, 1.55, 0.013, 2.5, 1.25, 0.36); cast(e, 600, 0.45, 2.0, 0.011, 2.7, 1.25, 0.36); cast(e, 300, 0.7, 0.7, 0.11, 3.0, 0.5, 0.03); }   // Aufschlag: Krone, Säule, Nebel
+        else cast(e, 220, 0.045, 0.80, 0.05, 1.5, 0.9, 0.04); });                                                                                              // Blas
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(quad); }
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.ft.f); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.ft.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.fb.f); gl.blitFramebuffer(0, 0, W, H, 0, 0, R.bw, R.bh, gl.COLOR_BUFFER_BIT, gl.LINEAR); gl.bindTexture(gl.TEXTURE_2D, R.b); gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.useProgram(P.post.p); bind(0, R.t, P.post.u.uX); bind(1, R.b, P.post.u.uY); gl.uniform1f(P.post.u.uFade, fade); gl.uniform1f(P.post.u.uGrade, mix(1 - 0.22 * build, 0.07, sm(year(p, 6), 0, 0.5))); gl.uniform1f(P.post.u.uTime, time); gl.uniform3fv(P.post.u.uBg, bg); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   // Schnittstelle für Tests: einzelnes Bild an fester Stelle rendern
-  if (force) window.imakioScape = { shot(p, t = 12) { this.hold = true; time = t; rise = fade = 1; drift = 0; body.classList.add("scape"); render(p); }, hold: false };
+  if (force) window.imakioScape = { shot(p, t = 12, st) { this.hold = true; time = t; rise = fade = 1; drift = 0; if (st === undefined) sea = null; else { seaStart(this.at === undefined ? p : this.at); seaT = st; } body.classList.add("scape"); render(p); }, hold: false };
 
   // ---- Lauf: nur solange der Hero zu sehen ist; Auflösung folgt der gemessenen Rechenzeit ----
   let vis = true, last = 0, frames = 0, still = -1, lost = false;
@@ -431,6 +505,8 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     time += dt * 0.62; shown += (progress() - shown) * Math.min(1, dt * 1.9); smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
     fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 2.9); rise = 1 - Math.pow(1 - r0, 3);
     drift = 7 * (1 - Math.exp(-time * 0.009)) * (1 - sm(shown, 1.0, 2.6));   // langsames Gleiten, das vor der Stadt ausläuft
+    if (!sea && !seaDone && shown > 0.5 && shown < 1.5 && rise > 0.98) { seaDone = true; seaStart(shown); }   // einmal je Besuch, sobald der See im Frühling erreicht ist
+    if (sea && (seaT += dt) > 9) sea = null; body.classList.toggle("sea", !!sea && seaT < 7.2);
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
     render(shown); if (!probe) return;

@@ -1722,3 +1722,5 @@ body.scape .stage .head em { text-shadow: none; filter: brightness(1.22) drop-sh
 body.scape .stage .head[data-step="4"] h2 { font-size: clamp(28px, 3.3vw, 54px); }
 body.scape .stage .head[data-step="4"] p:not(.kicker) { margin-top: 10px; max-width: 60em; } body.scape .stage .head[data-step="4"] .pill.go { margin-top: 16px; }
 @media (min-width: 761px) { body.scape .stage .head[data-step="4"] { bottom: 92px; } body.scape .stage:has(.head[data-step="4"].on)::after { opacity: .8; height: 46%; } }
+/* Wal und Delfine: solange die Szene läuft, tritt die Überschrift zurück */
+body.scape .stage .heads { transition: opacity .9s ease; } body.sea .stage .heads { opacity: .1; } body.sea .stage::after { opacity: .25 !important; }
