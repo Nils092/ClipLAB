@@ -1708,7 +1708,9 @@ body.opening .heads { transform: translateY(16px); }
 /* ================= 3D-Landschaft im Hero (landscape.js) ================= */
 #scape { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
 body.scape #scape { opacity: 1; }
-body.scape .stage::after { height: 72%; background: radial-gradient(70% 62% at 50% 62%, color-mix(in srgb, var(--bg) 74%, transparent), transparent 100%); }
+body.scape .stage::after { height: 72%; background: radial-gradient(44% 58% at 50% 60%, color-mix(in srgb, var(--bg) 78%, transparent), color-mix(in srgb, var(--bg) 52%, transparent) 55%, transparent 100%); }
 body.scape .stage .head p:not(.kicker) { color: color-mix(in srgb, var(--ink) 86%, transparent); }
 body.scape .stage .pill.ghost { background: color-mix(in srgb, var(--bg) 45%, transparent); }
 @media (max-width: 760px) { body.scape .stage::after { background: radial-gradient(130% 62% at 50% 68%, color-mix(in srgb, var(--bg) 72%, transparent), transparent 100%); } }
+/* Ruhigeres Tempo: mehr Scrollweg je Kapitel, sobald die Landschaft läuft */
+body.scape .story { height: 600vh; } @media (max-width: 860px) { body.scape .story { height: 480vh; } }

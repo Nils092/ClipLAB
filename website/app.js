@@ -199,7 +199,7 @@
   // Auftakt: beim Öffnen schreiben die Lichtpunkte einmal "imakio" (body.opening blendet solange alles andere aus)
   if (document.body.classList.contains("opening") && !reduce) { const go = () => { if (wish || !document.body.classList.contains("opening")) return; const sh = fromText("imakio"); if (sh) wish = { show: { sh, spin: 0 }, t0: T, hold: 3.0, intro: 1 }; };
     (document.fonts && document.fonts.load ? document.fonts.load("700 120px Poppins") : Promise.resolve()).then(go, go); setTimeout(go, 700); }
-  const CYCLE = 7.6;                                          // Sekunden je Figur: sammeln 1,7 · halten 3,1 · zerstieben 1,5 · Pause 1,3
+  const CYCLE = 7.6, SLOW = 0.72;                                          // Sekunden je Figur: sammeln 1,7 · halten 3,1 · zerstieben 1,5 · Pause 1,3
   const tagBox = (x, y, a, l1, l2) => {                      // kleines Glas-Schild mit zwei Zeilen
     ctx.font = '500 13px Poppins, sans-serif'; const w = Math.max(ctx.measureText(l2).width, 90) + 24, hgt = 46;
     const bx = Math.min(W - w - 10, Math.max(10, x + 16)), by = Math.max(10, y - hgt - 12);
@@ -234,8 +234,8 @@
   let shown = 0, T = 0, spin = 0, last = performance.now();
   function frame(now) {
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
-    shown += (progress - shown) * Math.min(1, dt * 5);
-    if (!reduce) { T += dt; if (!dragging) spin += dt * 0.16; }
+    shown += (progress - shown) * Math.min(1, dt * 2.6);
+    if (!reduce) { T += dt * SLOW; if (!dragging) spin += dt * 0.09; }
     if (!dragging) { userRot += vel; vel *= 0.93; }
     smx += (mx - smx) * Math.min(1, dt * 4); smy += (my - smy) * Math.min(1, dt * 4);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);

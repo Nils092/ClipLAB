@@ -1,6 +1,6 @@
 // imakio – 3D-Landschaft im Hero (WebGL2, ohne Bibliothek). Eine Kamerafahrt von der Nacht in den Morgen, gesteuert vom Scrollen:
 // 0 Traum: Bergsee im Mondlicht → 1 Funke: ein Licht über dem Wasser erhellt das Tal → 2 Welt: Aufstieg über die Gipfel
-// → 3 Bauen: Bausteine stapeln sich im See zur Stadt → 4 Live: Sonnenaufgang, die Fenster leuchten.
+// → 3 Bauen: am Ufer wächst Stockwerk für Stockwerk eine Stadt → 4 Live: Sonnenaufgang, die Fenster leuchten.
 // Gelände, Normalen, Schatten: einmalig auf der Grafikkarte berechnet. Die Lichtpunkte (app.js) liegen als eigene Leinwand darüber.
 // Ohne WebGL2, auf reiner Software-Grafik oder in hellen Farbwelten bleibt der bisherige Hintergrund. Test: ?scape=1 erzwingt sie.
 (() => {
@@ -56,7 +56,7 @@ vec3 haze(vec3 d){ float y=max(d.y,0.0);
 float mount(vec2 p){ p=p*.105+vec2(17.3,5.1); float a=0.,b=1.; vec2 d=vec2(0); mat2 m=mat2(.8,-.6,.6,.8);
   for(int i=0;i<11;i++){ vec3 n=nd(p); d+=n.yz*(i<5?1.0:.6); a+=b*n.x/(1.+dot(d,d)); b*=.5; p=m*p*2.0; } return a; }
 float H(float s,float z){ float x=s+xc(z), d=abs(s); float e=mount(vec2(x,z)); float bay=vn(vec2(s*.5+40.,z*.33))*1.5;
-  float k=smoothstep(2.4+bay,17.+bay,d); float big=vn(vec2(x*.085+3.,z*.085+8.)); float hh=e*(1.0+k*(4.6+7.*big))*smoothstep(1.7+bay,6.4+bay,d); hh+=k*k*1.0; return min(hh,13.5)-.42*(1.-smoothstep(1.7+bay,3.6+bay,d)); }
+  float k=smoothstep(2.4+bay,17.+bay,d); float big=vn(vec2(x*.085+3.,z*.085+8.)); float hh=e*(1.0+k*(4.6+7.*big))*smoothstep(1.7+bay,6.4+bay,d); hh+=k*k*1.0; float R=min(hh,13.5)-.42*(1.-smoothstep(1.7+bay,3.6+bay,d)); float pl=smoothstep(29.5,33.,z)*(1.-smoothstep(49.,54.,z))*(1.-smoothstep(6.2,11.5,d)); return mix(R,d>1.78?.05:-.42,pl); }
 void main(){ float s=(v.x*2.-1.)*HALF, z=v.y*L; float w=smoothstep(.7,1.,v.y); float h=H(s,z); if(w>0.) h=mix(h,H(s,z-L),w);
   float q=floor(clamp((h+2.)/(MAXH+2.),0.,1.)*65535.+.5); float hi=floor(q/256.); o=vec4(hi/255.,(q-hi*256.)/255.,0.,1.); }`),
       bake: prog(FULL, COMMON + `in vec2 v; out vec4 o; uniform sampler2D uH; uniform vec3 uL;
@@ -88,7 +88,7 @@ float hs(vec2 p){ ivec2 t=textureSize(uH,0); p=p*vec2(t)-.5; vec2 i=floor(p),f=p
   #define T(a,b) unpackH(texelFetch(uH,ivec2(clamp(q.x+a,0,t.x-1),(q.y+b+t.y)%t.y),0))
   return mix(mix(T(0,0),T(1,0),f.x),mix(T(0,1),T(1,1),f.x),f.y); }
 void main(){ uv=vec2(aP.x*.5+.5,aP.y); float z=aP.y*L, h=hs(uv); float r=clamp(uRise*1.6-abs(aP.x)*.6,0.,1.); r=r*r*(3.-2.*r); h=h>0.?h*r-(1.-r)*.3:h; w=vec3(aP.x*HALF+xc(z),h*uFlip,z+uZ); gl_Position=uM*vec4(w,1.); }`,
-        COMMON + NOISE + SKY + `in vec3 w; in vec2 uv; uniform sampler2D uB; uniform vec3 uC,uSpark; uniform float uSp,uFlip,uClip; out vec4 o;
+        COMMON + NOISE + SKY + `in vec3 w; in vec2 uv; uniform sampler2D uB; uniform vec3 uC,uSpark; uniform float uSp,uFlip,uClip,uBuild; out vec4 o;
 void main(){ vec3 p=vec3(w.x,w.y*uFlip,w.z); if(uClip>.5&&p.y<-.02) discard; vec4 b=texture(uB,uv); vec2 xz=b.xy*2.-1.; vec3 n=normalize(vec3(xz.x,sqrt(max(.02,1.-dot(xz,xz))),xz.y));
   vec3 cam=vec3(uC.x,uC.y,uC.z); vec3 v=vec3(p.x,p.y,p.z)-cam; float dist=length(v); v/=dist;
   float fine=vn(p.xz*9.)*.6+vn(p.xz*23.+p.y*9.)*.4; float near=smoothstep(30.,4.,dist); vec3 t1=nd(vec2(p.x+p.y*.7,p.z-p.y*.7)*7.), t2=nd(vec2(p.z+p.y*1.1,p.x+p.y*.9)*19.); n=normalize(n+vec3(t1.y*.30+t2.y*.20*near,0.,t1.z*.30+t2.z*.20*near)*near*.85);
@@ -100,22 +100,44 @@ void main(){ vec3 p=vec3(w.x,w.y*uFlip,w.z); if(uClip>.5&&p.y<-.02) discard; vec
   float sl=max(dot(n,uSun)*.8+.2,0.); c+=alb*vec3(.85,.80,.76)*sl*smoothstep(.0,4.5,p.y)*uDawn*.62*(.5+.5*b.w);
   float rim=pow(1.-max(dot(n,-v),0.),4.); c+=mix(uAcc*.10+vec3(.03,.05,.09),vec3(.26,.27,.31),uDawn)*rim*b.w*(.25+.75*snow);
   vec3 q=uSpark-p; float dq=dot(q,q); c+=(alb+.015)*mix(uAcc*1.7,vec3(.75,.86,1.),.45)*max(dot(n,normalize(q))*.8+.2,0.)*uSp*9./(1.8+dq)*b.w;
+  float cs=abs(uv.x*2.-1.)*HALF, cz=uv.y*L, town=smoothstep(32.,33.5,cz)*(1.-smoothstep(48.5,50.,cz))*(1.-smoothstep(6.3,7.2,cs))*smoothstep(1.7,1.8,cs);
+  if(town>0.){ vec2 st=abs(fract(vec2((cs-2.02)/.76,(cz-33.6)/.80))-.5); float road=max(smoothstep(.36,.42,st.x),smoothstep(.36,.42,st.y)); float pool=.35+.65*vn(vec2(cs*5.,cz*5.)); c=mix(c,vec3(.010,.012,.017)*(1.+uDawn*3.),town*.9); c+=town*uBuild*mix(vec3(.010,.009,.010),vec3(.20,.135,.075),road)*pool*(1.-.55*uDawn); }
   vec3 hz=haze(normalize(vec3(v.x,max(v.y,.015),v.z))); float f=1.-exp(-pow(dist*.024,1.7)); float mist=exp(-max(p.y,0.)*1.25)*(1.-exp(-dist*.075))*(.35+.65*vn(p.xz*.32+vec2(uT*.05,uT*.03)));
   c=mix(c,hz*1.05,clamp(f,0.,1.)); c=mix(c,hz*1.35+uAcc*.006,clamp(mist*.62,0.,1.)); o=vec4(c,1.); }`),
-      box: prog(COMMON + `layout(location=0) in vec3 aP; layout(location=1) in vec4 aQ; layout(location=2) in vec4 aR; uniform mat4 uM; uniform float uBuild,uFlip,uZ,uTime; out vec3 w,l,n; out float id,on;
-// aP Ecke, aQ Mitte(x relativ zum Tal, y, z)+Größe, aR Normale + Reihenfolge
-void main(){ float k=clamp(uBuild*1.55-aR.w*.55,0.,1.); k=clamp((uBuild*1.35-aR.w)/.35,0.,1.); float e=1.-pow(1.-k,3.); float z=aQ.z+uZ; vec3 c=vec3(aQ.x+xc(z),aQ.y+(1.-e)*3.6,z); float a=(1.-e)*2.2; float s=aQ.w*smoothstep(0.,.25,k);
-  mat2 r=mat2(cos(a),-sin(a),sin(a),cos(a)); vec3 q=aP; q.xz=r*q.xz; vec3 m=aR.xyz; m.xz=r*m.xz; l=aP; n=m; id=fract(aR.w*91.7+aQ.y*3.1); on=smoothstep(.75,1.,k); w=c+q*s; vec3 g=w; g.y*=uFlip; if(k<=0.) g=vec3(0.,-99.,0.); gl_Position=uM*vec4(g,1.); }`,
-        COMMON + NOISE + SKY + `in vec3 w,l,n; in float id,on; uniform vec3 uC,uSpark; uniform float uClip,uLive,uSp,uTime; out vec4 o;
-void main(){ if(uClip>.5&&w.y<0.) discard; vec3 N=normalize(n), v=w-uC; float dist=length(v); v/=dist; vec3 A=abs(l); 
-  vec2 f=A.x>.499?l.zy:(A.y>.499?l.xz:l.xy); vec2 af=abs(f); float ed=max(af.x,af.y); float px=fwidth(ed)+.001; float edge=smoothstep(.478-px,.478+px,ed);
-  vec3 c=vec3(.020,.026,.042)*(1.+max(dot(N,uMoon),0.)*3.)+haze(reflect(v,N))*mix(.35,.55,uDawn)*(.25+.75*pow(1.-max(dot(N,-v),0.),2.));
-  c+=vec3(.9,.8,.7)*max(dot(N,uSun),0.)*.10*uDawn;
-  c+=edge*mix(vec3(.26,.32,.44),uAcc+.12,.35)*(.45+.35*on);
-  if(A.y<.499){ vec2 g=(f+.5)*vec2(4.,3.); vec2 ig=floor(g), fg=abs(fract(g)-.5); float win=smoothstep(.34,.28,max(fg.x*1.1,fg.y*.95)); float r=h21(ivec2(ig)+ivec2(int(id*9000.),int(l.x*4.+l.z*7.+9.)*13));
-    float lit=step(1.-.12-.42*uLive,r)*on; vec3 wc=r>.9?vec3(1.,.93,.82):mix(uAcc*1.3+.12,vec3(.82,.90,1.),fract(r*7.3)); c=mix(c,vec3(.012,.018,.032)+haze(reflect(v,N))*.4,win*.8*(1.-edge)); c+=wc*win*lit*(.42+.34*uLive)*(.8+.2*sin(uTime*.7+r*60.)); }
-  vec3 q=uSpark-w; c+=uAcc*uSp*max(dot(N,normalize(q)),0.)*2./(1.+dot(q,q));
-  vec3 hz=haze(normalize(vec3(v.x,max(v.y,.015),v.z))); c=mix(c,hz,1.-exp(-pow(dist*.024,1.7))); c=mix(c,hz*1.15,exp(-w.y*2.2)*(1.-exp(-dist*.06))*.5); o=vec4(c,1.); }`),
+      box: prog(COMMON + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aI; layout(location=3) in vec4 aJ; layout(location=4) in vec4 aK;
+// aI Tal-Abstand, Weg, Versatz · aJ Breite, Tiefe, Unter-, Oberkante · aK Zufall, Art, Reihenfolge, Gesamthöhe
+uniform mat4 uM; uniform float uBuild,uFlip; out vec3 w,n; out vec2 f,sz; flat out vec4 id; out float grow;
+void main(){ float k=clamp((uBuild*1.55-aK.z)/.55,0.,1.); k=k*k*(3.-2.*k); float g=aK.w*k, y1=min(aJ.w,g); vec2 q=aP.xz*aJ.xy+aI.zw; float t=atan((xc(aI.y+.5)-xc(aI.y-.5))); mat2 m=mat2(cos(t),-sin(t),sin(t),cos(t)); q=m*q;
+  w=vec3(xc(aI.y)+aI.x+q.x,mix(aJ.z,y1,aP.y+.5)+.04,aI.y+q.y); n=aN; n.xz=m*n.xz; f=vec2(abs(aN.x)>.5?aP.z*aJ.y:aP.x*aJ.x,w.y); sz=abs(aN.y)>.5?aJ.xy:vec2(abs(aN.x)>.5?aJ.y:aJ.x,aJ.w-aJ.z); if(abs(aN.y)>.5) f=aP.xz*aJ.xy; id=aK; grow=k<.999&&aK.w>.2?g+.04:99.;
+  vec3 p=w; p.y*=uFlip; gl_Position=g<=aJ.z||k<=0.?vec4(2.,2.,2.,1.):uM*vec4(p,1.); }`,
+        COMMON + NOISE + SKY + `in vec3 w,n; in vec2 f,sz; flat in vec4 id; in float grow; uniform vec3 uC,uSpark; uniform float uClip,uLive,uSp,uTime; out vec4 o;
+void main(){ if(uClip>.5&&w.y<0.) discard; vec3 N=normalize(n), v=w-uC; float dist=length(v); v/=dist; float sd=id.x; int ty=int(id.y+.5); vec3 c;
+  float tone=fract(sd*7.31); vec3 wall=mix(mix(vec3(.030,.034,.044),vec3(.085,.088,.096),tone),vec3(.100,.090,.080),step(.72,fract(sd*3.7))*.7);
+  vec3 lum=vec3(.70,.80,1.)*max(dot(N,normalize(vec3(.8,.52,.42))),0.)*1.1*(1.-uDawn)+vec3(.030,.042,.070)+uDawn*(vec3(.10,.13,.20)+vec3(.95,.82,.68)*max(dot(N,uSun)*.7+.3,0.)*.55);
+  float spill=exp(-w.y*4.5)*(1.-.6*uDawn); vec3 street=vec3(1.,.70,.42)*spill*.55;
+  if(abs(N.y)>.5){ vec2 e=sz*.5-abs(f); float par=1.-smoothstep(.010,.016,min(e.x,e.y)); c=wall*lum*(.55+.5*par)*(.8+.4*vn(f*40.)); }
+  else if(ty>=3){ c=wall*lum*.8*(.75+.25*step(.5,fract(f.y*60.))); }
+  else {
+    float fh=.050+.008*fract(sd*5.1), bw=(ty==0?.036:ty==1?.046:.030)*(1.+.3*fract(sd*11.)); float bays=max(2.,floor(sz.x/bw)); vec2 g=vec2((f.x/sz.x+.5)*bays,w.y/fh), ig=floor(g), fg=fract(g), px=max(fwidth(g),vec2(1e-4));
+    vec2 lo=ty==0?vec2(.05,.14):ty==1?vec2(.24,.26):vec2(.16,.10), hi=ty==0?vec2(.95,.94):ty==1?vec2(.76,.80):vec2(.84,.96);
+    vec2 m2=smoothstep(lo-px,lo+px,fg)*(1.-smoothstep(hi-px,hi+px,fg)); vec2 av=hi-lo; m2=mix(m2,av,smoothstep(.45,1.1,px)); float win=m2.x*m2.y;
+    int face=int(dot(N,vec3(1.,0.,2.))*1.4+4.); ivec2 cell=ivec2(ig)+ivec2(int(sd*7919.)+face*137,int(sd*5231.)); float r=h21(cell), r2=h21(cell+ivec2(531,77)), fl=h21(ivec2(int(sd*7919.),cell.y)); 
+    float use=(ty==0?.30:.34)+.12*uLive; use*=ty==0?mix(.35,2.1,smoothstep(.35,.9,fl)):1.; use*=.6+.8*fract(sd*13.7); float on=smoothstep(1.-use-.02,1.-use+.02,r);
+    vec3 warm=mix(vec3(1.,.70,.40),vec3(1.,.88,.70),r2); vec3 cool=mix(vec3(.80,.90,1.),vec3(1.,.96,.88),r2); vec3 lc=mix(warm,cool,ty==0?step(.35,fract(sd*17.)):step(.86,r2)); float room=mix(.40,1.,smoothstep(.1,.95,fg.y))*(.35+.85*r2)*(.86+.14*h21(cell+int(fg.x*3.)));
+    float far=smoothstep(.45,1.1,max(px.x,px.y)); vec3 glow=mix(lc*on*room,mix(vec3(1.,.80,.56),vec3(.88,.93,1.),step(.35,fract(sd*17.))*float(ty==0))*use*.62,far);
+    vec3 Ng=normalize(N+vec3(r-.5,(r2-.5)*.6,r2-.5)*.035*(1.-far)); vec3 rf=reflect(v,Ng); rf.y=abs(rf.y); float F=.06+.94*pow(1.-max(dot(Ng,-v),0.),5.);
+    vec3 glass=vec3(.006,.009,.015)+haze(rf)*(.30+.70*F)*(ty==0?1.25:.9)+vec3(.8,.9,1.)*pow(max(dot(rf,uMoon),0.),60.)*.25*(1.-uDawn)+vec3(1.,.88,.72)*pow(max(dot(rf,uSun),0.),30.)*.5*uDawn;
+    c=mix(wall*lum+wall*street*2.2,glass,win); c+=glow*win*(.78-.38*uDawn); 
+    float corner=smoothstep(.5,.485,abs(f.x)/sz.x); c*=mix(.72,1.,corner); float lobby=step(w.y,.040+fh)*step(.041,w.y); c=mix(c,vec3(1.,.80,.55)*.62*(.6+.4*step(.12,fract(f.x*16.))),lobby*.75*(1.-.4*uDawn)); c+=street*wall*1.5;
+    if(fract(sd*23.)>.70&&id.w>1.5) c+=mix(uAcc*1.5+.10,vec3(.75,.86,1.),.5)*smoothstep(id.w-.055,id.w-.02,w.y-.04)*.75*(1.-.6*uDawn);
+  }
+  c+=mix(uAcc+.2,vec3(.85,.93,1.),.6)*exp(-max(grow-w.y,0.)*26.)*(abs(N.y)>.5?.05:.42)*step(grow,90.);   // Baukante leuchtet, solange das Haus wächst
+  vec3 hz=haze(normalize(vec3(v.x,max(v.y,.015),v.z))); c=mix(c,hz*1.1,1.-exp(-pow(dist*.030,1.8))); c=mix(c,hz*1.15+vec3(.050,.034,.020)*(1.-uDawn),exp(-w.y*1.9)*(1.-exp(-dist*.035))*.55); o=vec4(c,1.); }`),
+      // Lichtpunkte der Stadt: Laternen, Autos, Warnlichter
+      dots: prog(COMMON + `layout(location=0) in vec3 aP; layout(location=1) in vec4 aQ; layout(location=2) in vec4 aR; uniform mat4 uM; uniform float uFlip,uBuild,uTime,uPx,uDawn; out vec3 c;
+void main(){ float z=aP.z; if(aR.x!=0.) z=33.4+mod(aP.z-33.4+uTime*aR.x,15.6); vec4 p=vec4(xc(z)+aP.x,aP.y*uFlip,z,1.); gl_Position=uM*p; float on=smoothstep(aR.y,aR.y+.12,uBuild); if(aR.z>0.) on*=.25+.75*smoothstep(.75,1.,sin(uTime*1.3+aR.z*40.));
+  float s=aQ.w*uPx/gl_Position.w; gl_PointSize=clamp(s,1.6,46.); c=aQ.rgb*on*(1.-.62*uDawn)*min(1.,s*s/2.6)*exp(-gl_Position.w*.045); }`,
+        COMMON + `in vec3 c; out vec4 o; void main(){ vec2 q=gl_PointCoord*2.-1.; float d=dot(q,q); if(d>1.) discard; o=vec4(c*(pow(1.-d,3.)*.55+smoothstep(.10,.0,d)),1.); }`),
       water: prog(COMMON + `layout(location=0) in vec2 aP; uniform mat4 uM; uniform vec3 uC; out vec3 w; void main(){ w=vec3(uC.x+aP.x*60.,0.,uC.z+30.+aP.y*62.); gl_Position=uM*vec4(w,1.); }`,
         COMMON + NOISE + SKY + `in vec3 w; uniform vec3 uC,uSpark; uniform vec2 uRes; uniform float uSp,uTime; uniform sampler2D uX; out vec4 o;
 void main(){ vec3 v=w-uC; float dist=length(v); v/=dist; vec2 p=w.xz; float t=uTime; float fd=1./(1.+dist*.10);
@@ -143,13 +165,32 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     k = 0; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; ix[k++] = a; ix[k++] = b; ix[k++] = a + 1; ix[k++] = a + 1; ix[k++] = b; ix[k++] = b + 1; }
     return { a: vao([[v, 2]], ix), n: ix.length }; };
   const hi = small ? mesh(200, 280) : mesh(340, 480), lo = small ? mesh(110, 130) : mesh(180, 220);
-  // Stadt aus Bausteinen: Türme links und rechts der Wasserstraße, die Mitte bleibt frei für die Überschrift
-  const city = (() => { let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), B = [], S = 0.46;
-    const used = new Set(); for (let t = 0; t < 400 && used.size < 64; t++) { const side = r() < 0.5 ? -1 : 1, gz = Math.round((4.4 + r() * 11) / S), gx = Math.round((Math.max(1.9, gz * S * 0.31) + Math.pow(r(), 1.4) * 2.0) / S), key = side + "," + gx + "," + gz; if (used.has(key)) continue; used.add(key);
-      const far = (gz * S - 4.6) / 11, hgt = 1 + Math.floor(r() * (2.2 + far * 6.5)), start = r() * 0.5; for (let y = 0; y < hgt; y++) B.push([side * gx * S, (y + 0.42) * S, gz * S, Math.min(1, start + y * 0.09 + far * 0.08)]); }
-    const F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], p = [], c = [], n = [];
-    B.forEach((b) => F.forEach((f) => { const u = f[0] ? [0, 1, 0] : [1, 0, 0], w = f[2] ? [0, 1, 0] : [0, 0, 1]; [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]].forEach(([a, d]) => { for (let i = 0; i < 3; i++) p.push((f[i] + u[i] * a + w[i] * d) * 0.5); c.push(b[0], b[1], b[2], S * 0.985); n.push(f[0], f[1], f[2], b[3]); }); }));
-    return { a: vao([[new Float32Array(p), 3], [new Float32Array(c), 4], [new Float32Array(n), 4]]), n: p.length / 3 }; })();
+  // Stadt: Häuserblöcke an beiden Ufern im Straßenraster; das Zentrum ist am höchsten, die Mitte bleibt frei für die Überschrift
+  const city = (() => { let s = 41; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), B = [], D = [];
+    const part = (x, z, ox, oz, w, d, y0, y1, seed, type, ord, tot) => B.push(x, z, ox, oz, w, d, y0, y1, seed, type, ord, tot);
+    const dot = (x, y, z, c, size, speed, ord, blink) => D.push(x, y, z, ...c, size, speed, ord, blink, 0);
+    for (const side of [-1, 1]) for (let i = 0; i < 6; i++) for (let j = 0; j < 19; j++) {
+      const X = 2.40 + i * 0.76, z = 34.0 + j * 0.80, x = side * X; if (X < (z - 29) * 0.235 || r() < 0.07) continue;
+      const cx = side < 0 ? 3.9 : 4.3, cz = side < 0 ? 42.5 : 40.4, core = Math.exp(-((X - cx) ** 2) / 3.2 - ((z - cz) ** 2) / 14), seed = 0.02 + r() * 0.96, ord = Math.min(1, 0.12 + r() * 0.55 + core * 0.3);
+      const mark = side > 0 && i === 2 && j === 8, h = mark ? 4.9 : (0.28 + r() * 0.42 + core * (0.7 + 2.5 * Math.pow(r(), 1.3))) * (X < 2.6 ? 0.8 : 1), w = 0.40 + r() * 0.16, d = 0.40 + r() * 0.18, type = h > 1.5 ? (r() < 0.6 ? 0 : 2) : (r() < 0.68 ? 1 : r() < 0.5 ? 2 : 0);
+      if (mark) { const T = [[0.56, 0, 1.5], [0.48, 1.5, 2.8], [0.39, 2.8, 3.8], [0.29, 3.8, 4.5], [0.17, 4.5, 4.9]]; T.forEach(([q, a, b]) => part(x, z, 0, 0, q, q, a, b, 0.314, 0, ord, 5.9)); part(x, z, 0, 0, 0.022, 0.022, 4.9, 5.9, 0.3, 4, ord, 5.9); dot(x, 5.96, z, [1, 1, 1], 0.075, 0, 0.98, 0.4); continue; }
+      const st = r();
+      if (h > 1.3 && st < 0.4) { const a = h * (0.45 + r() * 0.15), b = h * (0.76 + r() * 0.1); part(x, z, 0, 0, w, d, 0, a, seed, type, ord, h); part(x, z, 0, 0, w * 0.8, d * 0.82, a, b, seed, type, ord, h); part(x, z, 0, 0, w * 0.58, d * 0.6, b, h, seed, type, ord, h); }
+      else if (h > 0.9 && st < 0.75) { part(x, z, 0, 0, Math.min(0.62, w * 1.24), Math.min(0.64, d * 1.2), 0, 0.17, seed, 1, ord, h); part(x, z, 0, 0, w, d * 0.8, 0.17, h, seed, type, ord, h); if (r() < 0.5) part(x, z, w * 0.22, 0, w * 0.42, d * 0.9, 0.17, h * 0.9, seed, 2, ord, h); }
+      else if (h < 0.6 && st < 0.45) { part(x, z, -0.15, 0, 0.24, 0.58, 0, h, seed, 1, ord, h); part(x, z, 0.16, 0.16, 0.24, 0.26, 0, h * 0.7, seed, 1, ord, h); }
+      else part(x, z, 0, 0, w, d, 0, h, seed, type, ord, h);
+      const top = h + 0.03 + r() * 0.05; part(x, z, (r() - 0.5) * 0.08, (r() - 0.5) * 0.08, w * 0.3, d * 0.26, h, top, seed, 3, ord, top); if (r() < 0.5) part(x, z, (r() - 0.5) * 0.12, (r() - 0.5) * 0.12, w * 0.12, d * 0.14, h, h + 0.04, seed, 3, ord, h + 0.04);
+      if (h > 1.9 && r() < 0.6) { const an = h + 0.25 + r() * 0.45; part(x, z, 0, 0, 0.012, 0.012, h, an, seed, 4, ord, an); dot(x, an + 0.05, z, [1, 0.28, 0.22], 0.055, 0, 0.95, 0.05 + r()); } }
+    // Uferpromenade: helle Kaimauer und Laternen, dahinter Straße mit Verkehr
+    for (const side of [-1, 1]) { for (let z = 33.4; z < 49; z += 0.4) { part(side * 1.95, z, 0, 0, 0.34, 0.42, -0.3, 0.035, 0.5, 3, 0, 0.035); if (Math.round(z * 10) % 8 < 4) dot(side * 1.84, 0.15, z, [1, 0.78, 0.50], 0.085, 0, 0.1 + (z - 33) / 60, 0); }
+      for (let i = 0; i < 5; i++) for (let z = 33.6; z < 49; z += 0.8) if (r() < 0.6) dot(side * (2.78 + i * 0.76), 0.15, z, [1, 0.74, 0.46], 0.07, 0, 0.2 + r() * 0.5, 0);
+      for (let k = 0; k < 26; k++) { const dir = r() < 0.5 ? 1 : -1; dot(side * (2.05 + (dir > 0 ? 0.05 : 0)), 0.075, 33.4 + r() * 15.6, dir > 0 ? [1, 0.22, 0.16] : [1, 0.95, 0.86], 0.038, dir * (0.10 + r() * 0.05), 0.75 + r() * 0.2, 0); } }
+    const F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]], p = [], n = [];
+    F.forEach((f) => { const u = f[0] ? [0, 1, 0] : [1, 0, 0], w = f[2] ? [0, 1, 0] : [0, 0, 1]; [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]].forEach(([a, d]) => { for (let i = 0; i < 3; i++) p.push((f[i] + u[i] * a + w[i] * d) * 0.5); n.push(...f); }); });
+    const a = vao([[new Float32Array(p), 3], [new Float32Array(n), 3]]); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B), gl.STATIC_DRAW);
+    for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(2 + i); gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(2 + i, 1); }
+    const da = gl.createVertexArray(); gl.bindVertexArray(da); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.STATIC_DRAW); [[3, 0], [4, 12], [4, 28]].forEach(([c, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, 44, o); }); gl.bindVertexArray(null);
+    return { a, n: p.length / 3, m: B.length / 12, da, dn: D.length / 11 }; })();
 
   // ---- Texturen und Zwischenbilder ----
   const tex = (w, h, mip, wrapT) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, mip ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, gl.RGBA8, w, h);
@@ -182,9 +223,9 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   const wanted = () => "land3d" in body.dataset && !LIGHT.includes(body.dataset.theme);
 
   // ---- Kamera: Höhe, Blick und Weg je Kapitel ----
-  const KEY = [/* Höhe, Neigung, Weg */ [0.95, 0.045, 0], [0.62, 0.07, 7], [8.4, -0.13, 17], [1.7, 0.03, 27], [2.7, 0.03, 30.0]];
+  const KEY = [/* Höhe, Neigung, Weg */ [0.95, 0.045, 0], [0.62, 0.07, 7], [7.6, -0.11, 16], [1.9, 0.035, 26.5], [2.5, 0.04, 29.0]];
   const at = (p, i) => { const k = Math.min(3, Math.floor(p)), t = p - k, e = t * t * (3 - 2 * t); return mix(KEY[k][i], KEY[k + 1][i], e); };
-  let time = 0, drift = 0, cityZ = 33, mx = 0, my = 0, smx = 0, smy = 0, rise = reduce ? 1 : 0, fade = 0, shown = 0;
+  let time = 0, drift = 0, mx = 0, my = 0, smx = 0, smy = 0, rise = reduce ? 1 : 0, fade = 0, shown = 0;
   addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
   const progress = () => { const s = document.getElementById("story").getBoundingClientRect(); return clamp(-s.top / Math.max(1, s.height - innerHeight)) * 4; };
 
@@ -195,16 +236,17 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const ty = asp < 1 ? 0.62 : 0.46, tx = ty * asp, n = 0.08, f = 95, d3 = (a) => -(a[0] * C[0] + a[1] * C[1] + a[2] * C[2]);
     const rx = [Rr[0] / tx, U[0] / ty], fz = (f + n) / (f - n), fw = -2 * f * n / (f - n);
     const M = new Float32Array([Rr[0] / tx, U[0] / ty, F[0] * fz, F[0], Rr[1] / tx, U[1] / ty, F[1] * fz, F[1], Rr[2] / tx, U[2] / ty, F[2] * fz, F[2], d3(Rr) / tx, d3(U) / ty, d3(F) * fz + fw, d3(F)]);
-    const dawn = sm(p, 3.1, 4), live = sm(p, 3.25, 3.95), build = clamp((p - 2.3) / 1.05), st = window.imakioStory || {}, glow = st.auto || 0;
+    const dawn = sm(p, 3.3, 4), live = sm(p, 3.3, 3.95), build = clamp((p - 2.35) / 1.15), st = window.imakioStory || {}, glow = st.auto || 0;
     const sp = [C[0] + F[0] * 6.2, C[1] + 1.75, C[2] + F[2] * 6.2], spk = (0.16 + 0.34 * glow + Math.max(sm(p, 0.35, 1) * (1 - sm(p, 1.35, 2)), 0) * 0.95) * (1 - dawn * 0.85) * (0.94 + 0.06 * Math.sin(time * 2.3)) * rise;
     // gemeinsame Werte
     const set = (g, flip) => { gl.useProgram(g.p); const u = g.u; gl.uniform3fv(u.uAcc, acc); gl.uniform3fv(u.uMoon, MOON); gl.uniform3fv(u.uSun, SUN); gl.uniform1f(u.uDawn, dawn); gl.uniform1f(u.uT, time); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uStars, 1 - dawn);
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uC, C); gl.uniform3fv(u.uSpark, sp); gl.uniform1f(u.uSp, spk); gl.uniform1f(u.uFlip, flip); gl.uniform1f(u.uClip, flip < 0 ? 1 : 0); };
     const scene = (flip) => {
-      set(P.land, flip); bind(0, tH, P.land.u.uH); bind(1, tB, P.land.u.uB); gl.uniform1f(P.land.u.uRise, rise); const k0 = Math.floor(z / L);
+      set(P.land, flip); bind(0, tH, P.land.u.uH); bind(1, tB, P.land.u.uB); gl.uniform1f(P.land.u.uRise, rise); gl.uniform1f(P.land.u.uBuild, build); const k0 = Math.floor(z / L);
       for (let k = k0; k <= k0 + 1; k++) { if (k * L - z > 78) continue; const g = flip > 0 && k === k0 ? hi : lo; gl.uniform1f(P.land.u.uZ, k * L); gl.bindVertexArray(g.a); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); }
-      if (build > 0) { set(P.box, flip); gl.uniform1f(P.box.u.uBuild, build); gl.uniform1f(P.box.u.uLive, live); gl.uniform1f(P.box.u.uZ, cityZ); gl.bindVertexArray(city.a); gl.drawArrays(gl.TRIANGLES, 0, city.n); }
-      set(P.sky, flip); gl.uniform3fv(P.sky.u.uR, Rr); gl.uniform3fv(P.sky.u.uU, U); gl.uniform3fv(P.sky.u.uF, F); gl.uniform2f(P.sky.u.uTan, tx, ty); gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+if (build > 0) { set(P.box, flip); gl.uniform1f(P.box.u.uBuild, build); gl.uniform1f(P.box.u.uLive, live); gl.bindVertexArray(city.a); gl.drawArraysInstanced(gl.TRIANGLES, 0, city.n, city.m); }
+      set(P.sky, flip); gl.uniform3fv(P.sky.u.uR, Rr); gl.uniform3fv(P.sky.u.uU, U); gl.uniform3fv(P.sky.u.uF, F); gl.uniform2f(P.sky.u.uTan, tx, ty); gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (build > 0) { set(P.dots, flip); gl.uniform1f(P.dots.u.uBuild, build); gl.uniform1f(P.dots.u.uPx, (flip < 0 ? R.mh : H) / (2 * ty) * 2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(city.da); gl.drawArrays(gl.POINTS, 0, city.dn); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(quad); } };
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.fm.f); gl.viewport(0, 0, R.mw, R.mh); gl.clear(gl.DEPTH_BUFFER_BIT); scene(-1);
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.ms); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); scene(1);
@@ -214,7 +256,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.useProgram(P.post.p); bind(0, R.t, P.post.u.uX); bind(1, R.b, P.post.u.uY); gl.uniform1f(P.post.u.uFade, fade); gl.uniform1f(P.post.u.uTime, time); gl.uniform3fv(P.post.u.uBg, bg); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   // Schnittstelle für Tests: einzelnes Bild an fester Stelle rendern
-  if (force) window.imakioScape = { shot(p, t = 12) { this.hold = true; time = t; rise = fade = 1; drift = 0.13 * t * 0; cityZ = KEY[3][2] + 1; body.classList.add("scape"); render(p); }, hold: false };
+  if (force) window.imakioScape = { shot(p, t = 12) { this.hold = true; time = t; rise = fade = 1; drift = 0; body.classList.add("scape"); render(p); }, hold: false };
 
   // ---- Lauf: nur solange der Hero zu sehen ist; Auflösung folgt der gemessenen Rechenzeit ----
   let vis = true, last = 0, frames = 0, still = -1, lost = false;
@@ -225,10 +267,10 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     if (lost) return; requestAnimationFrame(loop); if (window.imakioScape && window.imakioScape.hold) return;
     const on = wanted(); body.classList.toggle("scape", on); if (!vis || !on) { last = 0; return; }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
-    if (reduce) { const p = Math.round(progress() * 40) / 40, k = p + "|" + key + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + body.dataset.theme; if (k === still) return; still = k; fade = rise = 1; time = 12; cityZ = KEY[3][2] + 1; render(p); return; }
-    time += dt; shown += (progress() - shown) * Math.min(1, dt * 4.2); smx += (mx - smx) * Math.min(1, dt * 2.6); smy += (my - smy) * Math.min(1, dt * 2.6);
-    fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 3.4); rise = 1 - Math.pow(1 - r0, 3);
-    drift += dt * 0.17 * (1 - sm(shown, 1.9, 2.3)); if (shown < 2.28) cityZ = KEY[3][2] + drift + 1;
+    if (reduce) { const p = Math.round(progress() * 40) / 40, k = p + "|" + key + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + body.dataset.theme; if (k === still) return; still = k; fade = rise = 1; time = 12; render(p); return; }
+    time += dt * 0.62; shown += (progress() - shown) * Math.min(1, dt * 1.9); smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
+    fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 2.9); rise = 1 - Math.pow(1 - r0, 3);
+    drift = 7 * (1 - Math.exp(-time * 0.009)) * (1 - sm(shown, 1.0, 2.6));   // langsames Gleiten, das vor der Stadt ausläuft
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
     render(shown); if (!probe) return;
