@@ -1728,3 +1728,6 @@ body.scape .stage .heads { transition: opacity .9s ease; } body.sea .stage .head
 .head[data-step="0"] h1 .w { padding: .22em .03em .1em; margin: -.22em -.03em -.1em; }
 .head[data-step="0"] h1 .w.done { animation: none; opacity: 1; transform: none; filter: none; }
 body.scape .stage .head[data-step="0"] h1 em.w.done { filter: brightness(1.22) drop-shadow(0 1px 12px color-mix(in srgb, var(--bg) 70%, transparent)); }
+
+/* Lesefortschritt: Linie am oberen Fensterrand, füllt sich beim Scrollen von links nach rechts – auf allen Bildschirmgrößen */
+.readbar, body.home .readbar { display: block; height: 3px; z-index: 120; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 70%, #000), var(--acc) 60%, color-mix(in srgb, var(--acc) 45%, #fff)); box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 80%, transparent), 0 0 2px var(--acc); transition: opacity 1s ease; will-change: transform; }
