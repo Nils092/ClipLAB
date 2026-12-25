@@ -1731,3 +1731,22 @@ body.scape .stage .head[data-step="0"] h1 em.w.done { filter: brightness(1.22) d
 
 /* Lesefortschritt: Linie am oberen Fensterrand, füllt sich beim Scrollen von links nach rechts – auf allen Bildschirmgrößen */
 .readbar, body.home .readbar { display: block; height: 3px; z-index: 120; background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 70%, #000), var(--acc) 60%, color-mix(in srgb, var(--acc) 45%, #fff)); box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 80%, transparent), 0 0 2px var(--acc); transition: opacity 1s ease; will-change: transform; }
+
+/* ================= Durchgehende Welt: die 3D-Landschaft steht fest hinter der ganzen Seite ================= */
+body.scape { background: transparent; }
+body.scape #scape { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; }
+body.scape :is(.light, .section, .marquee, .product) { background: transparent; }
+body.scape .marquee { background: color-mix(in srgb, var(--bg) 74%, transparent); }
+body.scape .foot { background: color-mix(in srgb, var(--bg) 84%, transparent); }
+/* Karten als dunkles Glas: die Landschaft scheint nur leicht durch */
+body.scape[data-theme] :is(.tri article, .wk, .vs-b, .quiz, .pf, .next3 li, .post, .use, .price, .calc-in, .calc-out, .case, .bento article) { background: linear-gradient(180deg, color-mix(in srgb, var(--card) 80%, transparent), color-mix(in srgb, var(--card) 88%, transparent)); }
+body.scape .vs-a { background: color-mix(in srgb, var(--bg) 45%, transparent); }
+body.scape .faqs .faq { padding: 6px 26px; border-radius: 22px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 80%, transparent); }
+body.scape :is(.section h2, .section .lede, .punch, .ways-head h2) { text-shadow: 0 2px 30px color-mix(in srgb, var(--bg) 80%, transparent); }
+/* Übergang: Bergsilhouette statt Linie */
+.ridge { display: none; }
+body.scape main > section { position: relative; } body.scape :is(.section, .product) { border-top-color: transparent; }
+body.scape .ridge { display: block; position: absolute; left: 0; right: 0; top: -39px; height: 40px; pointer-events: none; z-index: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.ridge svg { display: block; width: 100%; height: 100%; } .ridge .rl { fill: none; stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; } .ridge .rf { fill: color-mix(in srgb, var(--bg) 38%, transparent); }
+body.scape .sky { display: none; }   /* die alte Himmelsfläche weicht der Landschaft */
+body.scape .assure { color: color-mix(in srgb, var(--ink) 70%, transparent); }

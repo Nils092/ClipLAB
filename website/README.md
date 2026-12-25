@@ -81,3 +81,9 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Farbstärke der hellen Jahreszeiten: `uGrade` in `landscape.js` (0 = einfarbig blau, 1 = volle Farbe, aktuell 0,07). Verkehr auf der Brücke und Boote: Geschwindigkeiten im Abschnitt „Verkehr" bzw. `MOVE`.
 - Stadt: Straßenraster 0,36 × 0,40; Wahrzeichen über `land(...)`, Höhenverteilung über `core` (Downtown, Midtown, Gegenufer).
 - Wal und Delfine: Sequenz einmal je Durchlauf (`seaStart` in `landscape.js`; nach Neuladen oder Rückkehr ganz nach oben wieder bereit), startet, sobald beim Scrollen der See im Frühling erreicht ist (Scrollstand 0,5 bis 1,5), und dauert rund 7 Sekunden. Währenddessen tritt die Überschrift zurück (`body.sea`).
+
+## Durchgehende Welt (26.12.2026)
+
+- Die 3D-Landschaft steht nach dem Hero fest hinter der ganzen Seite (weich, gedimmt). Jeder Abschnitt hat seinen Ort: Idee = stiller See, Funke = Polarlicht, Himmel = Sterne, Bauen = Hafen, ClipLab = Skyline, Fragen = Blick zurück, Kontakt = Sonnenaufgang (`KEY` ab Eintrag 5, `progress()` in `landscape.js`).
+- Weichheit und Abdunklung: `uSoft` / `uDim` in `landscape.js`. Karten sind halbtransparent, Trennlinien sind feine Bergsilhouetten (`.ridge`).
+- Stand davor: Zweig `stand-2026-12-25` (Commit 04a4be1). Zurück dorthin: Inhalt von `website/` aus diesem Zweig wiederherstellen.
