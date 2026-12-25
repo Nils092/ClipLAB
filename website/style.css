@@ -1750,3 +1750,24 @@ body.scape .ridge { display: block; position: absolute; left: 0; right: 0; top: 
 .ridge svg { display: block; width: 100%; height: 100%; } .ridge .rl { fill: none; stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; } .ridge .rf { fill: color-mix(in srgb, var(--bg) 38%, transparent); }
 body.scape .sky { display: none; }   /* die alte Himmelsfläche weicht der Landschaft */
 body.scape .assure { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+
+/* ================= Weniger Scrollweg, ruhigerer Hintergrund (26.12.) ================= */
+body.scape .story { height: 400vh; } @media (max-width: 860px) { body.scape .story { height: 350vh; } }
+.section { padding-top: clamp(44px, 5vw, 72px); padding-bottom: clamp(44px, 5vw, 72px); }
+.spark { padding-top: clamp(48px, 6vw, 84px); padding-bottom: clamp(48px, 6vw, 84px); } .spark-line { margin-top: 18px; }
+.product { padding-block: clamp(44px, 5vw, 72px); } .ideasky { padding-top: clamp(24px, 3vw, 44px); }
+.punch { margin-top: clamp(24px, 3.4vw, 44px); } .versus { margin-bottom: clamp(22px, 3vw, 40px); } .tri { margin-top: clamp(20px, 2.6vw, 34px); } .tri .art { height: 140px; }
+.ways-head { margin-bottom: clamp(20px, 2.6vw, 34px); } .wk-a .wpic { min-height: 240px; } .quiz { padding: clamp(20px, 3vw, 34px); } .quiz-body { min-height: 200px; }
+.giant { margin-top: clamp(24px, 4vw, 52px); }
+/* Handy: drei Ideen-Karten nebeneinander zum Wischen, kleine Wege-Kacheln als flache Zeilen */
+@media (max-width: 860px) {
+  .tri { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); scrollbar-width: none; } .tri::-webkit-scrollbar { display: none; }
+  .tri article { flex: 0 0 82%; scroll-snap-align: center; }
+}
+@media (max-width: 620px) {
+  .wk:not(.wk-a) { flex-direction: row; align-items: center; } .wk:not(.wk-a) .wpic { flex: 0 0 34%; margin: 10px 0 10px 10px; aspect-ratio: 1 / 1; } .wk:not(.wk-a) .wcap { padding: 12px 14px; } .wk:not(.wk-a) .wcap h3 { margin: 8px 0 4px; font-size: 20px; } .wk:not(.wk-a) .wcap p { font-size: 13px; line-height: 1.45; }
+  .wk .wpic.plus i { width: 44px; height: 44px; font-size: 24px; }
+}
+/* Das große imakio am Schluss: leicht verschwommen, wie durch Morgendunst */
+.finale .giant { filter: blur(clamp(2px, .26vw, 4px)); opacity: .85; }
+section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* die Funken-Fläche liegt wieder über dem Abschnitt statt ihn zu verlängern */

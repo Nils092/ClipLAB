@@ -84,6 +84,7 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 
 ## Durchgehende Welt (26.12.2026)
 
-- Die 3D-Landschaft steht nach dem Hero fest hinter der ganzen Seite (weich, gedimmt). Jeder Abschnitt hat seinen Ort: Idee = stiller See, Funke = Polarlicht, Himmel = Sterne, Bauen = Hafen, ClipLab = Skyline, Fragen = Blick zurück, Kontakt = Sonnenaufgang (`KEY` ab Eintrag 5, `progress()` in `landscape.js`).
+- Die 3D-Landschaft steht nach dem Hero fest hinter der ganzen Seite (weich, gedimmt). Der Blick bleibt auf der Stadt; die Kamera steigt über die ganze Seite nur langsam auf und endet im Sonnenaufgang (`KEY` ab Eintrag 5). Der Hintergrund folgt dem Scrollen träge (`dt * 0.7`).
+- Scrollweg: Hero 400vh (Handy 350vh), engere Abschnittsabstände; am Handy Ideen-Karten zum Wischen und kleine Wege-Kacheln als Zeilen.
 - Weichheit und Abdunklung: `uSoft` / `uDim` in `landscape.js`. Karten sind halbtransparent, Trennlinien sind feine Bergsilhouetten (`.ridge`).
 - Stand davor: Zweig `stand-2026-12-25` (Commit 04a4be1). Zurück dorthin: Inhalt von `website/` aus diesem Zweig wiederherstellen.

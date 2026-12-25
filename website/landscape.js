@@ -439,8 +439,8 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
 
   // ---- Kamera: Höhe, Blick und Weg je Kapitel ----
   const KEY = [/* Höhe, Neigung, Weg */ [0.95, 0.045, 0], [0.62, 0.07, 7], [6.6, -0.10, 16], [2.3, -0.02, 27.0], [1.05, 0.03, 31.2],
-    /* Seite: Idee – stiller See hinter der Stadt */ [0.85, 0.03, 60.5], /* Funke – Polarlicht */ [1.5, 0.17, 68], /* Himmel – Sterne */ [2.6, 0.40, 78],
-    /* Bauen – Hafen der nächsten Stadt (viertes Feld: Blick zur Seite) */ [0.75, 0.04, 104.2, 0.22], /* ClipLab – nah an der Skyline */ [0.9, 0.13, 107.6, 0.30], /* Fragen – zurück und höher */ [2.6, -0.02, 103], /* Kontakt – Sonnenaufgang über der Stadt */ [4.2, -0.07, 99.5]];
+    // Nach dem Hero bleibt der Blick auf der Stadt: die Kamera steigt über die ganze Seite hinweg nur langsam auf und zieht sich zurück, bis zum Sonnenaufgang am Schluss
+    [1.2, 0.028, 31.0], [1.45, 0.02, 30.6], [1.8, 0.01, 30.2], [2.2, -0.005, 29.7], [2.7, -0.025, 29.1], [3.4, -0.045, 28.3], [4.2, -0.07, 27.5]];
   const at = (p, i) => { const k = Math.min(KEY.length - 2, Math.floor(p)), t = clamp(p - k), e = t * t * (3 - 2 * t); return mix(KEY[k][i] || 0, KEY[k + 1][i] || 0, e); };
   // Jahreslauf: Scrollstand → Schneegrenze, Wiese, Laub, Kahlheit, Blüte, Tag, Abendrot, Sonnenstand (Seite, Höhe)
   const YEAR = [[0, -1.2, [0.10, 0.10, 0.075], [0.10, 0.08, 0.06], 1, 0, 0, 0, 0.40, -0.06], [0.45, 0.2, [0.13, 0.13, 0.06], [0.16, 0.16, 0.08], 0.8, 0.2, 0.38, 1, 0.40, 0.045], [1, 3.1, [0.125, 0.180, 0.055], [0.15, 0.27, 0.06], 0.1, 1, 0.86, 0.30, 0.60, 0.26], [1.45, 5.6, [0.100, 0.150, 0.048], [0.12, 0.25, 0.05], 0, 0.3, 1, 0.05, 0.78, 0.60],
@@ -455,7 +455,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     let a0 = s.bottom - mid, p0 = 4; for (let i = 0; i < SECS.length; i++) { const q = SECS[i].getBoundingClientRect(), a = q.top + Math.min(q.height / 2, innerHeight * 0.6); if (a >= mid) return p0 + clamp((mid - a0) / Math.max(1, a - a0)); a0 = a; p0 = 5 + i; } return p0; };
 
   function render(p) {
-    size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035 - (p > 4 ? 0.42 * Math.exp(-(((z - 38) / 3.2) ** 2)) : 0); const CZ = z > 66 ? L : 0;   // unter der Brücke hindurch; ab der Talmitte steht die Stadt eine Tal-Länge weiter C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;
+    size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;
     const ahead = xc(z + 9) - xc(z), yaw = Math.atan2(ahead, 9) * 0.85 + smx * 0.07 + at(p, 3), pit = at(p, 1) - smy * 0.04 + (asp < 1 ? 0.02 : 0);
     const F = [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)], Rr = [Math.cos(yaw), 0, -Math.sin(yaw)], U = [-Math.sin(yaw) * Math.sin(pit), Math.cos(pit), -Math.cos(yaw) * Math.sin(pit)];
     const ty = asp < 1 ? 0.62 : 0.46, tx = ty * asp, n = 0.08, f = 95, d3 = (a) => -(a[0] * C[0] + a[1] * C[1] + a[2] * C[2]);
@@ -465,7 +465,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const sp = [C[0] + F[0] * 6.2, C[1] + 1.75, C[2] + F[2] * 6.2], spk = (0.16 + 0.34 * glow + Math.max(sm(p, 0.35, 1) * (1 - sm(p, 1.35, 2)), 0) * 0.95) * (1 - day * 0.45) * (1 - sm(p, 2.6, 3.2) * 0.8) * (0.94 + 0.06 * Math.sin(time * 2.3)) * rise;
     const SNOW = year(p, 1), GRASS = year(p, 2), LEAF = year(p, 3), BARE = year(p, 4), BLOOM = year(p, 5);
     // gemeinsame Werte
-    const set = (g, flip) => { gl.useProgram(g.p); const u = g.u; gl.uniform3fv(u.uAcc, acc); gl.uniform3fv(u.uMoon, MOON); gl.uniform3fv(u.uSun, SUN); gl.uniform1f(u.uDawn, day); gl.uniform1f(u.uCz, CZ); gl.uniform1f(u.uAur, 1 + 3.2 * sm(p, 5.3, 6) * (1 - sm(p, 6.4, 7.3))); gl.uniform1f(u.uWarm, warm); gl.uniform1f(u.uTown, build * (1 - day) * 0.55); gl.uniform1f(u.uMR, mix(0.99955, 0.99925, mk)); gl.uniform1f(u.uSnow, SNOW); gl.uniform3fv(u.uGrass, GRASS); gl.uniform3fv(u.uLeaf, LEAF); gl.uniform1f(u.uBare, BARE); gl.uniform1f(u.uBloom, BLOOM); gl.uniform1f(u.uRise, rise); gl.uniform1f(u.uBuild, build); gl.uniform1f(u.uT, time); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uStars, Math.max(0, 1 - day * 1.8) * (1 + 0.9 * sm(p, 6.3, 7) * (1 - sm(p, 7.4, 8.2))));
+    const set = (g, flip) => { gl.useProgram(g.p); const u = g.u; gl.uniform3fv(u.uAcc, acc); gl.uniform3fv(u.uMoon, MOON); gl.uniform3fv(u.uSun, SUN); gl.uniform1f(u.uDawn, day); gl.uniform1f(u.uCz, CZ); gl.uniform1f(u.uAur, 1 + 1.6 * sm(p, 5.3, 6) * (1 - sm(p, 6.4, 7.3))); gl.uniform1f(u.uWarm, warm); gl.uniform1f(u.uTown, build * (1 - day) * 0.55); gl.uniform1f(u.uMR, mix(0.99955, 0.99925, mk)); gl.uniform1f(u.uSnow, SNOW); gl.uniform3fv(u.uGrass, GRASS); gl.uniform3fv(u.uLeaf, LEAF); gl.uniform1f(u.uBare, BARE); gl.uniform1f(u.uBloom, BLOOM); gl.uniform1f(u.uRise, rise); gl.uniform1f(u.uBuild, build); gl.uniform1f(u.uT, time); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uStars, Math.max(0, 1 - day * 1.8) * (1 + 0.9 * sm(p, 6.3, 7) * (1 - sm(p, 7.4, 8.2))));
       gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uC, C); gl.uniform3fv(u.uSpark, sp); gl.uniform1f(u.uSp, spk); gl.uniform1f(u.uFlip, flip); gl.uniform1f(u.uClip, flip < 0 ? 1 : 0); };
     const scene = (flip) => {
       set(P.land, flip); bind(0, tH, P.land.u.uH); bind(1, tB, P.land.u.uB); bind(2, tD, P.land.u.uD); gl.uniform1f(P.land.u.uRise, rise); gl.uniform1f(P.land.u.uBuild, build); const k0 = Math.floor(z / L);
@@ -517,7 +517,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const deep = shown > 4.5; qs = deep ? 0.62 : 1; if (deep && ++tick % (small ? 3 : 2)) return;   // hinter Inhalten: geringere Schärfe, jedes zweite (Handy: dritte) Bild
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
     if (reduce) { const p = Math.round(progress() * 40) / 40, k = p + "|" + key + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + body.dataset.theme; if (k === still) return; still = k; fade = rise = 1; time = 12; render(p); return; }
-    time += dt * 0.62; shown += (progress() - shown) * Math.min(1, dt * 1.9); smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
+    time += dt * 0.62; { const pr = progress(); shown += (pr - shown) * Math.min(1, dt * (pr > 4 || shown > 4.02 ? 0.7 : 1.9)); }   // hinter den Inhalten folgt der Hintergrund dem Scrollen nur träge smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
     fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 2.9); rise = 1 - Math.pow(1 - r0, 3);
     drift = 7 * (1 - Math.exp(-time * 0.009)) * (1 - sm(shown, 1.0, 2.6));   // langsames Gleiten, das vor der Stadt ausläuft
     if (!sea && shown < 0.08) seaDone = false;                                                                   // zurück am Anfang: die Szene ist wieder scharf
