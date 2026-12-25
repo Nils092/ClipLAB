@@ -51,6 +51,40 @@
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   }
 
+  // ---- Mehr erfahren: Kacheln und Karten öffnen ein Fenster mit den Einzelheiten ----
+  const INFO = { de: { more: "Mehr erfahren", close: "Schließen", idea: "Idee dazu einreichen", pre: (t) => `Thema: ${t}\n\nMeine Idee: `,
+      cliplab: ["Live", "ClipLab", "Unser erstes Projekt. Aus langen Videos werden kurze Clips – automatisch.", ["Findet die stärksten Momente in Streams, Podcasts und Aufnahmen", "Schneidet ins Hochformat, mit Untertiteln und Titel", "Veröffentlicht auf TikTok, Instagram und YouTube – einzeln oder per Autopilot"], [["ClipLab öffnen", "https://cliplab.imakio.de"], ["Mehr über ClipLab", "cliplab/"]]],
+      auto: ["Ideen willkommen", "Automatisierung", "Was du jede Woche gleich machst, kann ein Programm übernehmen.", ["Dateien sortieren, umbenennen und ablegen", "Berichte und Auswertungen, die sich selbst erstellen", "Inhalte zur geplanten Zeit veröffentlichen – so arbeitet der Autopilot in ClipLab"]],
+      web: ["Ideen willkommen", "Web-Apps", "Werkzeuge, die im Browser laufen. Kein Download, auf jedem Gerät.", ["Ein Link genügt zum Starten", "Läuft am Rechner, am Tablet und am Handy", "ClipLab ist selbst eine Web-App"]],
+      mobile: ["In Planung", "Mobile Apps", "Für Ideen, die unterwegs gebraucht werden.", ["Für iOS und Android", "Sinnvoll, wenn Kamera, Mitteilungen oder Nutzung ohne Netz wichtig sind", "Stand heute: geplant – eine imakio-App gibt es noch nicht"]],
+      site: ["Ideen willkommen", "Websites", "Klare, schnelle Seiten mit eigenem Charakter.", ["Gestaltung und Technik gehören zusammen", "Schnell geladen, am Handy wie am Rechner", "Das Beispiel: die Seite, auf der du gerade bist"]],
+      dream: ["Schritt 01", "Träumen", "Am Anfang steht ein Einfall – egal wie groß oder klein.", ["Zwei Sätze reichen für den Start", "Keine Idee ist zu verrückt für einen ersten Entwurf", "Aussortiert wird später"]],
+      build: ["Schritt 02", "Bauen", "Aus dem Einfall wird etwas, das man ausprobieren kann.", ["Erst ein kleiner Entwurf statt langer Planung", "Früh zeigen, früh dazulernen", "Stück für Stück besser werden"]],
+      share: ["Schritt 03", "Teilen", "Was fertig ist, geht raus in die Welt.", ["Mit eigener Adresse im Netz", "Für echte Menschen, die es nutzen", "Das erste Beispiel: ClipLab"]] },
+    en: { more: "Learn more", close: "Close", idea: "Submit an idea for this", pre: (t) => `Topic: ${t}\n\nMy idea: `,
+      cliplab: ["Live", "ClipLab", "Our first project. Long videos become short clips – automatically.", ["Finds the strongest moments in streams, podcasts and recordings", "Cuts to vertical, with subtitles and a title", "Publishes to TikTok, Instagram and YouTube – one by one or on autopilot"], [["Open ClipLab", "https://cliplab.imakio.de"], ["More about ClipLab", "cliplab/"]]],
+      auto: ["Ideas welcome", "Automation", "Whatever you do the same way every week, a program can take over.", ["Sorting, renaming and filing files", "Reports and evaluations that build themselves", "Publishing content at a planned time – that is how the autopilot in ClipLab works"]],
+      web: ["Ideas welcome", "Web apps", "Tools that run in the browser. No download, on any device.", ["A link is all it takes to start", "Runs on desktop, tablet and phone", "ClipLab itself is a web app"]],
+      mobile: ["Planned", "Mobile apps", "For ideas that are needed on the go.", ["For iOS and Android", "Makes sense when camera, notifications or offline use matter", "As of today: planned – there is no imakio app yet"]],
+      site: ["Ideas welcome", "Websites", "Clear, fast sites with a character of their own.", ["Design and technology belong together", "Loads fast, on phone and desktop alike", "The example: the site you are on right now"]],
+      dream: ["Step 01", "Dream", "It starts with a thought – however big or small.", ["Two sentences are enough to start", "No idea is too wild for a first draft", "Sorting comes later"]],
+      build: ["Step 02", "Build", "The thought becomes something you can try out.", ["A small draft first instead of long planning", "Show early, learn early", "Get better piece by piece"]],
+      share: ["Step 03", "Share", "What is finished goes out into the world.", ["With its own address on the web", "For real people who use it", "The first example: ClipLab"]] } };
+  const infoDlg = gid("infoDlg");
+  if (infoDlg && infoDlg.showModal) {
+    const L = () => INFO[document.documentElement.lang === "en" ? "en" : "de"], esc = (t) => t.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+    const openInfo = (key) => { const l = L(), [tag, title, lead, pts, links] = l[key]; gid("infoTag").textContent = tag; gid("infoT").textContent = title; gid("infoLead").textContent = lead; gid("infoPts").innerHTML = pts.map((t) => "<li>" + esc(t) + "</li>").join("");
+      gid("infoGo").innerHTML = (links ? links.map(([t, u], k) => `<a class="pill${k ? " ghost" : ""}" href="${u}">${esc(t)}</a>`).join("") : `<a class="pill" href="#kontakt" data-idea data-prefill="${esc(l.pre(title))}">${esc(l.idea)}</a>`) + `<button type="button" class="pill ghost" data-close>${esc(l.close)}</button>`;
+      infoDlg.showModal(); gid("infoX").focus(); };
+    const wire = (el, key) => { if (!el) return; el.dataset.info = key; el.tabIndex = 0; el.setAttribute("role", "button"); const cap = el.querySelector(".wcap") || el; if (!cap.querySelector(".more")) { const m = document.createElement("span"); m.className = "more"; cap.appendChild(m); }
+      const go = (e) => { if (e.target.closest("a, button, [data-idea]")) return; e.preventDefault(); openInfo(key); }; el.addEventListener("click", go); el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") go(e); }); };
+    const label = () => document.querySelectorAll(".more").forEach((m) => (m.textContent = L().more + " +"));
+    ["cliplab", "auto", "web", "mobile", "site"].forEach((k, i) => wire(document.querySelectorAll(".wgrid .wk")[i], k)); ["dream", "build", "share"].forEach((k, i) => wire(document.querySelectorAll(".tri article")[i], k));
+    const you = document.querySelector(".wk-you"); if (you) { you.style.cursor = "pointer"; you.addEventListener("click", (e) => { if (!e.target.closest("a")) { const a = you.querySelector("[data-idea]"); if (a) a.click(); } }); }
+    label(); addEventListener("langchange", () => setTimeout(label, 0));
+    infoDlg.addEventListener("click", (e) => { if (e.target === infoDlg || e.target.closest("[data-close], #infoX, [data-idea]")) infoDlg.close(); });
+  }
+
   // ---- Handy-Leiste: erscheint nach dem Hero, verschwindet am Kontakt-Abschnitt ----
   const dock = gid("dock"), kontakt = gid("kontakt");
   if (dock) { const dk = () => dock.classList.toggle("show", scrollY > innerHeight * 0.9 && (!kontakt || kontakt.getBoundingClientRect().top > innerHeight * 0.7)); addEventListener("scroll", dk, { passive: true }); dk(); }

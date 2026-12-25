@@ -451,8 +451,10 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
   const SECS = ["idee", "funke", "himmel", "bauen", "cliplab", "fragen", "kontakt"].map((id) => document.getElementById(id)).filter(Boolean), storyEl = document.getElementById("story");
   // 0–4: die Geschichte im Hero. Danach zählt jeder Abschnitt eins weiter; maßgeblich ist, welcher Abschnitt in der Bildmitte steht.
-  const progress = () => { const s = storyEl.getBoundingClientRect(), p = Math.min(4, clamp(-s.top / Math.max(1, s.height - innerHeight)) * 4.5), mid = innerHeight / 2; if (s.bottom > innerHeight - 1 || !SECS.length) return p;
-    let a0 = s.bottom - mid, p0 = 4; for (let i = 0; i < SECS.length; i++) { const q = SECS[i].getBoundingClientRect(), a = q.top + Math.min(q.height / 2, innerHeight * 0.6); if (a >= mid) return p0 + clamp((mid - a0) / Math.max(1, a - a0)); a0 = a; p0 = 5 + i; } return p0; };
+  // Im Hero gibt der Film den Stand vor (app.js). Beim Scrollen in die Seite blendet der Stand weich auf den Seitenverlauf über – wer früh scrollt, spult die Fahrt bis zur Stadt vor.
+  const progress = () => { const fp = window.imakioFilm ? window.imakioFilm.p : 0; if (!SECS.length) return fp; const s = storyEl.getBoundingClientRect(), mid = innerHeight / 2;
+    let a0 = s.bottom - mid, p0 = 4, pg = 4 + SECS.length; for (let i = 0; i < SECS.length; i++) { const q = SECS[i].getBoundingClientRect(), a = q.top + Math.min(q.height / 2, innerHeight * 0.6); if (a >= mid) { pg = p0 + clamp((mid - a0) / Math.max(1, a - a0)); break; } a0 = a; p0 = 5 + i; }
+    return mix(fp, pg, sm(pg - 4, 0.12, 0.6)); };
 
   function render(p) {
     size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;

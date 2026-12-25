@@ -88,3 +88,8 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Scrollweg: Hero 400vh (Handy 350vh), engere Abschnittsabstände; am Handy Ideen-Karten zum Wischen und kleine Wege-Kacheln als Zeilen.
 - Weichheit und Abdunklung: `uSoft` / `uDim` in `landscape.js`. Karten sind halbtransparent, Trennlinien sind feine Bergsilhouetten (`.ridge`).
 - Stand davor: Zweig `stand-2026-12-25` (Commit 04a4be1). Zurück dorthin: Inhalt von `website/` aus diesem Zweig wiederherstellen.
+
+## Film statt Scrollstrecke, Einzelheiten per Klick (26.12.2026)
+
+- Der Hero ist einen Bildschirm hoch. Die Geschichte (Traum → Live) läuft von selbst ab (`imakioFilm` in `app.js`, Tempo `speed`); die Kapitelleiste springt zu einem Kapitel und startet von dort. Wer scrollt, ist sofort im Inhalt; der Hintergrund spult dabei bis zur Stadt vor (`progress()` in `landscape.js`).
+- Kacheln in „Was wir bauen" und die Karten „Träumen / Bauen / Teilen" öffnen beim Anklicken ein Fenster mit Einzelheiten. Texte: `INFO` in `fx.js` (deutsch und englisch).

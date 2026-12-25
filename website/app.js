@@ -45,13 +45,14 @@
   }
   addEventListener("resize", resize); resize();
 
-  // ---- Scroll-Fortschritt 0..4 ----
+  // ---- Film: die Geschichte (0..4) läuft von selbst ab, statt erscrollt zu werden. Die Kapitelleiste springt zu einem Kapitel. ----
   let progress = 0;
-  function readScroll() {
-    const r = story.getBoundingClientRect();
-    const total = story.offsetHeight - innerHeight;
-    const p = clamp01(-r.top / Math.max(1, total));
-    progress = document.body.classList.contains("scape") ? Math.min(4, p * 4.5) : p * 4;   // mit Landschaft bleibt das letzte Bild eine Weile stehen
+  const film = window.imakioFilm = { p: 0, play: !reduce, speed: 0.135 };
+  function readFilm(dt) {
+    const away = story.getBoundingClientRect().bottom < innerHeight * 0.35;                       // Hero weggescrollt: der Film gilt als gesehen
+    if (away) { film.p = 4; film.play = false; }
+    else if (film.play && !document.body.classList.contains("opening")) { film.p = Math.min(4, film.p + dt * film.speed); if (film.p >= 4) film.play = false; }
+    progress = film.p; const p = progress / 4;
     const step = Math.min(4, Math.max(0, Math.round(progress - 0.1)));
     heads.forEach((h, i) => h.classList.toggle("on", i === step));
     phases.forEach((li, i) => li.classList.toggle("on", i <= step));
@@ -60,7 +61,8 @@
     stPct.textContent = Math.round(p * 100) + "%";
     stName.textContent = (window.imakioLang ? window.imakioLang.phases() : NAMES)[step];
   }
-  addEventListener("scroll", readScroll, { passive: true }); readScroll();
+  phases.forEach((li, i) => { li.tabIndex = 0; li.setAttribute("role", "button"); const go = () => { film.p = i; film.play = !reduce && i < 4; }; li.addEventListener("click", go); li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+  readFilm(0);
 
   let mx = 0, my = 0, smx = 0, smy = 0;                       // Maus als -0.5..0.5, geglättet
   let mpx = -999, mpy = -999, touch = matchMedia("(hover: none)").matches;
@@ -235,6 +237,7 @@
   function frame(now) {
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     shown += (progress - shown) * Math.min(1, dt * 2.6);
+    readFilm(dt);
     if (!reduce) { T += dt * SLOW; if (!dragging) spin += dt * 0.09; }
     if (!dragging) { userRot += vel; vel *= 0.93; }
     smx += (mx - smx) * Math.min(1, dt * 4); smy += (my - smy) * Math.min(1, dt * 4);

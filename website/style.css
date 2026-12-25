@@ -1771,3 +1771,23 @@ body.scape .story { height: 400vh; } @media (max-width: 860px) { body.scape .sto
 /* Das große imakio am Schluss: leicht verschwommen, wie durch Morgendunst */
 .finale .giant { filter: blur(clamp(2px, .26vw, 4px)); opacity: .85; }
 section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* die Funken-Fläche liegt wieder über dem Abschnitt statt ihn zu verlängern */
+
+/* ================= Film statt Scrollstrecke, kompakte Kapitel, Einzelheiten per Klick (26.12.) ================= */
+.story, body.scape .story { height: 100vh; height: 100svh; }
+.phases li { cursor: pointer; transition: color .3s, opacity .3s; } .phases li:hover { color: var(--ink); } .phases li:focus-visible { outline: 1px solid var(--acc); outline-offset: 4px; }
+/* Kacheln und Karten: Bild, Titel, „Mehr erfahren“ – der Text steht im Fenster */
+[data-info] { cursor: pointer; } [data-info]:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.more { display: inline-block; margin-top: 10px; font: 500 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); transition: color .25s ease; } [data-info]:hover .more { color: var(--acc); }
+.wk:not(.wk-a):not(.wk-you) .wcap p { display: none; } .wk .wcap { padding: 14px 20px 18px; } .wk .wcap h3 { margin: 10px 0 2px; }
+.wk .wpic { aspect-ratio: 16 / 8; } .wk-b .wpic { aspect-ratio: 16 / 6.4; } .wk-a .wpic { min-height: 190px; } .wk-a .wcap p { margin-bottom: 4px; }
+.tri .art { height: 112px; } .tri article { padding: 18px; gap: 6px; } .tri article .more { margin-top: 4px; }
+.starfield { height: clamp(200px, 22vw, 280px); margin-top: 20px; }
+.next3 { margin-top: 24px; } .assure { margin: 14px 0 18px; }
+@media (max-width: 620px) { .wk:not(.wk-a) .wpic { aspect-ratio: 1 / 1; } .wk-you .wcap p { display: none; } }
+/* Fenster mit den Einzelheiten */
+.info .info-in { position: relative; padding: clamp(24px, 5vw, 38px); } .info h2 { margin-bottom: 12px; }
+.info-lead { margin: 0 0 18px; font-size: 17px; line-height: 1.5; color: var(--ink); }
+.info-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .info-pts li { position: relative; padding: 12px 14px 12px 40px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent); font-size: 15px; line-height: 1.45; }
+.info-pts li::before { content: "✓"; position: absolute; left: 15px; top: 12px; color: var(--acc); font-weight: 700; }
+.info .idea-send a { text-decoration: none; }
+.more { display: block; width: max-content; } .wk-a .more { margin-top: 12px; }
