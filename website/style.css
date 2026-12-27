@@ -1826,6 +1826,6 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 @media (max-width: 620px) { .wgrid.four { grid-template-columns: minmax(0, 1fr); } .wgrid.four .wk:not(.wk-you) .wpic.art { aspect-ratio: 1 / 1; }
   .wgrid.four .wk-you { flex-wrap: wrap; padding: 14px; gap: 12px 14px; } .wgrid.four .wk-you .wpic.plus { width: 48px; height: 48px; } .wgrid.four .wk-you .wpic.plus i { width: 44px; height: 44px; font-size: 24px; } .wgrid.four .wk-you .wcap p { display: none; } .wgrid.four .wk-you .pill { width: 100%; text-align: center; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .wpic.art .run, .wpic.art .grow, .wpic.art .ping { animation: none; } .wpic.art .run { transform: translateX(66px); } }
-.wgrid.four .wk:not(.wk-you) .wcap h3 { font-size: clamp(17px, 1.42vw, 22px); letter-spacing: -0.01em; white-space: nowrap; }
+.wgrid.four .wk:not(.wk-you) .wcap h3 { font-size: clamp(17px, 1.42vw, 20.5px); letter-spacing: -0.01em; white-space: nowrap; }
 @media (max-width: 1000px) { .wgrid.four .wk:not(.wk-you) .wcap h3 { font-size: clamp(17px, 2.9vw, 24px); } }
 @media (max-width: 620px) { .wgrid.four .wk:not(.wk-you) .wcap h3 { font-size: 17.5px; } }
