@@ -45,7 +45,7 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Grundfassung ist jetzt **Schwarz · Blau · Silber** (`data-theme="silber"` am `<body>`), auch auf der ClipLab-Seite.
 - Handschrift-Notizen und treibende Wörter sind aus; im Atelier lassen sie sich wieder zuschalten.
 - Der Atelier-Knopf ist für Besucher unsichtbar. Er erscheint über `imakio.de/?atelier=1` (wird im Browser gemerkt).
-- **Plattform-Logos:** offizielle SVG-Dateien nach `website/platforms/` legen (`youtube.svg`, `twitch.svg`, `kick.svg`, `tiktok.svg`, `instagram.svg`) und die Namen in `platforms/logos.json` eintragen, z. B. `["youtube","tiktok"]`. Die Kacheln zeigen dann das Logo statt des Buchstabens – ohne weitere Änderung am HTML.
+- **Plattform-Logos:** Logo-Dateien (PNG oder SVG) nach `website/platforms/` legen (`youtube.svg`, `twitch.svg`, `kick.svg`, `tiktok.svg`, `instagram.svg`) und die Namen in `platforms/logos.json` eintragen, z. B. `["youtube","tiktok"]`. Die Kacheln zeigen dann das Logo statt des Buchstabens – ohne weitere Änderung am HTML.
 
 ## Dezember II: kürzer, Abschnitt 08 neu, Lichtfaden
 
@@ -93,3 +93,4 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 
 - Der Hero ist einen Bildschirm hoch. Die Geschichte (Traum → Live) läuft von selbst ab (`imakioFilm` in `app.js`, Tempo `speed`); die Kapitelleiste springt zu einem Kapitel und startet von dort. Wer scrollt, ist sofort im Inhalt; der Hintergrund spult dabei bis zur Stadt vor (`progress()` in `landscape.js`).
 - Kacheln in „Was wir bauen" und die Karten „Träumen / Bauen / Teilen" öffnen beim Anklicken ein Fenster mit Einzelheiten. Texte: `INFO` in `fx.js` (deutsch und englisch).
+- Plattform-Logos (27.12.2026): YouTube, TikTok, Instagram als PNG eingebunden (`platforms/logos.json` nennt Dateinamen mit Endung). `facebook.png` liegt bereit, hat aber noch keine Kachel.

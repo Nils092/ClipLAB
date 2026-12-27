@@ -1791,3 +1791,4 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 .info-pts li::before { content: "✓"; position: absolute; left: 15px; top: 12px; color: var(--acc); font-weight: 700; }
 .info .idea-send a { text-decoration: none; }
 .more { display: block; width: max-content; } .wk-a .more { margin-top: 12px; }
+@media (max-width: 860px) { .pf .mark img, .flow-col:last-child .pf .mark img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); } }

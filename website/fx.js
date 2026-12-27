@@ -5,10 +5,10 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const BASE = new URL(".", (document.currentScript && document.currentScript.src) || location.href);
 
-  // ---- Plattform-Logos: platforms/logos.json nennt die vorhandenen Dateien (z. B. ["youtube","tiktok"]); jede ersetzt den Buchstaben in ihrer Kachel ----
-  fetch(new URL("platforms/logos.json", BASE)).then((r) => r.json()).then((list) => {
-    document.querySelectorAll(".pf[data-pf]").forEach((li) => { if (!list.includes(li.dataset.pf)) return;
-      const img = new Image(); img.alt = ""; img.src = new URL("platforms/" + li.dataset.pf + ".svg", BASE); img.onload = () => { li.querySelector(".mark").prepend(img); li.classList.add("has-logo"); }; });
+  // ---- Plattform-Logos: platforms/logos.json nennt die vorhandenen Dateien (z. B. ["youtube.png","twitch.svg"]; ohne Endung gilt .svg); jede ersetzt den Buchstaben in ihrer Kachel ----
+  fetch(new URL("platforms/logos.json", BASE)).then((r) => r.json()).then((list) => { const file = {}; list.forEach((n) => (file[n.replace(/\.\w+$/, "")] = /\.\w+$/.test(n) ? n : n + ".svg"));
+    document.querySelectorAll(".pf[data-pf]").forEach((li) => { const fn = file[li.dataset.pf]; if (!fn) return;
+      const img = new Image(); img.alt = ""; img.src = new URL("platforms/" + fn, BASE); img.onload = () => { li.querySelector(".mark").prepend(img); li.classList.add("has-logo"); }; });
   }).catch(() => {});
 
   // ---- Eigene Fotos: img/fotos.json nennt vorhandene Dateien (z. B. ["traeumen","bauen","teilen"]); sie ersetzen die Zeichnung in der jeweiligen Kachel ----
