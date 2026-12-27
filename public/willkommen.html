@@ -74,6 +74,10 @@ h2.big { font: 700 clamp(28px, 4vw, 46px)/1.08 var(--font); letter-spacing: -0.0
 .src { --c: var(--acc); display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 13%, transparent); font-weight: 700; font-size: 13.5px; }
 .src i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
 .src small { font-weight: 500; color: var(--muted); }
+.lg { width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 3px; object-fit: contain; flex: none; display: block; }
+.srcrow + .srcrow { margin-top: 12px; }
+.src.out { --c: rgba(255,255,255,.5); background: rgba(255,255,255,.04); padding: 7px 14px 7px 8px; }
+.src.soon { opacity: .75; border-style: dashed; }
 
 /* Schritte */
 .steps { display: flex; flex-direction: column; gap: 18px; counter-reset: st; }
@@ -223,8 +227,14 @@ footer .sp { flex: 1; }
   <div class="srcrow rv"><span>Quellen</span>
     <span class="src" style="--c:var(--tw)"><i></i>Twitch <small>vergangene Streams</small></span>
     <span class="src" style="--c:var(--kk)"><i></i>Kick <small>per Link</small></span>
-    <span class="src" style="--c:var(--yt)"><i></i>YouTube <small>Link oder Kanal</small></span>
+    <span class="src" style="--c:var(--yt);padding:7px 14px 7px 8px"><img class="lg" src="/icons/platforms/youtube.png" alt="">YouTube <small>Link oder Kanal</small></span>
     <span class="src" style="--c:var(--up)"><i></i>Upload <small>MP4, MOV, MKV, WebM</small></span>
+  </div>
+  <div class="srcrow rv"><span>Posten auf</span>
+    <span class="src out"><img class="lg" src="/icons/platforms/tiktok.png" alt="">TikTok</span>
+    <span class="src out"><img class="lg" src="/icons/platforms/instagram.png" alt="">Instagram Reels</span>
+    <span class="src out soon"><img class="lg" src="/icons/platforms/youtube.png" alt="">YouTube Shorts <small>in Vorbereitung</small></span>
+    <span class="src out soon"><img class="lg" src="/icons/platforms/facebook.png" alt="">Facebook <small>in Vorbereitung</small></span>
   </div>
 </section>
 
@@ -286,7 +296,7 @@ footer .sp { flex: 1; }
           <li><b>Protokoll:</b> zeigt, was wann gepostet wurde und wie es lief.</li>
         </ul></div></details>
       </div>
-      <div class="vis"><div class="v-out"><span>▣ Bibliothek</span><span>↓ Laden 1080p</span><span class="p">Posten</span></div><div class="v-cap">Damit hat keiner gerechnet 😂<br>Ganze Folge bei @creator · #clip #fyp</div></div>
+      <div class="vis"><div class="v-out"><span>▣ Bibliothek</span><span>↓ Laden 1080p</span><span class="p">Posten</span></div><div class="row" style="gap:8px"><img class="lg" src="/icons/platforms/tiktok.png" alt="TikTok"><img class="lg" src="/icons/platforms/instagram.png" alt="Instagram"></div><div class="v-cap">Damit hat keiner gerechnet 😂<br>Ganze Folge bei @creator · #clip #fyp</div></div>
     </article>
   </div>
 </section>
@@ -354,7 +364,7 @@ footer .sp { flex: 1; }
     <details name="faq" class="rv"><summary>Wie lang dürfen die Videos sein?</summary><div class="in"><p>Per Link gibt es keine feste Grenze, weil du fensterweise scannst: Ein Scan umfasst höchstens 20 Minuten, ein zehnstündiger Stream hat entsprechend viele Fenster. Hochgeladene Dateien dürfen bis zu 4 Stunden lang sein und werden komplett verarbeitet.</p></div></details>
     <details name="faq" class="rv"><summary>Wie lange dauert ein Scan?</summary><div class="in"><p>Rechne mit einigen Minuten je 20-Minuten-Fenster. Die Dauer hängt von der Auslastung und von der Zahl der Clips ab. Der Scan läuft im Hintergrund, du musst nicht warten.</p></div></details>
     <details name="faq" class="rv"><summary>Funktionieren YouTube-Links?</summary><div class="in"><p>Ja, Links zu Videos und Kanälen. YouTube blockiert Abfragen von Servern allerdings zeitweise. Dann meldet ClipLab das, und du lädst die Datei stattdessen hoch.</p></div></details>
-    <details name="faq" class="rv"><summary>Auf welchen Plattformen kann ich posten?</summary><div class="in"><p>In der Beta auf TikTok und Instagram, für freigeschaltete Accounts. YouTube Shorts ist in Vorbereitung. Unabhängig davon kannst du jeden Clip als Datei laden und selbst hochladen.</p></div></details>
+    <details name="faq" class="rv"><summary>Auf welchen Plattformen kann ich posten?</summary><div class="in"><p>In der Beta auf TikTok und Instagram, für freigeschaltete Accounts. YouTube Shorts und Facebook sind in Vorbereitung. Unabhängig davon kannst du jeden Clip als Datei laden und selbst hochladen.</p></div></details>
     <details name="faq" class="rv"><summary>Postet ClipLab etwas ohne mein Zutun?</summary><div class="in"><p>Nein. Der Clip-Agent schneidet nur. Gepostet wird automatisch erst, wenn du den Autopiloten einschaltest und einen Account dafür auswählst. Beides ist standardmäßig aus.</p></div></details>
     <details name="faq" class="rv"><summary>Haben die Clips ein Wasserzeichen?</summary><div class="in"><p>Nein. Export in 1080 × 1920 oder 720 × 1280, ohne Wasserzeichen.</p></div></details>
     <details name="faq" class="rv"><summary>Darf ich Streams anderer Creator clippen?</summary><div class="in"><p>Nur mit Erlaubnis des Rechteinhabers, zum Beispiel im Rahmen einer Clipping-Kampagne. Die Quellenangabe in der Caption ersetzt keine Erlaubnis. Mehr dazu im Abschnitt <a href="#rechte">Rechte</a>.</p></div></details>
