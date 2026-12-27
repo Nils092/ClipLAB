@@ -1794,3 +1794,13 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 @media (max-width: 860px) { .pf .mark img, .flow-col:last-child .pf .mark img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); } }
 /* Quellen und Plattformen je drei Kacheln: beide Spalten gleich hoch, Linien spiegelbildlich */
 @media (min-width: 861px) { .flow-col ul { grid-auto-rows: 88px; } .flow-col .pf .mark { width: 62px; height: 62px; border-radius: 17px; } .flow-col .pf .mark img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); } }
+/* ---- Projekt 01 auf der Startseite: nur noch ein schlanker Verweis auf ClipLab ---- */
+.product.slim { padding-block: clamp(36px, 4.5vw, 64px); }
+.product.slim .product-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .8fr); gap: clamp(28px, 6vw, 96px); }
+.product.slim .product-head h2 { font-size: clamp(32px, 4.2vw, 56px); }
+.product.slim .lede { max-width: 46ch; }
+.product.slim .stage-shots { display: block; padding-bottom: 22px; max-width: 520px; justify-self: end; width: 100%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.product.slim .stage-shots:hover { transform: translateY(-4px); }
+@media (max-width: 900px) { .product.slim .product-grid { grid-template-columns: minmax(0, 1fr); } .product.slim .stage-shots { justify-self: start; max-width: 440px; } }
+.product.slim .stage-shots .phone { width: 25%; min-width: 0; border-width: 6px; border-radius: 22px; right: 2%; }
+@media (max-width: 900px) { .product.slim .stage-shots { margin-top: 6px; } }
