@@ -176,7 +176,7 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
     PL.forEach(([key, name, href]) => {
       const mine = accounts.filter((a) => a.platform === key), ready = session.platforms[key];
       const card = document.createElement("div"); card.className = "plat-card";
-      card.innerHTML = `<div class="ph"><h3>${name}</h3><span class="hint"><span class="dot ${mine.length ? "on" : ""}"></span>${mine.length ? "verbunden" : "nicht verbunden"}</span></div>`;
+      card.innerHTML = `<div class="ph"><h3 style="display:flex;align-items:center;gap:10px"><img src="/icons/platforms/${key}.png" alt="" width="28" height="28" style="border-radius:7px;background:#fff;padding:3px;object-fit:contain">${name}</h3><span class="hint"><span class="dot ${mine.length ? "on" : ""}"></span>${mine.length ? "verbunden" : "nicht verbunden"}</span></div>`;
       mine.forEach((a) => {
         const r = document.createElement("div"); r.className = "accrow";
         r.innerHTML = `<span>${esc(a.username)}${a.problem ? `<small>${esc(a.problem)}</small>` : ""}</span>`;
@@ -203,7 +203,7 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
     if (!accounts.length) box.innerHTML = '<p class="hint">Verbinde zuerst oben einen Account.</p>';
     accounts.forEach((acc) => {
       const l = document.createElement("label"); l.className = "chk";
-      l.innerHTML = `<input type="checkbox" value="${esc(acc.id)}" ${a.accountIds.includes(acc.id) ? "checked" : ""}> ${({ tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" })[acc.platform] || acc.platform} · ${esc(acc.username)}`;
+      l.innerHTML = `<input type="checkbox" value="${esc(acc.id)}" ${a.accountIds.includes(acc.id) ? "checked" : ""}> <img src="/icons/platforms/${esc(acc.platform)}.png" alt="" width="20" height="20" style="border-radius:5px;background:#fff;padding:2px;object-fit:contain;vertical-align:middle"> ${({ tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" })[acc.platform] || acc.platform} · ${esc(acc.username)}`;
       box.append(l);
     });
     $("apState").textContent = a.enabled ? (a.smart ? `Aktiv: zur besten Uhrzeit (${best.hours.map((h) => h + " Uhr").join(", ")}), mindestens ${a.everyHours} Std. Abstand` : `Aktiv: alle ${a.everyHours} Std., ${a.from}–${a.to} Uhr`) : "Aus";

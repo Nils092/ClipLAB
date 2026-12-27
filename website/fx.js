@@ -7,8 +7,9 @@
 
   // ---- Plattform-Logos: platforms/logos.json nennt die vorhandenen Dateien (z. B. ["youtube","tiktok"]); jede ersetzt den Buchstaben in ihrer Kachel ----
   fetch(new URL("platforms/logos.json", BASE)).then((r) => r.json()).then((list) => {
-    document.querySelectorAll(".pf[data-pf]").forEach((li) => { if (!list.includes(li.dataset.pf)) return;
-      const img = new Image(); img.alt = ""; img.src = new URL("platforms/" + li.dataset.pf + ".svg", BASE); img.onload = () => { li.querySelector(".mark").prepend(img); li.classList.add("has-logo"); }; });
+    const files = Object.fromEntries(list.map((x) => [String(x).replace(/\.\w+$/, ""), /\.\w+$/.test(x) ? String(x) : x + ".svg"]));   // "youtube" → youtube.svg, "youtube.png" bleibt
+    document.querySelectorAll(".pf[data-pf]").forEach((li) => { if (!files[li.dataset.pf]) return;
+      const img = new Image(); img.alt = ""; img.src = new URL("platforms/" + files[li.dataset.pf], BASE); img.onload = () => { li.querySelector(".mark").prepend(img); li.classList.add("has-logo"); }; });
   }).catch(() => {});
 
   // ---- Eigene Fotos: img/fotos.json nennt vorhandene Dateien (z. B. ["traeumen","bauen","teilen"]); sie ersetzen die Zeichnung in der jeweiligen Kachel ----
