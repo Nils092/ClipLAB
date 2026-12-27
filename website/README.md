@@ -93,4 +93,4 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 
 - Der Hero ist einen Bildschirm hoch. Die Geschichte (Traum → Live) läuft von selbst ab (`imakioFilm` in `app.js`, Tempo `speed`); die Kapitelleiste springt zu einem Kapitel und startet von dort. Wer scrollt, ist sofort im Inhalt; der Hintergrund spult dabei bis zur Stadt vor (`progress()` in `landscape.js`).
 - Kacheln in „Was wir bauen" und die Karten „Träumen / Bauen / Teilen" öffnen beim Anklicken ein Fenster mit Einzelheiten. Texte: `INFO` in `fx.js` (deutsch und englisch).
-- Plattform-Logos (27.12.2026): YouTube, TikTok, Instagram als PNG eingebunden (`platforms/logos.json` nennt Dateinamen mit Endung). `facebook.png` liegt bereit, hat aber noch keine Kachel.
+- Plattform-Logos (27.12.2026): YouTube, Twitch, TikTok, Instagram als PNG eingebunden (`platforms/logos.json` nennt Dateinamen mit Endung). `facebook.png` liegt bereit, hat aber noch keine Kachel.
