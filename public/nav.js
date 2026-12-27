@@ -103,7 +103,7 @@
   me.onclick = (e) => { e.stopPropagation(); openMenu(!menu.classList.contains("open")); };
   document.addEventListener("click", (e) => { if (!menu.contains(e.target)) openMenu(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") openMenu(false); });
-  top.querySelector(".out").onclick = async () => { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }).catch(() => {}); location.href = "/"; };
+  top.querySelector(".out").onclick = async () => { await fetch("/api/logout", { method: "POST", credentials: "same-origin" }).catch(() => {}); location.href = "/willkommen"; };
 
   const amb = document.createElement("div"); amb.className = "clamb"; amb.setAttribute("aria-hidden", "true"); amb.innerHTML = "<i></i><i></i><i></i>";
   const place = () => { document.body.prepend(top); document.body.prepend(amb); document.body.classList.add("cl-guest"); };

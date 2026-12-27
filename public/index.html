@@ -112,7 +112,7 @@ h3 { font: 700 16px/1.2 var(--font-display); letter-spacing: -.02em; margin: 0; 
 </head>
 <body>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=12"></script>
+<script src="/nav.js?v=13"></script>
 <div class="wrap">
   <header hidden>
     <div class="brand"><h1>Clip<b>Lab</b></h1></div>
@@ -125,6 +125,7 @@ h3 { font: 700 16px/1.2 var(--font-display); letter-spacing: -.02em; margin: 0; 
   <div class="banner" id="banner" hidden></div>
 
   <!-- Anmelden / Registrieren -->
+  <p id="backHome" hidden style="max-width:420px;margin:0 auto 12px"><a href="/willkommen" class="hint">← Was ist ClipLab?</a></p>
   <section class="panel auth stack" id="authBox" hidden>
     <h2 id="authTitle">Anmelden</h2>
     <form class="stack" id="authForm">
@@ -206,17 +207,22 @@ h3 { font: 700 16px/1.2 var(--font-display); letter-spacing: -.02em; margin: 0; 
   let session, register = false;
   async function boot() {
     session = await api("/api/session");
-    if (!session.user) return showAuth(session.firstRun);
+    if (!session.user) {
+      // Gäste ohne besonderen Anlass (Anmelden, Einladung, Meldung) sehen zuerst die Startseite, die ClipLab erklärt
+      if (!session.firstRun && !location.search && !/(?:^|; )cl_join=/.test(document.cookie)) { location.replace("/willkommen"); return; }
+      return showAuth(session.firstRun);
+    }
     $("authBox").hidden = true; $("app").hidden = false; $("nav").hidden = false;
     $("who").textContent = session.user.name;
     const [{ accounts }] = await Promise.all([api("/api/accounts"), loadPosts(), loadPerf().catch(() => {})]);
     $("noAcc").hidden = accounts.length > 0;
   }
   function showAuth(first) {
-    $("authBox").hidden = false; $("app").hidden = true; $("nav").hidden = true;
+    $("authBox").hidden = false; $("app").hidden = true; $("nav").hidden = true; $("backHome").hidden = Boolean(first);
     if (inviteParam && !first) { register = true; $("invite").value = inviteParam; }
     if (first) { register = true; $("toggleAuth").hidden = true; banner("Erster Start: Das erste Konto wird automatisch Admin."); }
     else if (session.registration === "closed") { register = false; $("toggleAuth").hidden = true; }
+    else if (new URLSearchParams(location.search).get("anmelden") === "neu") register = true;
     setAuthMode(first);
   }
   function setAuthMode(first) {
