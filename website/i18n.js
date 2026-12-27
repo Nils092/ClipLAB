@@ -58,7 +58,7 @@
     ["#cliplab .product-head .eyebrow", '<span class="chap">09</span>Project 01 · Live'], ["#cliplab-t", "ClipLab. <em>Clips that run.</em>"],
     ["#cliplab .lede", "Long videos become short clips: stream, podcast or recording in – ClipLab finds the strongest moments, cuts them to vertical, adds subtitles and a title and posts straight to TikTok, Instagram and YouTube."],
     ["#stepTabs b", "Video in"], ["#stepTabs b", "Check clips"], ["#stepTabs b", "Post"],
-    ["#stepTabs small", "File or link (YouTube, Twitch, Kick, TikTok), pick a goal."], ["#stepTabs small", "Laughs and reactions detected, people in frame, title and subtitles on."], ["#stepTabs small", "One by one, all at once or on autopilot – with a log."],
+    ["#stepTabs small", "File or link (YouTube, Twitch, TikTok), pick a goal."], ["#stepTabs small", "Laughs and reactions detected, people in frame, title and subtitles on."], ["#stepTabs small", "One by one, all at once or on autopilot – with a log."],
     ["#cliplab .cta-row .pill.dark", "Open ClipLab"], ["#cliplab .cta-row .pill.ghost-dark", "More about ClipLab"],
     [".flow .eyebrow", "Sources"], [".flow .eyebrow", "Platforms"], [".flow-core small", "finds · cuts · subtitles"],
     // Blog, Kontakt, Fuß

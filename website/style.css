@@ -1792,3 +1792,5 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 .info .idea-send a { text-decoration: none; }
 .more { display: block; width: max-content; } .wk-a .more { margin-top: 12px; }
 @media (max-width: 860px) { .pf .mark img, .flow-col:last-child .pf .mark img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); } }
+/* Quellen und Plattformen je drei Kacheln: beide Spalten gleich hoch, Linien spiegelbildlich */
+@media (min-width: 861px) { .flow-col ul { grid-auto-rows: 88px; } .flow-col .pf .mark { width: 62px; height: 62px; border-radius: 17px; } .flow-col .pf .mark img { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); } }
