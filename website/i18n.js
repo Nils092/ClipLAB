@@ -45,14 +45,13 @@
     // Himmel
     ["#himmel .eyebrow", "Sky of ideas"], ["#himmel-t", "Every idea <em>becomes a star.</em>"], ["#himmel .lede", "Hover over the stars. Submitted ideas appear here once we’ve approved them – with first name and city, if you like."],
     // Wand
-    ["#bauen .eyebrow", '<span class="chap">08</span>What we build'], ["#bauen-t", "Six ways <em>ideas land.</em>"],
-    [".wt b", "ClipLab"], [".wt small", "Live"], [".wcap h3", "ClipLab"], [".wtag", "Live"], [".wcap p", "Our first project: short clips from long videos – already live."],
+    ["#bauen .eyebrow", '<span class="chap">08</span>What we build'], ["#bauen-t", "Four ways <em>ideas land.</em>"],
     [".wt b", "Automation"], [".wt small", "Ideas welcome"], [".wcap h3", "Automation"], [".wtag", "Ideas welcome"], [".wcap p", "Repetitive chores that a program takes over. Fewer clicks, more time for what matters."],
     [".wt b", "Web apps"], [".wt small", "Ideas welcome"], [".wcap h3", "Web apps"], [".wtag", "Ideas welcome"], [".wcap p", "Tools in the browser that run without installing anything – on a computer and on a phone."],
     [".wt b", "Mobile apps"], [".wt small", "Planned"], [".wcap h3", "Mobile apps"], [".wtag", "Planned"], [".wcap p", "When an idea belongs in your pocket: apps for iOS and Android."],
     [".wt b", "Websites"], [".wt small", "Ideas welcome"], [".wcap h3", "Websites"], [".wtag", "Ideas welcome"], [".wcap p", "Clear, fast sites with character – like this one."],
     [".wt b", "Your idea"], [".wt small", "Open"], [".wcap h3", "Your idea"], [".wtag", "Open"], [".wcap p", "Got a thought that deserves to be built? Tell us – it might become the next project."],
-    [".wcap .golink", "cliplab.imakio.de →"], [".wcap .golink", "Submit an idea →"],
+    [".wk-you .pill", "Submit an idea"],
     [".numbers.strip dt", "Project live"], [".numbers.strip dt", "Ways ideas land"], [".numbers.strip dt", "Percent self-built"], [".numbers.strip dt", "Cookies on this site"],
     // ClipLab
     ["#cliplab .product-head .eyebrow", '<span class="chap">09</span>Project 01 · Live'], ["#cliplab-t", "ClipLab. <em>The first project.</em>"],
