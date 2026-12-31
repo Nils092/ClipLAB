@@ -1926,3 +1926,20 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 :is(.wk, .tri article):hover .x-rig { --k: 1.14; }
 /* Umlautpunkte der zweiten Zeile stoßen nicht mehr an die erste */
 .section h2, .ways-head h2, .product-head h2, .faq h2 { line-height: 1.08; }
+/* ---- Kontakt: die drei Schritte als räumliche Grafiken ---- */
+.next3.n3d { max-width: 980px; gap: 30px; margin-top: 30px; }
+.next3.n3d li { position: relative; padding: 12px 12px 18px; gap: 3px; transition: border-color .3s ease, transform .3s ease; } .next3.n3d li:hover { border-color: color-mix(in srgb, var(--acc) 70%, transparent); transform: translateY(-3px); }
+.next3.n3d li > b, .next3.n3d li > span, .next3.n3d li > small { margin-inline: 8px; } .next3.n3d li > b { margin-top: 12px; }
+.n3art { position: relative; height: clamp(120px, 12vw, 150px); border-radius: 12px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
+.next3.n3d li:not(:last-child)::after { content: "→"; position: absolute; right: -26px; top: clamp(60px, 6vw, 75px); width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--sans); color: #fff; background: var(--acc); box-shadow: 0 0 18px color-mix(in srgb, var(--acc) 70%, transparent); z-index: 2; }
+.next3 li:hover .x-rig { --k: 1.14; }
+.iso-send .x-rig, .iso-read .x-rig { margin-top: 15em; } .iso-draft .x-rig { margin-top: 12em; }
+.iso-send .x-go { right: 7em; bottom: 7em; width: 15em; height: 7em; border-radius: 4em; background: var(--acc); box-shadow: 0 0 6em color-mix(in srgb, var(--acc) 70%, transparent); }
+.iso-send .x-fly { border-radius: 5em; animation: fly3 6s cubic-bezier(.5,0,.2,1) infinite; } @keyframes fly3 { 0%, 10% { translate: -14em 14em -24em; opacity: 0; } 28% { opacity: 1; } 52%, 78% { translate: 0 0 0; opacity: 1; } 100% { translate: 16em -16em 14em; opacity: 0; } }
+.iso-read .x-scan { left: 4em; right: 4em; top: 8em; height: 1.6em; border-radius: 2em; background: var(--acc); box-shadow: 0 0 7em 1.5em color-mix(in srgb, var(--acc) 80%, transparent); animation: scan3 5s ease-in-out infinite alternate; } @keyframes scan3 { to { transform: translateY(36em); } }
+.iso-read .x-lens { border-radius: 50%; border: 1.5px solid rgba(226, 234, 255, .85); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.22), rgba(47,107,255,.10) 60%, transparent); animation: hover3 6s ease-in-out infinite alternate; }
+@media (max-width: 720px) { .next3.n3d { gap: 12px; } .next3.n3d li { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 6px; align-items: center; padding: 10px; } .next3.n3d li::after { display: none !important; }
+  .n3art { grid-row: 1 / 4; height: 104px; } .next3.n3d li > b { margin-top: 0; font-size: 20px; margin-bottom: 2px; } }
+.iso :is(b, i, s) { font-size: inherit !important; }
+.next3.n3d .iso b { margin-bottom: 0; }
+.finale .mail { text-decoration-color: var(--acc); border-color: var(--acc); background-image: linear-gradient(var(--acc), var(--acc)); }

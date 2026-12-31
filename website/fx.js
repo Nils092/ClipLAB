@@ -139,7 +139,7 @@
   if (wall && first) new MutationObserver(() => wall.classList.toggle("on", first.classList.contains("on"))).observe(first, { attributes: true, attributeFilter: ["class"] });
 
   // ---- Räumliche Grafiken drehen sich leicht mit dem Zeiger (--mx / --my von -1 bis 1, siehe style.css) ----
-  if (!reduce && matchMedia("(hover: hover)").matches) document.querySelectorAll(".wk, .tri article").forEach((c) => { if (!c.querySelector(".iso")) return;
+  if (!reduce && matchMedia("(hover: hover)").matches) document.querySelectorAll(".wk, .tri article, .next3 li").forEach((c) => { if (!c.querySelector(".iso")) return;
     c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); c.style.setProperty("--my", ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });
     c.addEventListener("pointerleave", () => { c.style.setProperty("--mx", 0); c.style.setProperty("--my", 0); }); });
 
