@@ -1942,4 +1942,4 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
   .n3art { grid-row: 1 / 4; height: 104px; } .next3.n3d li > b { margin-top: 0; font-size: 20px; margin-bottom: 2px; } }
 .iso :is(b, i, s) { font-size: inherit !important; }
 .next3.n3d .iso b { margin-bottom: 0; }
-.finale .mail { text-decoration-color: var(--acc); border-color: var(--acc); background-image: linear-gradient(var(--acc), var(--acc)); }
+.finale .mail { text-decoration-color: var(--acc); }
