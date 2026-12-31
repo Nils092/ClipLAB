@@ -138,6 +138,29 @@
   const wall = document.getElementById("clipwall"), first = document.querySelector('.head[data-step="0"]');
   if (wall && first) new MutationObserver(() => wall.classList.toggle("on", first.classList.contains("on"))).observe(first, { attributes: true, attributeFilter: ["class"] });
 
+  // ---- Tiefenmodell: Die Seite ist in Ebenen gestaffelt. Jeder Abschnitt kommt aus der Tiefe, steht beim Lesen ruhig
+  //      und zieht dann an der Kamera vorbei. Fluchtpunkt ist immer die Bildschirmmitte; die Seitenlänge bleibt gleich.
+  //      DEPTH.far / DEPTH.near = Weg in px (hinten / vorn), DEPTH.cam = Brennweite. ?tiefe=0 schaltet es ab. ----
+  const DEPTH = { far: 300, near: 170, cam: 1100 };
+  if (!reduce && !/[?&]tiefe=0/.test(location.search)) {
+    const layers = [...document.querySelectorAll("main > section")].filter((s) => !s.matches(".story") && s.id !== "partner");
+    const top = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (v) => v * v * (3 - 2 * v);
+    let wait = false;
+    const depth = () => { wait = false; const vh = innerHeight, k = innerWidth < 760 ? 0.5 : 1, sy = scrollY;
+      layers.forEach((el) => { const t = top(el) - sy, b = t + el.offsetHeight;
+        if (t > vh + 40 || b < -40) { if (el.dataset.z !== "off") { el.dataset.z = "off"; el.style.transform = ""; el.style.opacity = ""; el.style.setProperty("--t", 0); } return; }
+        const e = ease(clamp((vh - t) / (vh * 0.62))), l = clamp((vh * 0.4 - b) / (vh * 0.4)), z = -DEPTH.far * k * (1 - e) + DEPTH.near * k * l * l;
+        el.dataset.z = "on"; el.style.setProperty("--t", ((1 - e) - l).toFixed(3));
+        if (Math.abs(z) < 0.5) { el.style.transform = ""; el.style.opacity = ""; return; }
+        el.style.transformOrigin = "50% " + (vh / 2 - t).toFixed(1) + "px";
+        el.style.transform = "perspective(" + DEPTH.cam + "px) translateZ(" + z.toFixed(1) + "px)";
+        el.style.opacity = Math.min(clamp(e * 1.5), 1 - Math.pow(l, 1.4)).toFixed(3); }); };
+    const ask = () => { if (!wait) { wait = true; requestAnimationFrame(depth); } };
+    document.documentElement.classList.add("deep");
+    addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); depth(); setTimeout(depth, 800);
+  }
+
   // ---- Räumliche Grafiken drehen sich leicht mit dem Zeiger (--mx / --my von -1 bis 1, siehe style.css) ----
   if (!reduce && matchMedia("(hover: hover)").matches) document.querySelectorAll(".wk, .tri article, .next3 li").forEach((c) => { if (!c.querySelector(".iso")) return;
     c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); c.style.setProperty("--my", ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)); });

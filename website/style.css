@@ -1943,3 +1943,7 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 .iso :is(b, i, s) { font-size: inherit !important; }
 .next3.n3d .iso b { margin-bottom: 0; }
 .finale .mail { text-decoration-color: var(--acc); }
+/* ---- Tiefenmodell (fx.js): Abschnitte als Ebenen im Raum; die großen Kapitelziffern liegen weiter hinten und wandern langsamer ---- */
+.deep main { overflow-x: clip; }
+.deep main > section:not(.story):not(#partner) { will-change: transform, opacity; backface-visibility: hidden; }
+.deep section[data-chap]::after { translate: 0 calc(var(--t, 0) * -110px); }
