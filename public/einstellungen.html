@@ -99,12 +99,25 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
 </head>
 <body>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=13"></script>
+<script src="/nav.js?v=14"></script>
 <div class="wrap">
-  <div><h2 style="font-size:30px">Accounts <em>&amp; Einstellungen</em></h2><p class="hint" id="who"></p></div>
+  <div><h2 style="font-size:30px"><span data-posting>Accounts <em>&amp; Einstellungen</em></span><span data-noposting>Einstel<em>lungen</em></span></h2><p class="hint" id="who"></p></div>
   <div class="banner" id="banner" hidden></div>
 
-  <section class="panel stack" id="accountsBox">
+  <section class="panel stack" id="laden">
+    <div class="row between"><h2>Clips automatisch <em>laden</em></h2><span class="hint" id="alInfo"></span></div>
+    <p class="hint">Sobald ein Scan fertig ist, landen die Clips von selbst auf diesem Gerät: alle Videos, dazu eine Textdatei mit Titeln, Captions und Hashtags. Dafür muss ClipLab in einem Browser-Tab offen sein, er darf im Hintergrund liegen. Der Browser fragt beim ersten Mal einmal um Erlaubnis.</p>
+    <div class="row"><button class="primary" id="alFolder" hidden>Ordner wählen und einschalten</button><button id="alZip">Als ZIP in „Downloads“</button><button id="alOff" hidden>Ausschalten</button></div>
+    <p class="hint" id="alHint"></p>
+  </section>
+
+  <section class="panel stack" id="pausedBox" hidden>
+    <h2>Verbundene Accounts <em>pausiert</em></h2>
+    <p class="hint">Posten aus ClipLab ist zurzeit abgeschaltet. Diese Accounts sind noch gespeichert, werden aber nicht benutzt. Mit „Trennen“ löschst du den gespeicherten Zugang.</p>
+    <div class="stack" id="paused" style="gap:8px"></div>
+  </section>
+
+  <section class="panel stack" id="accountsBox" data-posting>
     <div class="row between"><h2>Verbundene <em>Accounts</em></h2></div>
     <div class="plats" id="plats"></div>
     <p class="hint" id="platformHint"></p>
@@ -116,7 +129,7 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
   </section>
 
   <div class="grid">
-    <section class="panel stack" id="autoBox">
+    <section class="panel stack" id="autoBox" data-posting>
       <div class="row between"><h2>Auto<em>pilot</em></h2><label class="switch"><input type="checkbox" id="apOn"> aktiv</label></div>
       <p class="hint">Fertige Clips gehen automatisch im festen Abstand raus – die besten zuerst.</p>
       <div class="stack" id="apAccs" style="gap:8px"></div>
@@ -132,7 +145,7 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
 
     <section class="panel stack">
       <h2>Push-<em>Nachrichten</em></h2>
-      <p class="hint" id="pushHint">Bekomme eine Nachricht aufs Handy, sobald ein Clip online ist oder etwas schiefgeht.</p>
+      <p class="hint" id="pushHint">Bekomme eine Nachricht aufs Handy, sobald deine Clips fertig sind oder etwas schiefgeht.</p>
       <div class="row"><button id="pushOn" class="primary">Push aktivieren</button><button id="pushTest" hidden>Test senden</button><button id="pushOff" hidden>Ausschalten</button></div>
     </section>
   </div>
@@ -140,12 +153,12 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
   <section class="panel">
     <details class="pro"><summary>Für Profis</summary>
       <div class="stack" style="padding-top:14px">
-        <label>Schlüssel für die Clipping-App
+        <label data-posting>Schlüssel für die Clipping-App
           <input id="appKey" type="password" placeholder="leer = nicht automatisch einreichen" autocomplete="off">
         </label>
-        <div class="row"><button id="saveKey">Speichern</button><span class="hint" id="appKeyState"></span></div>
-        <span class="hint">API-Schlüssel für eigene Skripte (POST /api/clips mit „Authorization: Bearer …“)</span>
-        <div class="row"><button id="newKey">Neuen API-Schlüssel erzeugen</button></div>
+        <div class="row" data-posting><button id="saveKey">Speichern</button><span class="hint" id="appKeyState"></span></div>
+        <span class="hint" data-posting>API-Schlüssel für eigene Skripte (POST /api/clips mit „Authorization: Bearer …“)</span>
+        <div class="row" data-posting><button id="newKey">Neuen API-Schlüssel erzeugen</button></div>
         <code class="key" id="apiKey" hidden></code>
         <p class="hint">Das <a href="/studio">Studio</a> schneidet Clips von Hand im Browser.</p>
       </div>
@@ -229,10 +242,36 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
     const hints = [];
     if (session.platforms.tiktok && session.tiktokUnaudited) hints.push("TikTok ist noch im Testmodus: Videos werden angenommen, erscheinen aber erst nach der Prüfung durch TikTok im Profil.");
     $("platformHint").textContent = hints.join(" ");
-    await Promise.all([loadAccounts(), loadAutopilot()]);
+    initLoad();
+    if (session.posting) await Promise.all([loadAccounts(), loadAutopilot()]); else await loadPaused();
     if (igKey) { $("igManual").hidden = false; $("igManual").scrollIntoView({ block: "center" }); }
     $("appKeyState").textContent = session.user.hasClippingAppKey ? "Schlüssel hinterlegt" : session.clippingApp ? "Kein Schlüssel hinterlegt" : "Clipping-App ist auf dem Server noch nicht eingerichtet";
     initPush();
+  }
+  // ---------- Clips automatisch laden ----------
+  async function initLoad() {
+    const a = await window.clipLabNav.autoload; if (!a) return;
+    const show = () => {
+      const s = a.state(), on = Boolean(s.on);
+      $("alInfo").textContent = on ? (s.mode === "folder" ? `An · Ordner „${s.folder}“` : "An · als ZIP") : "Aus";
+      $("alFolder").hidden = !a.canFolder; $("alFolder").textContent = on && s.mode === "folder" ? "Anderen Ordner wählen" : "Ordner wählen und einschalten";
+      $("alZip").hidden = on && s.mode === "zip"; $("alZip").className = a.canFolder ? "" : "primary"; $("alOff").hidden = !on;
+      $("alHint").textContent = a.canFolder ? "Mit Ordner: Jeder Scan bekommt einen eigenen Unterordner. Das geht in Chrome und Edge am Rechner." : "Einen festen Ordner wählen geht nur in Chrome und Edge am Rechner. Hier kommen die Clips als ZIP.";
+    };
+    const go = (mode) => async () => { try { await a.enable(mode); banner(mode === "folder" ? "Eingeschaltet. Neue Clips landen ab jetzt in deinem Ordner." : "Eingeschaltet. Neue Clips kommen ab jetzt als ZIP in deinen Download-Ordner."); } catch (e) { if (e.name !== "AbortError") banner("Einschalten hat nicht geklappt: " + e.message, true); } };
+    $("alFolder").onclick = go("folder"); $("alZip").onclick = go("zip"); $("alOff").onclick = () => { a.disable(); banner("Automatisches Laden ist aus."); };
+    document.addEventListener("cl-autoload", show); show();
+    if (location.hash === "#laden") $("laden").scrollIntoView({ block: "start" });
+  }
+  // Posten abgeschaltet: gespeicherte Accounts nur noch anzeigen und trennen lassen
+  async function loadPaused() {
+    const { accounts } = await api("/api/accounts"), box = $("paused"); box.innerHTML = ""; $("pausedBox").hidden = !accounts.length;
+    accounts.forEach((acc) => {
+      const r = document.createElement("div"); r.className = "row between"; r.innerHTML = `<span>${esc(({ tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube" })[acc.platform] || acc.platform)} · ${esc(acc.username)}</span>`;
+      const b = document.createElement("button"); b.className = "small"; b.textContent = "Trennen";
+      b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Wirklich?"; return; } try { await api(`/api/accounts/${acc.id}`, { method: "DELETE" }); loadPaused(); } catch (e) { banner(e.message, true); } };
+      r.append(b); box.append(r);
+    });
   }
   // ---------- Push-Nachrichten ----------
   const b64ToBytes = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const raw = atob(s + "===".slice((s.length + 3) % 4)); return Uint8Array.from(raw, (c) => c.charCodeAt(0)); };
@@ -255,7 +294,7 @@ code.key { font-family: var(--font-mono); font-size: 12px; background: var(--sun
       const { publicKey } = await api("/api/push/key");
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
       await api("/api/push/subscribe", { method: "POST", body: { subscription: sub.toJSON() } });
-      banner("Push aktiviert – du bekommst eine Nachricht, wenn Clips online gehen."); initPush();
+      banner("Push aktiviert – du bekommst eine Nachricht, wenn Clips fertig sind."); initPush();
     } catch (e) { banner("Push konnte nicht aktiviert werden: " + e.message, true); }
   };
   $("pushTest").onclick = () => api("/api/push/test", { method: "POST" }).then(() => banner("Test-Nachricht gesendet.")).catch((e) => banner(e.message, true));

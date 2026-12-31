@@ -73,9 +73,9 @@ function report(user) {
       continue;
     }
     const ready = p.clips.filter((c) => c.status === "bereit").length, planned = p.clips.filter((c) => c.autoPlanned).length;
-    const tail = planned ? `${planned} davon eingeplant` : "nicht eingeplant – Autopilot unter „Accounts“ einschalten";
-    log(user, planned ? "ok" : "warn", `„${p.name}“: ${ready} Clip${ready === 1 ? "" : "s"} fertig, ${tail}`);
-    push.notify(user.id, { title: `Clip-Agent: ${ready} neue Clips`, body: `${p.name} – ${tail}`.slice(0, 180), url: "/auto" });
+    const tail = !config.posting ? "bereit zum Laden" : planned ? `${planned} davon eingeplant` : "nicht eingeplant – Autopilot unter „Accounts“ einschalten";
+    log(user, planned || !config.posting ? "ok" : "warn", `„${p.name}“: ${ready} Clip${ready === 1 ? "" : "s"} fertig, ${tail}`);
+    push.notify(user.id, { title: `Clip-Agent: ${ready} neue Clips`, body: `${p.name} – ${tail}`.slice(0, 180), url: `/auto#projekt=${p.id}` });
   }
   save();
 }
@@ -203,7 +203,8 @@ function status(user) {
     favorites: (user.creators || []).filter((x) => x.pinned).map((x) => ({ id: x.id, label: x.label, platform: x.platform, ...(state.get("fav:" + x.id) || {}) })),
     ai: require("./highlights").brain(),
     links: yt.available(), claude: Boolean(config.claude.apiKey), intervalMin: config.agentIntervalMin,
-    autopilot: { ready: ap.enabled && apAccounts > 0, accounts: apAccounts, everyHours: ap.everyHours, from: ap.from, to: ap.to },
+    posting: config.posting,
+    autopilot: { ready: config.posting && ap.enabled && apAccounts > 0, accounts: apAccounts, everyHours: ap.everyHours, from: ap.from, to: ap.to },
   };
 }
 

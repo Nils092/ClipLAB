@@ -31,7 +31,7 @@
 @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=13"></script>
+<script src="/nav.js?v=14"></script>
 </head>
 <body>
 <div class="wrap">
@@ -52,7 +52,7 @@
     <h2>Zu<em>stellung</em></h2>
     <label class="sw"><input type="checkbox" id="sOn"> Wochenbericht erstellen und per Mitteilung melden</label>
     <label class="sw"><input type="checkbox" id="sMail"> Zusätzlich per E-Mail schicken <span class="hint" id="sMailHint"></span></label>
-    <p class="hint">Der Bericht wertet nur deine eigenen Zahlen aus: Posts, Aufrufe, Scans und Clips der letzten sieben Tage. Er entsteht ohne KI direkt aus den gespeicherten Daten.</p>
+    <p class="hint">Der Bericht wertet nur deine eigenen Zahlen aus: <span data-posting>Posts, Aufrufe, </span>Scans und Clips der letzten sieben Tage. Er entsteht ohne KI direkt aus den gespeicherten Daten.</p>
   </section>
 </div>
 <script>
@@ -73,6 +73,7 @@
     const t = r.totals, k = $("kpis"); k.innerHTML = "";
     const delta = (a, b) => { if (!b) return el("small", {}, a ? "Vorwoche: 0" : "wie Vorwoche"); const d = Math.round(((a - b) / b) * 100); return el("small", { class: d > 0 ? "up" : d < 0 ? "down" : "" }, `${d > 0 ? "+" : ""}${d} % zur Vorwoche`); };
     [[t.posts, "Posts", delta(t.posts, t.prevPosts)], [nf(t.views), "Aufrufe", delta(t.views, t.prevViews)], [t.clips, "Clips geschnitten", el("small", {}, `${t.scans} ${t.scans === 1 ? "Scan" : "Scans"}${t.agentScans ? `, ${t.agentScans} vom Agenten` : ""}`)], [t.planned, "Geplant", el("small", {}, `${t.unposted} fertige Clips ungepostet`)]]
+      .filter((x) => t.posting !== false || /Clips/.test(x[1]))
       .forEach(([v, l, s]) => k.append(el("div", { class: "kpi" }, el("span", {}, l), el("b", {}, String(v)), s)));
     const tips = $("tips"); tips.innerHTML = "";
     (r.tips.length ? r.tips : ["Keine Auffälligkeiten diese Woche."]).forEach((x) => tips.append(el("li", {}, x)));
@@ -81,8 +82,9 @@
     const more = [];
     if (r.byPlatform.length) more.push("Plattformen: " + r.byPlatform.map((p) => `${p.platform} ${p.posts} ${p.posts === 1 ? "Post" : "Posts"}, ${nf(p.views)} Aufrufe`).join(" · "));
     if (r.byCreator.length) more.push("Meiste Clips von: " + r.byCreator.map((c) => `${c.creator} (${c.clips})`).join(", "));
-    more.push(`Likes ${nf(t.likes)} · Kommentare ${nf(t.comments)}` + (t.failed ? ` · ${t.failed} fehlgeschlagen` : ""));
+    if (t.posting !== false) more.push(`Likes ${nf(t.likes)} · Kommentare ${nf(t.comments)}` + (t.failed ? ` · ${t.failed} fehlgeschlagen` : ""));
     if (r.mailed) more.push("Per E-Mail verschickt."); if (r.mailError) more.push("E-Mail fehlgeschlagen: " + r.mailError);
+    $("moreBox").hidden = !more.length;
     $("more").replaceChildren(...more.flatMap((x, i) => (i ? [el("br"), x] : [x])));
   }
   async function load() {

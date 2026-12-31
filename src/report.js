@@ -47,34 +47,34 @@ function build(user, to = Date.now()) {
   const agentScans = projs.filter((p) => p.agent).length;
   const unposted = db.projects.filter((p) => p.userId === user.id).reduce((n, p) => n + p.clips.filter((c) => c.status === "bereit" && !c.posted).length, 0);
 
-  const totals = { posts: week.length, views: views(week), likes: sum(week, "likes"), comments: sum(week, "comments"), prevPosts: prev.length, prevViews: views(prev), scans: projs.length, clips, agentScans, failed, planned, unposted };
+  const totals = { posts: week.length, views: views(week), likes: sum(week, "likes"), comments: sum(week, "comments"), prevPosts: prev.length, prevViews: views(prev), posting: config.posting, scans: projs.length, clips, agentScans, failed, planned, unposted };
 
   // Empfehlungen: nur, was die Zahlen hergeben
   const tips = [];
   const best = autopilot.bestHours(user);
   const ap = autopilot.settings(user);
-  if (!week.length && clips) tips.push(`Du hast ${clips} ${clips === 1 ? "Clip" : "Clips"} geschnitten, aber nichts gepostet. Unter „Clips“ liegen sie bereit.`);
+  if (config.posting && !week.length && clips) tips.push(`Du hast ${clips} ${clips === 1 ? "Clip" : "Clips"} geschnitten, aber nichts gepostet. Unter „Clips“ liegen sie bereit.`);
   if (!week.length && !clips) tips.push("Diese Woche ist nichts passiert. Hefte unter „Streams“ ein, zwei Creator an und schalte den Clip-Agenten ein, dann kommen die Clips von selbst.");
   if (totals.prevViews > 0 && totals.views > 0) {
     const d = Math.round(((totals.views - totals.prevViews) / totals.prevViews) * 100);
     if (Math.abs(d) >= 15) tips.push(d > 0 ? `Aufrufe ${d} % über der Vorwoche. Bleib bei dem, was du diese Woche gemacht hast.` : `Aufrufe ${Math.abs(d)} % unter der Vorwoche${week.length < prev.length ? ` – du hast auch weniger gepostet (${week.length} statt ${prev.length})` : ""}.`);
   }
-  if (best.source === "daten") tips.push(`Deine stärkste Uhrzeit ist ${best.detail[0].hour} Uhr (Ø ${nf(best.detail[0].avg)} Aufrufe).${ap.enabled && !ap.smart ? " Schalte beim Autopiloten „Zur besten Uhrzeit posten“ ein." : ""}`);
+  if (config.posting && best.source === "daten") tips.push(`Deine stärkste Uhrzeit ist ${best.detail[0].hour} Uhr (Ø ${nf(best.detail[0].avg)} Aufrufe).${ap.enabled && !ap.smart ? " Schalte beim Autopiloten „Zur besten Uhrzeit posten“ ein." : ""}`);
   if (byPlatform.length > 1 && byPlatform[0].views > 2 * (byPlatform[1].views || 1) && byPlatform[1].posts >= 2) tips.push(`${byPlatform[0].platform} bringt deutlich mehr Aufrufe als ${byPlatform[1].platform} (${nf(byPlatform[0].views)} gegen ${nf(byPlatform[1].views)}).`);
   if (top.length && measured.length >= 3) { const avg = views(measured) / measured.length; if (top[0].views > 3 * avg) tips.push(`„${top[0].title}“ lief dreimal so gut wie dein Schnitt. Mehr Clips in dieser Art lohnen sich.`); }
-  if (failed) tips.push(`${failed} ${failed === 1 ? "Post ist" : "Posts sind"} fehlgeschlagen. Sieh im Protokoll nach, ob ein Account neu verbunden werden muss.`);
-  if (unposted >= 5 && week.length) tips.push(`${unposted} fertige Clips sind noch nicht gepostet.`);
+  if (config.posting && failed) tips.push(`${failed} ${failed === 1 ? "Post ist" : "Posts sind"} fehlgeschlagen. Sieh im Protokoll nach, ob ein Account neu verbunden werden muss.`);
+  if (config.posting && unposted >= 5 && week.length) tips.push(`${unposted} fertige Clips sind noch nicht gepostet.`);
   if (week.length && !measured.length) tips.push("Für die Posts dieser Woche liegen noch keine Aufrufzahlen vor. Sie werden stündlich nachgeladen.");
 
   return { id: id("rep"), createdAt: now(), from: new Date(from).toISOString(), to: new Date(to).toISOString(), label: `${dateDe(from)} – ${dateDe(to - 1)}`, totals, top, byPlatform, byCreator: byCreator.slice(0, 3).map(([creator, n]) => ({ creator, clips: n })), tips };
 }
 
-const headline = (r) => (r.totals.posts ? `${r.totals.posts} ${r.totals.posts === 1 ? "Post" : "Posts"}, ${nf(r.totals.views)} Aufrufe` : r.totals.clips ? `${r.totals.clips} Clips geschnitten, nichts gepostet` : "keine Aktivität");
+const headline = (r) => (r.totals.posting === false ? `${r.totals.clips} ${r.totals.clips === 1 ? "Clip" : "Clips"} aus ${r.totals.scans} ${r.totals.scans === 1 ? "Scan" : "Scans"}` : r.totals.posts ? `${r.totals.posts} ${r.totals.posts === 1 ? "Post" : "Posts"}, ${nf(r.totals.views)} Aufrufe` : r.totals.clips ? `${r.totals.clips} Clips geschnitten, nichts gepostet` : "keine Aktivität");
 
 function text(user, r) {
   const t = r.totals, L = [`Hallo ${user.name || ""},`, "", `dein ClipLab-Wochenbericht für ${r.label}:`, "",
-    `Gepostet: ${t.posts} (Vorwoche ${t.prevPosts})`, `Aufrufe: ${nf(t.views)} (Vorwoche ${nf(t.prevViews)})`, `Likes: ${nf(t.likes)} · Kommentare: ${nf(t.comments)}`,
-    `Scans: ${t.scans}${t.agentScans ? ` (davon ${t.agentScans} vom Agenten)` : ""} · Clips geschnitten: ${t.clips}`, `Geplant für die nächsten Tage: ${t.planned}`];
+    ...(t.posting === false ? [] : [`Gepostet: ${t.posts} (Vorwoche ${t.prevPosts})`, `Aufrufe: ${nf(t.views)} (Vorwoche ${nf(t.prevViews)})`, `Likes: ${nf(t.likes)} · Kommentare: ${nf(t.comments)}`]),
+    `Scans: ${t.scans}${t.agentScans ? ` (davon ${t.agentScans} vom Agenten)` : ""} · Clips geschnitten: ${t.clips}`, ...(t.posting === false ? [] : [`Geplant für die nächsten Tage: ${t.planned}`])];
   if (r.top.length) L.push("", "Beste Clips:", ...r.top.map((x, i) => `${i + 1}. ${x.title} – ${nf(x.views)} Aufrufe (${x.platform})`));
   if (r.tips.length) L.push("", "Was du daraus machen kannst:", ...r.tips.map((x) => "- " + x));
   L.push("", `Zum Bericht: ${config.baseUrl}/bericht`, "", "ClipLab · ein Projekt von imakio", `Abbestellen: ${config.baseUrl}/bericht`);
@@ -86,8 +86,8 @@ function html(user, r) {
 <div style="max-width:520px;margin:0 auto;background:#121212;border:1px solid #2a2a2a;border-radius:14px;padding:28px">
 <p style="font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:-.5px">Clip<span style="border-bottom:3px solid #F4F4F4">Lab</span></p>
 <p style="font-size:13px;color:#8F8F8F;margin:0 0 20px">Wochenbericht ${esc(r.label)}</p>
-<table role="presentation" style="border-collapse:collapse;margin:0 0 16px"><tr>${cell(t.posts, "Posts")}${cell(nf(t.views), "Aufrufe")}${cell(t.clips, "Clips")}${cell(t.planned, "geplant")}</tr></table>
-<p style="font-size:13px;color:#8F8F8F;margin:0 0 18px">Vorwoche: ${t.prevPosts} Posts, ${nf(t.prevViews)} Aufrufe</p>
+<table role="presentation" style="border-collapse:collapse;margin:0 0 16px"><tr>${t.posting === false ? cell(t.scans, "Scans") + cell(t.clips, "Clips") : cell(t.posts, "Posts") + cell(nf(t.views), "Aufrufe") + cell(t.clips, "Clips") + cell(t.planned, "geplant")}</tr></table>
+${t.posting === false ? "" : `<p style="font-size:13px;color:#8F8F8F;margin:0 0 18px">Vorwoche: ${t.prevPosts} Posts, ${nf(t.prevViews)} Aufrufe</p>`}
 ${r.top.length ? `<p style="font-size:14px;font-weight:700;margin:0 0 8px">Beste Clips</p><ol style="margin:0 0 18px;padding-left:20px;font-size:14px;line-height:1.6">${r.top.map((x) => `<li>${esc(x.title)} – ${nf(x.views)} Aufrufe (${esc(x.platform)})</li>`).join("")}</ol>` : ""}
 ${r.tips.length ? `<p style="font-size:14px;font-weight:700;margin:0 0 8px">Was du daraus machen kannst</p><ul style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.6">${r.tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
 <p style="margin:0 0 22px"><a href="${config.baseUrl}/bericht" style="display:inline-block;background:#F4F4F4;color:#0A0A0A;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">Bericht öffnen</a></p>

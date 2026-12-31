@@ -43,6 +43,8 @@ const config = {
     privacy: ["public", "unlisted", "private"].includes(env("YOUTUBE_PRIVACY")) ? env("YOUTUBE_PRIVACY") : "public",
     categoryId: env("YOUTUBE_CATEGORY_ID", "24"), // 24 = Unterhaltung
   },
+  // Verbundene Accounts, Posten und Autopilot. Aus = ClipLab schneidet nur, geladen und gepostet wird von Hand.
+  posting: env("POSTING_ENABLED", "false").toLowerCase() === "true",
   clippingAppUrl: env("CLIPPING_APP_URL").replace(/\/+$/, ""),
   // Auto-Clips: Transkription (Whisper auf dem eigenen Server) und Auswahl (Claude)
   whisper: {

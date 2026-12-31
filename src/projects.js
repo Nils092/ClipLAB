@@ -9,6 +9,8 @@ const media = require("./media");
 const { transcribe, available: whisperAvailable } = require("./transcribe");
 const yt = require("./download");
 const originTool = require("./origin");
+const push = require("./push");
+const { sendZip } = require("./zip");
 const { findHighlights } = require("./highlights");
 const { renderClip, thumbnail, preview, smaller, QUALITY } = require("./render");
 const { STYLES: SUB_STYLES } = require("./subtitles");
@@ -65,7 +67,7 @@ function cleanOpts(o = {}) {
   return {
     count: n(o.count, 5, 1, 15), minLen, maxLen,
     layout: ["fit", "split"].includes(o.layout) ? o.layout : "crop", focus: ["left", "right", "center"].includes(o.focus) ? o.focus : "auto",
-    autopost: o.autopost === true || o.autopost === "true",
+    autopost: config.posting && (o.autopost === true || o.autopost === "true"),
     goal: ["funny", "viral", "reaction", "tips", "emotional"].includes(o.goal) ? o.goal : "funny",
     cam: ["tl", "tr", "bl", "br"].includes(o.cam) ? o.cam : "tl", camSize: Math.min(0.6, Math.max(0.12, Number(o.camSize) || 0.3)),
     campaign: typeof o.campaign === "string" && /^cmp_[\w-]+$/.test(o.campaign) ? o.campaign : null,
@@ -212,6 +214,9 @@ async function runProject(p) {
   }
   set(p, { status: "fertig", progress: 1 });
   await planAuto(p);
+  const ready = p.clips.filter((c) => c.status === "bereit").length;
+  // Der Agent meldet seine Clips selbst (agent.js)
+  if (ready && !p.agent) push.notify(p.userId, { title: `${ready} ${ready === 1 ? "Clip" : "Clips"} fertig`, body: p.name.slice(0, 160), url: `/auto#projekt=${p.id}` });
 }
 
 // Autopilot: fertige Clips automatisch einplanen
@@ -289,6 +294,13 @@ function removeProject(p) {
   save();
 }
 
+// ---------- Laden ----------
+// Dateinamen, die Windows, macOS und Android annehmen
+const safeName = (t, fallback) => String(t || "").replace(/[<>:"/\\|?*\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 70).replace(/[. ]+$/, "") || fallback;
+const exportClips = (p) => p.clips.filter((c) => c.status === "bereit").sort((a, b) => (b.score || 0) - (a.score || 0));
+const exportFiles = (p) => exportClips(p).map((c, i) => ({ id: c.id, version: c.version || 0, file: path.join(dirOf(p), `${c.id}.mp4`), name: `${String(i + 1).padStart(2, "0")} ${safeName(c.hook, "Clip")}.mp4` }));
+const exportTexts = (p) => exportClips(p).map((c, i) => [`${String(i + 1).padStart(2, "0")} ${c.hook || "Clip"}`, "", c.caption || "", (c.hashtags || []).map((h) => "#" + h).join(" ")].join("\r\n").trim()).join("\r\n\r\n----------\r\n\r\n") + "\r\n";
+
 // ---------- API ----------
 const publicClip = (c) => ({
   id: c.id, start: c.start, end: c.end, hook: c.hook, caption: c.caption, hashtags: c.hashtags, score: c.score, reason: c.reason,
@@ -304,7 +316,7 @@ const publicProject = (p, full) => ({
 
 function register(app, auth, d) {
   deps = d;
-  const { schedulePosts } = d;
+  const { schedulePosts, postingOnly } = d;
   const mine = (req) => {
     const p = db.projects.find((x) => x.id === req.params.id && (x.userId === req.user.id || req.user.role === "admin"));
     if (!p) throw Object.assign(new Error("Projekt nicht gefunden"), { status: 404 });
@@ -402,6 +414,21 @@ function register(app, auth, d) {
     res.sendFile(path.join(dirOf(p), `${c.id}.jpg`), { "Cache-Control": "private, max-age=60" });
   });
 
+  // Alle fertigen Clips eines Scans auf einmal: Videos nach Wertung nummeriert, dazu eine Textdatei mit Titeln, Captions und Hashtags
+  app.get("/api/projects/:id/zip", auth.requireUser, async (req, res) => {
+    const p = mine(req);
+    const files = exportFiles(p).filter((f) => fs.existsSync(f.file));
+    if (!files.length) return res.status(409).json({ error: "Noch kein Clip fertig – bitte kurz warten" });
+    const entries = [...files.map((f) => ({ name: f.name, file: f.file })), { name: "Texte.txt", data: Buffer.from("\ufeff" + exportTexts(p), "utf8") }];
+    const base = (p.name || "Clips").normalize("NFKD").replace(/[^\w\- ]+/g, "").replace(/\s+/g, " ").trim().slice(0, 60) || "Clips";
+    await sendZip(req, res, entries, `ClipLab ${base}.zip`);
+  });
+  // Dieselbe Liste für das automatische Speichern in einen Ordner (autoload.js)
+  app.get("/api/projects/:id/export", auth.requireUser, (req, res) => {
+    const p = mine(req);
+    res.json({ folder: safeName(p.name, "Clips"), texts: exportTexts(p), files: exportFiles(p).map((f) => ({ name: f.name, url: `/api/projects/${p.id}/clips/${f.id}/video?dl=1&v=${f.version}` })) });
+  });
+
   // Clip bearbeiten; sichtbare Änderungen lösen neues Rendern aus
   app.patch("/api/projects/:id/clips/:cid", auth.requireUser, (req, res) => {
     const p = mine(req), c = clipOf(p, req.params.cid), b = req.body || {};
@@ -430,7 +457,7 @@ function register(app, auth, d) {
     res.json({ clip: publicClip(c) });
   });
 
-  app.post("/api/projects/:id/clips/:cid/post", auth.requireUser, async (req, res) => {
+  app.post("/api/projects/:id/clips/:cid/post", auth.requireUser, postingOnly, async (req, res) => {
     const p = mine(req), c = clipOf(p, req.params.cid);
     if (c.status !== "bereit") return res.status(409).json({ error: "Clip ist noch nicht fertig" });
     const tags = (c.hashtags || []).map((h) => "#" + h).join(" ");
@@ -444,7 +471,7 @@ function register(app, auth, d) {
   });
 
   // Alle fertigen Clips eines Projekts auf einmal einplanen – im Abstand von gapMinutes (0 = alle sofort)
-  app.post("/api/projects/:id/post-all", auth.requireUser, async (req, res) => {
+  app.post("/api/projects/:id/post-all", auth.requireUser, postingOnly, async (req, res) => {
     const p = mine(req);
     const ready = p.clips.filter((c) => c.status === "bereit");
     if (!ready.length) return res.status(409).json({ error: "Noch kein Clip fertig – bitte kurz warten" });
@@ -465,7 +492,7 @@ function register(app, auth, d) {
   });
 
   // Bereits fertiges Projekt nachträglich an den Autopilot geben
-  app.post("/api/projects/:id/autopilot", auth.requireUser, async (req, res) => {
+  app.post("/api/projects/:id/autopilot", auth.requireUser, postingOnly, async (req, res) => {
     const p = mine(req);
     p.autopost = true; save();
     const n = p.status === "fertig" ? await planAuto(p) : 0;

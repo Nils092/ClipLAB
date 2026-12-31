@@ -26,7 +26,7 @@
 .lc .row .btn, .lc .row button { padding: 6px 10px; font-size: 12px; }
 </style>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=13"></script>
+<script src="/nav.js?v=14"></script>
 </head>
 <body>
 <div class="wrap">
@@ -67,7 +67,7 @@
         el("span", { class: "mt" }, [it.origin && it.origin.creator ? it.origin.creator : it.source === "upload" ? "Upload" : it.source, c.savedAt ? new Date(c.savedAt).toLocaleDateString("de-DE", { day: "2-digit", month: "short" }) : null, c.posted ? `${c.posted}× gepostet` : null].filter(Boolean).join(" · ")),
         el("div", { class: "row" }, el("a", { class: "btn primary", href: `/edit#p=${encodeURIComponent(it.projectId)}&c=${encodeURIComponent(c.id)}` }, "Bearbeiten"),
           ready ? el("a", { class: "btn", href: `${base}/video?dl=1&v=${c.version}`, download: true }, "Laden") : null,
-          el("a", { class: "btn", href: `/auto#projekt=${encodeURIComponent(it.projectId)}` }, "Posten"), rm)));
+          el("a", { class: "btn", "data-posting": true, href: `/auto#projekt=${encodeURIComponent(it.projectId)}` }, "Posten"), rm)));
     });
   }
   (async () => { const s = await api("/api/session"); if (!s.user) { location.href = "/"; return; } load().catch((e) => banner(e.message, true)); })();

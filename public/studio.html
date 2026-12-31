@@ -11,7 +11,7 @@
 </head>
 <body>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=13"></script>
+<script src="/nav.js?v=14"></script>
 <title>ClipLab Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -662,6 +662,11 @@ Antworte nur mit einem JSON-Array mit genau ${S.clips.length} Objekten, Beispiel
     try {
       const r = await fetch("/api/session", { credentials: "same-origin" });
       if (!r.ok) throw 0; const j = await r.json(); if (!j || !j.user) throw 0;
+      if (!j.posting) {   // Posten abgeschaltet: Das Studio schneidet und speichert nur
+        $("serverChip").textContent = `Angemeldet als ${j.user.name}`; $("serverChip").className = "chip ok";
+        $("pushNote").hidden = false; $("pushNote").textContent = "Fertige Clips lädst du hier als Datei und postest sie selbst.";
+        return;
+      }
       S.server = j.user;
       const a = await fetch("/api/accounts", { credentials: "same-origin" }).then((x) => x.json());
       S.accounts = a.accounts || [];

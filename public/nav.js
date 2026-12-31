@@ -12,14 +12,16 @@
   const MENU = [
     ["/auto#kampagnen", "Kampagnen"],
     ["/auto#agent", "Clip-Agent"],
-    ["/", "Protokoll"],
+    ["/", "Protokoll", "posting"],
     ["/bericht", "Wochenbericht"],
-    ["/einstellungen", "Accounts"],
+    ["/einstellungen", "Einstellungen"],
   ];
   const here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 
   const css = document.createElement("style");
   css.textContent = `
+  /* Alles rund ums Posten ist unsichtbar, solange der Server es nicht freigibt (POSTING_ENABLED) */
+  html:not(.cl-posting) [data-posting], html.cl-posting [data-noposting] { display: none !important; }
   :root { --cl-top: 68px; --acc: #8B5CF6; --acc2: #C4B5FD; }
   @property --clang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .clamb { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -93,7 +95,7 @@
       <button type="button" class="me" aria-haspopup="true" aria-expanded="false" aria-label="Konto-Menü"><span class="av"></span><span class="nm"></span></button>
     </div>
     <div class="menu" role="menu">
-      ${MENU.map(([href, label]) => `<a role="menuitem" href="${href}"${here === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
+      ${MENU.map(([href, label, only]) => `<a role="menuitem"${only ? ` data-${only}` : ""} href="${href}"${here === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
       <hr>
       <button type="button" role="menuitem" class="out">Abmelden</button>
       <a class="by" href="https://imakio.de">ein Projekt von imakio</a>
@@ -114,6 +116,7 @@
   const WEIGHT = { upload: [0, 0.05], wartet: [0, 0.02], download: [0.02, 0.4], transkription: [0.4, 0.6], analyse: [0.6, 0.66], rendern: [0.66, 1] };
   const overall = (p) => { const w = WEIGHT[p.status]; if (!w) return p.status === "fertig" ? 1 : 0; return w[0] + (w[1] - w[0]) * Math.min(1, Math.max(0, p.progress || 0)); };
   const scan = top.querySelector(".scan");
+  let autoReady; const autoload = new Promise((ok) => { autoReady = ok; });   // wird nach der Anmeldung mit window.clipLabAutoload erfüllt
   let scanTimer = null;
   const pollScan = async () => {
     clearTimeout(scanTimer);
@@ -121,7 +124,9 @@
     try {
       const r = await fetch("/api/projects", { credentials: "same-origin" });
       if (r.ok) {
-        const run = ((await r.json()).projects || []).filter((p) => RUNNING.includes(p.status) && p.status !== "upload");   // Upload-Stand kennt nur die Seite selbst
+        const all = (await r.json()).projects || [];
+        autoload.then((a) => a && a.check(all)).catch(() => {});
+        const run = all.filter((p) => RUNNING.includes(p.status) && p.status !== "upload");   // Upload-Stand kennt nur die Seite selbst
         scan.classList.toggle("on", run.length > 0);
         if (run.length) {
           const p = run[run.length - 1];   // ältestes läuft zuerst
@@ -132,18 +137,26 @@
         }
       }
     } catch {}
-    if (!document.hidden) scanTimer = setTimeout(pollScan, next);
+    // Im Hintergrund nur weiterfragen, wenn fertige Clips von selbst geladen werden sollen
+    const auto = window.clipLabAutoload && window.clipLabAutoload.active();
+    if (!document.hidden || auto) scanTimer = setTimeout(pollScan, document.hidden ? 60000 : next);
   };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && document.body.classList.contains("cl-shell")) pollScan(); });
 
   const apply = (s) => {
     const on = Boolean(s && s.user);
+    document.documentElement.classList.toggle("cl-posting", Boolean(s && s.posting));
     top.classList.toggle("is-guest", !on);
     document.body.classList.toggle("cl-shell", on);
     document.body.classList.toggle("cl-guest", !on);
     if (on) {
       top.querySelector(".nm").textContent = s.user.name;
       top.querySelector(".av").textContent = String(s.user.name || "?").trim().charAt(0).toUpperCase();
+      if (!window.clipLabAutoload) {
+        const j = document.createElement("script"); j.src = "/autoload.js?v=1";
+        j.onload = () => { window.clipLabAutoload.init(s.user.id); autoReady(window.clipLabAutoload); }; j.onerror = () => autoReady(null);
+        document.head.append(j);
+      }
       pollScan();
     }
     if (on && s.user.role === "admin" && !menu.querySelector('a[href="/admin"]')) {
@@ -174,5 +187,5 @@
   };
   const load = () => fetch("/api/session", { credentials: "same-origin" }).then((r) => r.json()).then((s) => { apply(s); joinPending(s); }).catch(() => {});
   load();
-  window.clipLabNav = { refresh: load, overall, pollScan };
+  window.clipLabNav = { refresh: load, overall, pollScan, autoload };
 })();

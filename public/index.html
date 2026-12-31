@@ -112,7 +112,7 @@ h3 { font: 700 16px/1.2 var(--font-display); letter-spacing: -.02em; margin: 0; 
 </head>
 <body>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=13"></script>
+<script src="/nav.js?v=14"></script>
 <div class="wrap">
   <header hidden>
     <div class="brand"><h1>Clip<b>Lab</b></h1></div>
@@ -212,6 +212,7 @@ h3 { font: 700 16px/1.2 var(--font-display); letter-spacing: -.02em; margin: 0; 
       if (!session.firstRun && !location.search && !/(?:^|; )cl_join=/.test(document.cookie)) { location.replace("/willkommen"); return; }
       return showAuth(session.firstRun);
     }
+    if (!session.posting) { location.replace("/home"); return; }   // ohne Posten gibt es kein Protokoll
     $("authBox").hidden = true; $("app").hidden = false; $("nav").hidden = false;
     $("who").textContent = session.user.name;
     const [{ accounts }] = await Promise.all([api("/api/accounts"), loadPosts(), loadPerf().catch(() => {})]);

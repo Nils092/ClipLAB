@@ -179,11 +179,11 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
 </head>
 <body>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=13"></script>
+<script src="/nav.js?v=14"></script>
 <script src="/tiktok-ui.js?v=1"></script>
 <div class="wrap">
   <div class="top">
-    <div class="hero"><h1>Clips</h1><p class="hint">Video rein, Clips prüfen, posten.</p></div>
+    <div class="hero"><h1>Clips</h1><p class="hint"><span data-posting>Video rein, Clips prüfen, posten.</span><span data-noposting>Video rein, Clips prüfen, laden.</span></p></div>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tabProj" aria-selected="true">Projekte</button>
       <button type="button" role="tab" id="tabCamp" aria-selected="false">Kampagnen <span class="count" id="campCount"></span></button>
@@ -198,7 +198,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
   <section class="panel stack">
     <div class="row between">
       <h2>Neues <em>Video</em></h2>
-      <div class="modes" role="group" aria-label="Was soll passieren?">
+      <div class="modes" data-posting role="group" aria-label="Was soll passieren?">
         <button type="button" id="modeCut" aria-pressed="true">Clips schneiden</button>
         <button type="button" id="modePost" aria-pressed="false">Direkt posten</button>
       </div>
@@ -234,7 +234,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
         </label>
       </div>
       <details class="more"><summary>Mehr Einstellungen (Quelle, Länge, Schnitt …)</summary><div class="opts">
-        <label>Danach
+        <label data-posting>Danach
           <select id="optAfter"><option value="review" selected>Clips erst prüfen</option><option value="auto">Automatisch posten (Autopilot)</option></select>
         </label>
         <label>Länge
@@ -288,7 +288,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
   </section>
 
   <section class="panel stack">
-    <div class="row between"><h2>Deine <em>Projekte</em></h2><button id="reload" class="small">Aktualisieren</button></div>
+    <div class="row between"><h2>Deine <em>Projekte</em></h2><div class="row"><a class="btn small" id="alState" href="/einstellungen#laden">Automatisch laden</a><button id="reload" class="small">Aktualisieren</button></div></div>
     <div class="stack" id="projects"><p class="hint">Lädt …</p></div>
   </section>
   </div>
@@ -317,7 +317,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
       <div class="row"><h2>Clip-<em>Agent</em></h2><span class="pill" id="agPill">Aus</span></div>
       <div class="row"><button id="agRun" class="small" hidden>Jetzt prüfen</button><button id="agToggle" class="primary">Agent einschalten</button></div>
     </div>
-    <p class="hint">Der Agent schaut regelmäßig bei deinen Favoriten und den Quellen deiner Kampagnen vorbei. Erscheint dort ein neuer Stream oder ein neues Video, schneidet er daraus Clips. Ist der Autopilot an, plant er sie zum Posten ein, sonst liegen sie unter „Clips“ für dich bereit.</p>
+    <p class="hint">Der Agent schaut regelmäßig bei deinen Favoriten und den Quellen deiner Kampagnen vorbei. Erscheint dort ein neuer Stream oder ein neues Video, schneidet er daraus Clips. <span data-posting>Ist der Autopilot an, plant er sie zum Posten ein, sonst liegen sie unter „Clips“ für dich bereit.</span><span data-noposting>Sie liegen dann unter „Clips“ bereit, oder ClipLab lädt sie dir von selbst herunter.</span></p>
     <div class="stack" id="agNotes"></div>
     <div class="kpis" id="agKpis"></div>
   </section>
@@ -514,14 +514,14 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     const notes = $("agNotes"); notes.innerHTML = "";
     const note = (...kids) => notes.append(el("div", { class: "notice" }, ...kids));
     if (!ag.links) note("Download per Link ist auf dem Server nicht installiert – ohne ihn kann der Agent keine Videos holen (bash deploy/update.sh).");
-    if (!ag.autopilot.ready) note("Der Autopilot ist aus oder hat keinen Account. Der Agent schneidet dann nur – gepostet wird nichts. ", el("a", { href: "/einstellungen" }, "Autopilot einrichten →"));
+    if (ag.posting && !ag.autopilot.ready) note("Der Autopilot ist aus oder hat keinen Account. Der Agent schneidet dann nur – gepostet wird nichts. ", el("a", { href: "/einstellungen" }, "Autopilot einrichten →"));
     if (!ag.ai) note("Ohne KI-Schlüssel sucht der Agent die Stellen nur nach Lautstärke und Lachen aus.");
     if (on && !chosen.length && !a.favorites) note("Weder Favoriten noch eine Kampagne angehakt – der Agent hat nichts zu tun.");
     else if (on && !srcCount) note(a.favorites && !ag.favorites.length ? "Du hast noch keinen Favoriten. Hefte unter „Streams“ einen Creator an." : "Die gewählten Kampagnen haben noch keine Quelle.");
     if (ag.queued) note(`${ag.queued} weitere${ag.queued === 1 ? "s" : ""} Fenster ${ag.queued === 1 ? "wartet" : "warten"} und ${ag.queued === 1 ? "startet" : "starten"} nacheinander.`);
     $("agKpis").innerHTML = "";
     $("agKpis").append(...[["Kampagnen", chosen.length], ["Quellen", srcCount], ["Wartende Fenster", ag.queued], ["Heute gestartet", `${ag.today}/${a.perDay}`], ["Prüft alle", `${ag.intervalMin} Min.`],
-      ["Postet", ag.autopilot.ready ? `alle ${ag.autopilot.everyHours} Std., ${ag.autopilot.from}–${ag.autopilot.to} Uhr` : "–"]].map(([l, v]) => el("div", {}, el("b", {}, String(v)), el("span", {}, l))));
+      ...(ag.posting ? [["Postet", ag.autopilot.ready ? `alle ${ag.autopilot.everyHours} Std., ${ag.autopilot.from}–${ag.autopilot.to} Uhr` : "–"]] : [])].map(([l, v]) => el("div", {}, el("b", {}, String(v)), el("span", {}, l))));
     const lg = $("agLog"); lg.innerHTML = "";
     if (!ag.log.length) lg.append(el("li", {}, el("span", { class: "hint" }, "Noch nichts passiert.")));
     ag.log.forEach((x) => lg.append(el("li", { class: x.kind }, el("time", {}, new Date(x.t).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })), el("span", {}, x.text))));
@@ -566,8 +566,8 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
   $("agToggle").onclick = async () => {
     const turnOn = !ag.agent.enabled;
     await saveAgent({ enabled: turnOn });
-    if (turnOn) banner(ag.autopilot.ready ? "Agent läuft. Er prüft jetzt die Quellen – das erste Video erscheint gleich unter „Projekte“." : "Agent läuft, aber der Autopilot ist aus: Clips werden geschnitten, nicht gepostet.", !ag.autopilot.ready);
-    else banner("Agent ausgeschaltet. Bereits eingeplante Posts bleiben stehen.");
+    if (turnOn) banner(ag.autopilot.ready || !ag.posting ? "Agent läuft. Er prüft jetzt die Quellen – das erste Video erscheint gleich unter „Projekte“." : "Agent läuft, aber der Autopilot ist aus: Clips werden geschnitten, nicht gepostet.", ag.posting && !ag.autopilot.ready);
+    else banner("Agent ausgeschaltet." + (ag.posting ? " Bereits eingeplante Posts bleiben stehen." : ""));
   };
   $("agRun").onclick = async () => {
     $("agRun").disabled = true;
@@ -577,10 +577,11 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
 
   // ---------- Erste Schritte (nur solange etwas fehlt) ----------
   function onboarding(projCount) {
-    const hasAcc = accounts.length > 0, hasProj = projCount > 0;
+    const post = session.posting, hasAcc = !post || accounts.length > 0, hasProj = projCount > 0;
     const box = $("onboard"); box.hidden = hasAcc && hasProj; if (box.hidden) return;
     const step = (n, done, title, text, href) => el(href && !done ? "a" : "div", { class: done ? "done" : "todo", href: href || null }, el("span", { class: "n" }, done ? "✓" : String(n)), el("div", {}, el("b", {}, title), el("small", {}, text)));
     box.innerHTML = "";
+    if (!post) return box.append(step(1, false, "Erstes Video", "Datei oder Link unten einfügen"), step(2, false, "Clips prüfen", "Abspielen, kürzen, Text anpassen"), step(3, false, "Clips laden", "Einzeln, als ZIP oder automatisch", "/einstellungen#laden"));
     box.append(step(1, hasAcc, "Account verbinden", hasAcc ? `${accounts.length} verbunden` : "TikTok, Instagram oder YouTube", "/einstellungen"),
       step(2, hasProj, "Erstes Video", hasProj ? "Erledigt" : "Datei oder Link unten einfügen"),
       step(3, false, "Clips posten", "Clip prüfen, auf „Posten“ tippen"));
@@ -764,6 +765,31 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     return el("span", { class: "pill run" }, p.step + (p.progress > 0 && p.progress < 1 ? ` · ${Math.round(p.progress * 100)} %` : ""));
   }
 
+  // Caption samt Hashtags in die Zwischenablage
+  function copyButton(text) {
+    const b = el("button", { class: "small" }, "Text kopieren");
+    b.onclick = async () => { try { await navigator.clipboard.writeText(text()); b.textContent = "✓ Kopiert"; } catch { b.textContent = "Kopieren nicht erlaubt"; } setTimeout(() => { b.textContent = "Text kopieren"; }, 2000); };
+    return b;
+  }
+  // Handy: Clip über das Teilen-Menü direkt an TikTok, Instagram & Co. übergeben. Erst laden, dann teilen –
+  // der Browser erlaubt Teilen nur unmittelbar nach einem Tipp.
+  function shareButton(url, title, text) {
+    if (!navigator.canShare || !matchMedia("(pointer: coarse)").matches || !navigator.canShare({ files: [new File([""], "a.mp4", { type: "video/mp4" })] })) return null;
+    const b = el("button", { class: "small" }, "Teilen"); let file = null;
+    b.onclick = async () => {
+      if (file) {
+        navigator.clipboard && navigator.clipboard.writeText(text()).catch(() => {});
+        try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") banner("Teilen hat nicht geklappt. Lade den Clip und öffne ihn in der App.", true); }
+        return;
+      }
+      b.disabled = true; b.textContent = "Lädt …";
+      try { const r = await fetch(url, { credentials: "same-origin" }); if (!r.ok) throw 0; file = new File([await r.blob()], `${(title || "clip").replace(/[^\p{L}\p{N} -]+/gu, "").trim().slice(0, 50) || "clip"}.mp4`, { type: "video/mp4" }); b.textContent = "Jetzt teilen"; b.classList.add("primary"); }
+      catch { b.textContent = "Teilen"; banner("Der Clip konnte nicht geladen werden.", true); }
+      b.disabled = false;
+    };
+    return b;
+  }
+
   function projectCard(p, old) {
     const src = p.source === "upload" ? "Upload" : p.source === "youtube" ? "YouTube" : p.source;
     const subline = [src, p.duration ? tc(p.duration) : null, new Date(p.createdAt).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }), p.opts && p.opts.goal ? GOAL[p.opts.goal] : null, p.byAgent ? "vom Agenten" : null, p.campaignName ? "Kampagne: " + p.campaignName : null].filter(Boolean).join(" · ");
@@ -786,9 +812,10 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
       actions.append(el("button", { class: open ? "small" : "small primary", onclick: () => { open ? openClips.delete(p.id) : openClips.add(p.id); load(); } }, open ? "Clips ausblenden" : `${p.clipCount} Clips ansehen`));
     }
     if (p.status === "fertig" && p.ready) {
-      actions.append(el("button", { class: "small", onclick: () => postDialog({ title: `Alle ${p.ready} Clips posten`, durationSec: p.maxClipLen || 60, gapChoice: true,
+      actions.append(el("a", { class: "btn small", href: `/api/projects/${p.id}/zip`, download: "", title: "ZIP mit allen Videos und einer Textdatei mit Captions und Hashtags" }, p.ready === 1 ? "Clip mit Text laden" : `Alle ${p.ready} laden`));
+      if (session.posting) actions.append(el("button", { class: "small", onclick: () => postDialog({ title: `Alle ${p.ready} Clips posten`, durationSec: p.maxClipLen || 60, gapChoice: true,
         onSend: async (o) => { const r = await api(`/api/projects/${p.id}/post-all`, { method: "POST", body: { accountIds: o.ids, gapMinutes: o.gapMinutes, tiktok: o.tiktok } }); banner(`${r.clips} Clips eingeplant (${r.posts} Posts) – Status im Protokoll.`); load(); } }) }, `Alle ${p.ready} posten`));
-      if (!p.autopost) actions.append(el("button", { class: "small", onclick: async () => {
+      if (session.posting && !p.autopost) actions.append(el("button", { class: "small", onclick: async () => {
         try { const r = await api(`/api/projects/${p.id}/autopilot`, { method: "POST" }); banner(r.planned ? `${r.planned} Clips per Autopilot eingeplant.` : "Nichts eingeplant – Autopilot unter „Accounts“ einschalten und Accounts wählen.", !r.planned); load(); }
         catch (e) { banner(e.message, true); } } }, "Autopilot"));
     }
@@ -885,11 +912,13 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
       el("label", {}, "Titel im Video", hook),
       (() => { const pv = el("div", { class: "capprev" }); const render = () => { pv.innerHTML = ""; const lines = caption.value.trim().split("\n").filter(Boolean); lines.forEach((l, i) => pv.append(el("div", { class: i === 0 ? "l1" : "lx" }, l))); const t = tags.value.trim(); if (t) pv.append(el("div", { class: "tg" }, t)); }; render(); caption.addEventListener("input", render); tags.addEventListener("input", render); return el("div", { class: "stack", style: "gap:4px" }, el("span", { class: "hint" }, "Caption beim Posten"), pv); })(),
       el("div", { class: "quick" },
-        ready ? el("button", { class: "small primary", onclick: openPost }, "Posten") : null,
+        ready && session.posting ? el("button", { class: "small primary", onclick: openPost }, "Posten") : null,
+        ready ? el("a", { class: "btn small" + (session.posting ? "" : " primary"), href: `${base}/video?dl=1&v=${c.version}&name=${encodeURIComponent(c.hook || "")}`, download: "" }, "Laden") : null,
+        ready ? copyButton(() => [caption.value.trim(), tags.value.trim()].filter(Boolean).join("\n\n")) : null,
+        ready ? shareButton(`${base}/video?dl=1&v=${c.version}`, c.hook, () => [caption.value.trim(), tags.value.trim()].filter(Boolean).join("\n\n")) : null,
         el("a", { class: "btn small", href: `/edit#p=${encodeURIComponent(p.id)}&c=${encodeURIComponent(c.id)}` }, "Bearbeiten"),
         ready ? (() => { const b = el("button", { class: "small" }, c.saved ? "✓ Bibliothek" : "In Bibliothek"); b.onclick = async () => { try { const r = await api(`${base}`, { method: "PATCH", body: { saved: !c.saved } }); c.saved = r.clip.saved; b.textContent = c.saved ? "✓ Bibliothek" : "In Bibliothek"; } catch (e) { banner(e.message, true); } }; return b; })() : null,
-        save,
-        ready ? el("a", { class: "btn small", href: `${base}/video?dl=1&v=${c.version}` }, "Laden") : null),
+        save),
       el("details", {}, el("summary", {}, "Caption & Hashtags bearbeiten, Zuschnitt"),
         el("div", { class: "stack", style: "padding-top:10px" },
           c.reason ? el("p", { class: "hint" }, c.reason) : null,
@@ -908,14 +937,16 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     if (!session.user) { location.href = "/"; return; }
     let ap;
     [info, { accounts }, { autopilot: ap }] = await Promise.all([api("/api/projects/info"), api("/api/accounts"), api("/api/autopilot"), loadCampaigns()]);
-    $("optAfter").value = ap.enabled && ap.accountIds.length > 0 ? "auto" : "review";
+    if (!session.posting) accounts = [];
+    $("optAfter").value = session.posting && ap.enabled && ap.accountIds.length > 0 ? "auto" : "review";
     if (!ap.enabled) $("optAfter").querySelector('[value="auto"]').textContent = "Automatisch posten (Autopilot unter „Accounts“ einschalten)";
     const dAccs = $("dAccs"); dAccs.innerHTML = "";
     if (!accounts.length) dAccs.append(el("span", { class: "hint" }, "Noch kein Account verbunden – ", el("a", { href: "/einstellungen" }, "jetzt verbinden")));
     accounts.forEach((a) => dAccs.append(el("label", {}, el("input", { type: "checkbox", value: a.id, checked: true }), `${NAME[a.platform] || a.platform} · ${a.username}`)));
     directTT = attachTikTok(dAccs, $("dTik"), () => directDur);
     let saved = null; try { saved = localStorage.getItem("cl-mode"); } catch {}
-    setMode(location.hash === "#post" ? "post" : saved === "post" ? "post" : "cut");
+    setMode(session.posting && (location.hash === "#post" || saved === "post") ? "post" : "cut");
+    window.clipLabNav.autoload.then((a) => { if (!a) return; const show = () => { $("alState").textContent = a.active() ? "✓ Lädt automatisch" : "Automatisch laden"; }; show(); document.addEventListener("cl-autoload", show); });
     const caps = [];
     caps.push(!info.whisper ? "Untertitel: Whisper fehlt auf dem Server" : info.fastTranscribe ? "Untertitel: schnell (Groq)" : "Untertitel: auf dem Server (dauert etwa so lange wie das Video)");
     caps.push(info.ai === "claude" ? "Lustige Stellen & Captions: Claude" : info.ai === "groq" ? "Lustige Stellen & Captions: Sprachmodell von Groq (kostenlos)" : "Lustige Stellen: einfache Regeln (kein KI-Schlüssel)");

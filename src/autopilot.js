@@ -1,5 +1,6 @@
 // Autopilot: fertige Auto-Clips werden automatisch in festen Abständen eingeplant –
 // nur innerhalb eines Zeitfensters (deutsche Zeit), die lustigsten zuerst.
+const config = require("./config");
 const { db, save } = require("./store");
 
 const TZ = "Europe/Berlin";
@@ -60,7 +61,7 @@ function nextSlot(user, s) {
 // Alle noch nicht eingeplanten, fertigen Clips eines Projekts einplanen
 async function planProject(p, schedulePosts, fileFor) {
   const user = db.users.find((u) => u.id === p.userId);
-  if (!user || !p.autopost) return 0;
+  if (!config.posting || !user || !p.autopost) return 0;
   const s = settings(user);
   const accountIds = s.accountIds.filter((idx) => db.accounts.some((a) => a.id === idx && a.userId === user.id));
   if (!s.enabled || !accountIds.length) return 0;
@@ -81,6 +82,7 @@ async function planProject(p, schedulePosts, fileFor) {
 function register(app, auth) {
   app.get("/api/autopilot", auth.requireUser, (req, res) => res.json({ autopilot: settings(req.user), best: bestHours(req.user) }));
   app.put("/api/autopilot", auth.requireUser, (req, res) => {
+    if (!config.posting) return res.status(403).json({ error: "Der Autopilot ist zurzeit abgeschaltet." });
     const b = req.body || {}, cur = settings(req.user);
     const n = (v, d, a, z) => (v == null ? d : Math.min(z, Math.max(a, Math.round(Number(v)) || 0)));
     req.user.autopilot = {

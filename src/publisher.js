@@ -189,6 +189,14 @@ function cleanup() {
 }
 
 function start() {
+  if (!config.posting) {
+    // Posten ist abgeschaltet: nichts Geplantes darf später überraschend rausgehen. Aufräumen läuft weiter.
+    const open = db.posts.filter((p) => ["geplant", "läuft"].includes(p.status));
+    open.forEach((p) => { p.status = "abgebrochen"; p.error = "Posten wurde abgeschaltet"; });
+    if (open.length) save();
+    setInterval(cleanup, 3600_000);
+    return log(`Posten ist abgeschaltet (POSTING_ENABLED)${open.length ? ` – ${open.length} geplante Posts abgebrochen` : ""}`);
+  }
   // Abgestürzte Läufe nach Neustart wieder einplanen
   db.posts.filter((p) => p.status === "läuft").forEach((p) => { p.status = "geplant"; });
   save();

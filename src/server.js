@@ -104,7 +104,8 @@ app.get("/api/session", (req, res) => {
     firstRun: db.users.length === 0,
     registration: registrationMode(),
     env: config.appEnv,
-    platforms: { tiktok: config.tiktok.enabled, instagram: config.instagram.enabled, youtube: config.youtube.enabled },
+    posting: config.posting,
+    platforms: { tiktok: config.posting && config.tiktok.enabled, instagram: config.posting && config.instagram.enabled, youtube: config.posting && config.youtube.enabled },
     tiktokUnaudited: config.tiktok.unaudited,
     clippingApp: Boolean(config.clippingAppUrl),
     ffmpeg: video.hasFfmpeg,
@@ -123,11 +124,18 @@ app.put("/api/settings", auth.requireUser, (req, res) => {
   res.json({ user: auth.publicUser(req.user) });
 });
 
+// ---------- Schalter: Accounts verbinden und posten (POSTING_ENABLED) ----------
+// Trennen, Protokoll und Abbrechen bleiben immer möglich, damit niemand auf gespeicherten Zugängen sitzen bleibt.
+const postingOnly = async (req, res, next) => {
+  if (!config.posting) return res.status(403).json({ error: "Verbundene Accounts und Posten sind zurzeit abgeschaltet. Du kannst deine Clips laden und selbst hochladen." });
+  await next();
+};
+
 // ---------- Accounts verbinden (OAuth) ----------
 const states = new Map(); // state -> { userId, platform, exp }
 const PLATFORMS = { tiktok, instagram, youtube };
 
-app.get("/auth/:platform/start", auth.requireUser, (req, res) => {
+app.get("/auth/:platform/start", auth.requireUser, postingOnly, (req, res) => {
   const p = req.params.platform;
   if (!PLATFORMS[p] || !config[p].enabled) return res.status(400).send("Diese Plattform ist auf dem Server nicht eingerichtet (.env prüfen).");
   const state = crypto.randomBytes(16).toString("base64url");
@@ -135,7 +143,7 @@ app.get("/auth/:platform/start", auth.requireUser, (req, res) => {
   res.redirect(PLATFORMS[p].authorizeUrl(state));
 });
 
-app.get("/auth/:platform/callback", async (req, res) => {
+app.get("/auth/:platform/callback", postingOnly, async (req, res) => {
   const p = req.params.platform;
   const st = states.get(String(req.query.state || ""));
   states.delete(String(req.query.state || ""));
@@ -183,7 +191,7 @@ app.get("/auth/:platform/callback", async (req, res) => {
 
 // Instagram-Account per ID verbinden (wenn Meta die Freigabe nach dem Login nicht auflistet)
 const pendingIg = new Map(); // key -> { userId, t, exp }
-app.post("/api/instagram/manual", auth.requireUser, async (req, res) => {
+app.post("/api/instagram/manual", auth.requireUser, postingOnly, async (req, res) => {
   const pend = pendingIg.get(String(req.body.key || ""));
   if (!pend || pend.userId !== req.user.id || pend.exp < Date.now()) return res.status(400).json({ error: "Anmeldung abgelaufen – bitte Instagram nochmal verbinden" });
   const igId = String(req.body.igId || "").replace(/\D/g, "");
@@ -216,7 +224,7 @@ app.delete("/api/accounts/:id", auth.requireUser, (req, res) => {
 // ---------- Performance: Kennzahlen und Erkenntnisse ----------
 app.get("/api/stats", auth.requireUser, (req, res) => res.json(stats.summary(req.user.id)));
 const lastRefresh = new Map();
-app.post("/api/stats/refresh", auth.requireUser, async (req, res) => {
+app.post("/api/stats/refresh", auth.requireUser, postingOnly, async (req, res) => {
   if (Date.now() - (lastRefresh.get(req.user.id) || 0) < 5 * 60_000) return res.status(429).json({ error: "Gerade erst aktualisiert – bitte in ein paar Minuten nochmal" });
   lastRefresh.set(req.user.id, Date.now());
   const n = await stats.collect({ force: true, userId: req.user.id });
@@ -356,7 +364,7 @@ function cleanTiktokOpts(o) {
 }
 
 // Aktuelle Creator-Infos (Pflicht beim Öffnen des Post-Dialogs laut TikTok)
-app.get("/api/accounts/:id/tiktok-creator", auth.requireUser, async (req, res) => {
+app.get("/api/accounts/:id/tiktok-creator", auth.requireUser, postingOnly, async (req, res) => {
   const acc = db.accounts.find((a) => a.id === req.params.id && a.userId === req.user.id && a.platform === "tiktok");
   if (!acc) return res.status(404).json({ error: "TikTok-Account nicht gefunden" });
   try {
@@ -414,7 +422,7 @@ async function schedulePosts({ user, srcFile, copy, mimetype = "video/mp4", orig
   return { clip: { id: clip.id }, posts: posts.map((p) => p.id) };
 }
 
-app.post("/api/clips", auth.requireUser, receiveUpload, async (req, res) => {
+app.post("/api/clips", auth.requireUser, postingOnly, receiveUpload, async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "Kein Video empfangen (Feld „video“)" });
   const out = await schedulePosts({
     user: req.user, srcFile: req.file.path, mimetype: req.file.mimetype, originalName: req.file.originalname,
@@ -425,7 +433,7 @@ app.post("/api/clips", auth.requireUser, receiveUpload, async (req, res) => {
 });
 
 // ---------- Auto-Clips (Rohmaterial / YouTube → lustige Clips mit Untertiteln) ----------
-projects.register(app, auth, { schedulePosts, autopilot: (p, fileFor) => autopilot.planProject(p, schedulePosts, fileFor) });
+projects.register(app, auth, { schedulePosts, postingOnly, autopilot: (p, fileFor) => autopilot.planProject(p, schedulePosts, fileFor) });
 autopilot.register(app, auth);
 agent.register(app, auth);
 streams.register(app, auth);
@@ -451,7 +459,7 @@ app.get("/api/posts", auth.requireUser, (req, res) => {
   });
 });
 
-app.post("/api/posts/:id/retry", auth.requireUser, (req, res) => {
+app.post("/api/posts/:id/retry", auth.requireUser, postingOnly, (req, res) => {
   const p = db.posts.find((x) => x.id === req.params.id && x.userId === req.user.id);
   if (!p || !["fehler", "abgebrochen"].includes(p.status)) return res.status(400).json({ error: "Dieser Post kann nicht erneut versucht werden" });
   Object.assign(p, { status: "geplant", attempts: 0, error: null, scheduledAt: now() });
@@ -547,7 +555,7 @@ app.listen(config.port, () => {
   console.log(`ClipLab läuft auf Port ${config.port} – ${config.baseUrl}`);
   console.log(`TikTok: ${config.tiktok.enabled ? "eingerichtet" : "nicht eingerichtet"}${config.tiktok.unaudited ? " (unauditiert → Entwurf-Modus)" : ""} · Instagram: ${config.instagram.enabled ? "eingerichtet" : "nicht eingerichtet"} · ffmpeg: ${video.hasFfmpeg ? "ja" : "nein"}`);
   publisher.start();
-  stats.start(publisher.tokenFor);
+  if (config.posting) stats.start(publisher.tokenFor);
   projects.start();
   agent.start();
   report.start();
