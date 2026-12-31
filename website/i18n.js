@@ -40,12 +40,11 @@
     [".stops b", "Dream"], [".stops b", "Spark"], [".stops b", "Sketch"], [".stops b", "Prototype"], [".stops b", "Live"],
     [".stops span", "A thought in the shower."], [".stops span", "It won’t let you go."], [".stops span", "First on paper, then on screen."], [".stops span", "Something real to try."], [".stops span", "Out into the world."],
     // Funke
-    ["#funke .eyebrow", '<span class="chap">07</span>Idea spark'], ["#funke-t", "What <em>if …</em>"], ["#sparkNext", "New spark ✦"], ["#sparkMail", "Submit this idea"],
+    ["#funke .eyebrow", '<span class="chap">09</span>Idea spark'], ["#funke-t", "What <em>if …</em>"], ["#sparkNext", "New spark ✦"], ["#sparkMail", "Submit this idea"],
     ["#funke .hint-line", "Or send us your own – the best one becomes the next project."], [".s-spark", 'click me <svg viewBox="0 0 60 40" width="46" height="30"><path d="M4 6c18 2 34 10 44 26M48 32l-9-3M48 32l2-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
     // Himmel
-    ["#himmel .eyebrow", "Sky of ideas"], ["#himmel-t", "Every idea <em>becomes a star.</em>"], ["#himmel .lede", "Hover over the stars. Submitted ideas appear here once we’ve approved them – with first name and city, if you like."],
     // Wand
-    ["#bauen .eyebrow", '<span class="chap">08</span>What we build'], ["#bauen-t", "Four ways <em>ideas land.</em>"],
+    ["#bauen .eyebrow", '<span class="chap">07</span>What we build'], ["#bauen-t", "Four ways <em>ideas land.</em>"],
     [".wt b", "Automation"], [".wt small", "Ideas welcome"], [".wcap h3", "Automation"], [".wtag", "Ideas welcome"], [".wcap p", "Repetitive chores that a program takes over. Fewer clicks, more time for what matters."],
     [".wt b", "Web apps"], [".wt small", "Ideas welcome"], [".wcap h3", "Web apps"], [".wtag", "Ideas welcome"], [".wcap p", "Tools in the browser that run without installing anything – on a computer and on a phone."],
     [".wt b", "Mobile apps"], [".wt small", "Planned"], [".wcap h3", "Mobile apps"], [".wtag", "Planned"], [".wcap p", "When an idea belongs in your pocket: apps for iOS and Android."],
@@ -54,7 +53,7 @@
     [".wk-you .pill", "Submit an idea"],
     [".numbers.strip dt", "Project live"], [".numbers.strip dt", "Ways ideas land"], [".numbers.strip dt", "Percent self-built"], [".numbers.strip dt", "Cookies on this site"],
     // ClipLab
-    ["#cliplab .product-head .eyebrow", '<span class="chap">09</span>Project 01 · Live'], ["#cliplab-t", "ClipLab. <em>The first project.</em>"],
+    ["#cliplab .product-head .eyebrow", '<span class="chap">08</span>Project 01 · Live'], ["#cliplab-t", "ClipLab. <em>The first project.</em>"],
     ["#cliplab .lede", "Straight from the workshop and already in use: ClipLab turns long videos into short clips. How it works is shown on ClipLab’s own site."],
     ["#cliplab .cta-row .pill.dark", "Go to ClipLab"], ["#cliplab .cta-row .pill.ghost-dark", "Project page"],
     [".flow .eyebrow", "Sources"], [".flow .eyebrow", "Platforms"], [".flow-core small", "finds · cuts · subtitles"],
@@ -63,6 +62,8 @@
     ["#kontakt .eyebrow", '<span class="chap">11</span>Contact'], ["#kontakt-t", "Let’s build <em>yours.</em>"], ["#kontakt .lede", "For daydreams, half-formed thoughts and ideas that want to be built. Just write – in any language."],
     ['#kontakt .pill:not(.ghost)', "Submit an idea"], ["#kontakt .pill.ghost", "Write on WhatsApp"],
     [".foot-brand p", "A workshop for ideas from Mainz – made for the whole world."],
+    [".foot nav b", "Workshop"], [".foot nav b", "Projects"], [".foot nav b", "Contact"], [".foot nav b", "Legal"],
+    ['.foot a[href="#idee"]', "The idea"], ['.foot a[href="#bauen"]', "What we build"], ['.foot a[href="#funke"]', "Idea spark"], ['.foot a[href="#fragen"]', "Questions"], ['.foot a[href="cliplab/"]', "Project page"], ['.foot a[href="#partner"]', "Partners"], ['.foot a[href="#kontakt"]', "Submit an idea"], ['.foot a[href="impressum.html"]', "Imprint"], ['.foot a[href="datenschutz.html"]', "Privacy"],
     ["#atelierBtn", '<span aria-hidden="true">✦</span> Studio']
   ];
   const PHASES = { de: ["Traum", "Funke", "Welt", "Bauen", "Live"], en: ["Dream", "Spark", "World", "Build", "Live"] };

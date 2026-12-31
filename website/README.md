@@ -103,3 +103,9 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Ersetzen: Datei gleichen Namens ablegen (mp4, H.264, dazu das jpg als Standbild). `video[data-auto]` spielt nur im sichtbaren Bereich (`nav.js`).
 - Posten und Autopilot sind in ClipLab abgeschaltet, die Texte auf `cliplab/` und `fuer/` nennen deshalb nur noch Laden.
 - Fotos folgen: `img/foto-werkstatt.jpg`, `img/traeumen.jpg`, `img/teilen.jpg` (KI-Bilder aus Canva).
+
+## Stand 31.12.2026 – Aufbau und räumliche Grafiken
+- Sicherung davor: Branch `stand-2026-12-31` (zurück mit `git checkout stand-2026-12-31 -- website`).
+- Reihenfolge der Startseite: Film → Partner → 06 Idee → 07 Was wir bauen → 08 Projekt ClipLab → 09 Ideen-Funke → 10 Fragen → 11 Kontakt. Der „Ideen-Himmel“ ist entfallen (gleicher Inhalt wie der Ideen-Funke).
+- Räumliche Grafiken (Träumen, Bauen, Teilen und die vier Wege) sind reines CSS-3D: Markup in `index.html` (`.iso`, Klassen mit `x-`), Form und Bewegung in `style.css` unter „Räumliche Grafiken“. Maße in em (1em = 1 % der kürzeren Bildfeldkante), Ebenenabstand über `--z`, Spreizung über `--k`. `fx.js` setzt `--mx`/`--my` beim Überfahren, damit sich die Grafik leicht mitdreht.
+- Fußzeile: Werkstatt, Projekte, Kontakt, Rechtliches – ClipLab nur noch als ein Projekt.
