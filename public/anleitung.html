@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipping-Anleitung – ClipLab</title>
+<meta name="description" content="Clippen lernen in fünf Schritten: Stream aussuchen, Fenster wählen, Clips prüfen, nachschneiden, laden und posten. Mit Bildern und Checkliste.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="canonical" href="https://cliplab.imakio.de/anleitung">
+<meta property="og:title" content="Clipping-Anleitung – ClipLab">
+<meta property="og:description" content="Vom langen Stream zum fertigen Clip in fünf Schritten.">
+<meta property="og:image" content="https://cliplab.imakio.de/media/foto-clipping.jpg">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/app.css?v=4">
+<style>
+:root { --acc: #8B5CF6; --acc2: #C4B5FD; --tw: #9146FF; --yt: #FF3355; --up: #7AA2FF; }
+html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+body { padding: 0; font-size: 15px; overflow-x: hidden; }
+.amb { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.amb i { position: absolute; border-radius: 50%; filter: blur(100px); }
+.amb i:nth-child(1) { width: 62vw; height: 62vw; right: -20vw; top: -30vw; background: var(--acc); opacity: .32; animation: fl1 24s ease-in-out infinite alternate; }
+.amb i:nth-child(2) { width: 48vw; height: 48vw; left: -18vw; top: 90vh; background: #4C1D95; opacity: .34; animation: fl2 30s ease-in-out infinite alternate; }
+@keyframes fl1 { to { transform: translate3d(-9vw, 8vh, 0) scale(1.15); } }
+@keyframes fl2 { to { transform: translate3d(9vw, -7vh, 0) scale(1.1); } }
+
+/* Kopfzeile */
+.hd { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 12px max(18px, calc((100vw - 1180px) / 2)); background: rgba(11,8,18,.78); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255,255,255,.07); }
+.logo { font: 700 22px/1 var(--font); letter-spacing: -0.045em; color: var(--ink); text-decoration: none; }
+.logo b { border-bottom: 3px solid currentColor; padding-bottom: 1px; }
+.hd nav { display: flex; gap: 2px; margin: 0 auto; }
+.hd nav a { color: #BDBDBD; text-decoration: none; padding: 9px 13px; border-radius: 999px; font-weight: 500; font-size: 14px; }
+.hd nav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+.hd .logo { flex: 1 1 0; }
+.hd .act { display: flex; gap: 8px; flex: 1 1 0; justify-content: flex-end; }
+
+section { padding: 76px max(18px, calc((100vw - 1180px) / 2)); }
+.eyebrow { color: var(--acc2); }
+h1 { font-size: clamp(38px, 6.4vw, 78px); text-transform: none; line-height: 1.02; }
+h2.big { font: 700 clamp(28px, 4vw, 46px)/1.08 var(--font); letter-spacing: -0.045em; margin: 10px 0 0; padding: 0; text-indent: 0; }
+.lead { color: #C9C9C9; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; max-width: 58ch; margin: 0; }
+.sechead { display: flex; flex-direction: column; gap: 6px; margin-bottom: 34px; max-width: 760px; }
+.sechead p.sub { font-size: 16px; margin-top: 8px; max-width: 62ch; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+.hero .stack { gap: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { font: 500 11.5px/1 var(--mono); letter-spacing: .06em; padding: 8px 11px; border-radius: 999px; border: 1px solid var(--line2); color: #D8D8D8; background: rgba(255,255,255,.04); }
+.demo { position: relative; display: flex; justify-content: center; }
+.phone { position: relative; width: min(290px, 74vw); aspect-ratio: 9 / 16; border-radius: 30px; border: 1px solid rgba(255,255,255,.3); background: radial-gradient(circle at 50% 28%, #3a2a66, #120c22 62%, #07050c); overflow: hidden; box-shadow: 0 40px 120px rgba(124,58,237,.45), inset 0 0 60px rgba(139,92,246,.18); animation: bob 6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-10px); } }
+.phone .fig { position: absolute; left: 50%; top: 30%; width: 44%; aspect-ratio: 1; margin-left: -22%; border-radius: 50%; background: linear-gradient(160deg, #cdbcff, #6d4bd6); box-shadow: 0 0 60px rgba(139,92,246,.6); }
+.phone .fig::after { content: ""; position: absolute; left: -45%; right: -45%; top: 96%; height: 150%; border-radius: 46% 46% 0 0; background: linear-gradient(180deg, #7a5be0, #2a1a55); }
+.phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film { margin: 0 0 26px; } .film video { display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid rgba(255,255,255,.18); background: #000; box-shadow: 0 40px 120px rgba(124,58,237,.28); }
+.film figcaption { color: #8F8F8F; font-size: 12.5px; margin-top: 10px; }
+.phone .ttl { position: absolute; left: 9%; right: 9%; top: 8%; background: #fff; color: #0A0A0A; font: 700 15px/1.2 var(--font); letter-spacing: -0.02em; padding: 9px 11px; border-radius: 10px; text-align: center; }
+.phone .sub { position: absolute; left: 6%; right: 6%; top: 70%; text-align: center; font: 700 21px/1.15 var(--font); text-transform: uppercase; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
+.phone .sub b { color: #FFE500; }
+.phone .sub span { position: absolute; left: 0; right: 0; opacity: 0; animation: word 6s linear infinite; }
+.phone .sub span:nth-child(2) { animation-delay: 2s; } .phone .sub span:nth-child(3) { animation-delay: 4s; }
+@keyframes word { 0%, 2% { opacity: 0; transform: scale(.9); } 4%, 31% { opacity: 1; transform: scale(1); } 33%, 100% { opacity: 0; } }
+.phone .bar { position: absolute; left: 8%; right: 8%; bottom: 5%; height: 4px; border-radius: 4px; background: rgba(255,255,255,.2); overflow: hidden; }
+.phone .bar i { display: block; height: 100%; background: #fff; animation: run 6s linear infinite; }
+@keyframes run { from { width: 0; } to { width: 100%; } }
+.note { position: absolute; padding: 12px 14px; border-radius: 16px; background: rgba(18,13,30,.94); border: 1px solid rgba(196,181,253,.45); box-shadow: 0 18px 50px rgba(0,0,0,.6); font-size: 12.5px; line-height: 1.4; max-width: 210px; }
+.note b { display: block; font-size: 13.5px; }
+.note.a { left: -6%; top: 52%; } .note.b { right: 0; bottom: 5%; }
+.note .sc { font: 700 26px/1 var(--font); letter-spacing: -0.04em; color: var(--acc2); }
+
+/* Quellen */
+.srcs { padding-top: 0; padding-bottom: 20px; }
+.srcrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.srcrow > span:first-child { font: 500 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.src { --c: var(--acc); display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 13%, transparent); font-weight: 700; font-size: 13.5px; }
+.src i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
+.src small { font-weight: 500; color: var(--muted); }
+.lg { width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 3px; object-fit: contain; flex: none; display: block; }
+.srcrow + .srcrow { margin-top: 12px; }
+.src.out { --c: rgba(255,255,255,.5); background: rgba(255,255,255,.04); padding: 7px 14px 7px 8px; }
+.src.soon { opacity: .75; border-style: dashed; }
+
+/* Schritte */
+.steps { display: flex; flex-direction: column; gap: 18px; counter-reset: st; }
+.step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 26px; border-radius: 22px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(139,92,246,.1), rgba(255,255,255,.015) 45%), rgba(17,13,26,.78); counter-increment: st; }
+.step:nth-child(even) .vis { order: -1; }
+.step .num { font: 500 11px/1 var(--mono); letter-spacing: .18em; color: var(--acc2); }
+.step .num::before { content: "SCHRITT " counter(st) " VON 5"; }
+.step h3 { font: 700 clamp(21px, 2.4vw, 28px)/1.15 var(--font); letter-spacing: -0.035em; margin: 10px 0 8px; }
+.step p { margin: 0; color: #C9C9C9; }
+details.more { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.25); }
+details.more summary, .faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; font-weight: 700; }
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: "+"; font: 500 20px/1 var(--mono); color: var(--acc2); transition: transform .25s; flex: none; }
+details[open] > summary::after { transform: rotate(45deg); }
+details.more summary { font-size: 13.5px; color: #D8D8D8; }
+details .in { padding: 0 15px 15px; color: #C4C4C4; font-size: 14px; }
+details .in ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+details[open] .in { animation: open .3s ease-out; }
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+.vis { position: relative; min-height: 210px; border-radius: 16px; border: 1px solid var(--line); background: rgba(8,6,13,.7); padding: 18px; display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow: hidden; }
+.v-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.v-cards div { --c: var(--tw); border-radius: 12px; padding: 16px 6px; text-align: center; font-weight: 700; font-size: 13px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 40%, transparent), transparent 70%); }
+.v-cards div:nth-child(1) { box-shadow: 0 0 34px color-mix(in srgb, var(--c) 45%, transparent); }
+.v-find { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 14px; border-radius: 999px; border: 1px solid var(--acc2); font-size: 13px; color: #D8D8D8; }
+.v-find b { margin-left: auto; background: #fff; color: #0A0A0A; border-radius: 999px; padding: 5px 11px; font-size: 12px; }
+.v-find .caret { width: 1.5px; height: 15px; background: #fff; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.v-wins { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.v-wins span { flex: 1; text-align: center; padding: 12px 2px; font: 500 11px/1 var(--mono); color: var(--muted); border-right: 1px solid var(--line); }
+.v-wins span:last-child { border: 0; }
+.v-wins span.on { background: linear-gradient(180deg, var(--acc2), var(--acc)); color: #0A0A0A; font-weight: 700; }
+.v-axis { display: flex; justify-content: space-between; font: 500 9.5px/1 var(--mono); letter-spacing: .14em; color: var(--dim); }
+.v-prog { display: flex; align-items: center; gap: 18px; }
+.v-ring { --p: 64; width: 104px; height: 104px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(#fff, var(--acc2) calc(var(--p) * .5%), var(--acc) calc(var(--p) * 1%), rgba(255,255,255,.1) 0); position: relative; }
+.v-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #120c22; }
+.v-ring b { position: relative; font: 700 24px/1 var(--font); letter-spacing: -0.04em; }
+.v-list { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+.v-list li { padding: 7px 10px; border-radius: 8px; color: var(--muted); }
+.v-list li.done { color: #fff; } .v-list li.done::before { content: "✓ "; color: var(--ok); }
+.v-list li.on { background: rgba(139,92,246,.3); color: #fff; font-weight: 700; }
+.v-edit { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: center; }
+.v-mini { aspect-ratio: 9 / 16; border-radius: 10px; background: radial-gradient(circle at 50% 30%, #3a2a66, #0b0812 70%); border: 1px solid var(--line2); position: relative; }
+.v-mini::after { content: "UNTERTITEL"; position: absolute; left: 0; right: 0; top: 66%; text-align: center; font: 700 8px/1 var(--font); color: #FFE500; }
+.v-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.v-tiles span { text-align: center; padding: 9px 2px; border-radius: 8px; border: 1px solid var(--line); font-size: 11px; font-weight: 700; }
+.v-tiles span.on { background: #fff; color: #0A0A0A; }
+.v-trim { position: relative; height: 30px; border-radius: 8px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 11px); border: 1px solid var(--line); margin-top: 10px; }
+.v-trim::after { content: ""; position: absolute; left: 22%; right: 26%; top: -1px; bottom: -1px; border: 2px solid #fff; border-radius: 6px; background: rgba(139,92,246,.3); }
+.v-out { display: flex; flex-wrap: wrap; gap: 8px; }
+.v-out span { padding: 10px 14px; border-radius: 999px; border: 1px solid var(--line2); font-weight: 700; font-size: 13px; }
+.v-out span.p { background: #fff; color: #0A0A0A; border-color: #fff; }
+.v-cap { font-size: 12.5px; color: #C4C4C4; border-left: 2px solid var(--acc); padding-left: 10px; }
+
+/* Funktionen */
+.feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.fc { border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.03); transition: border-color .2s, transform .25s, box-shadow .25s; }
+.fc:hover { border-color: var(--acc2); transform: translateY(-3px); box-shadow: 0 18px 50px rgba(124,58,237,.22); }
+.fc summary { align-items: flex-start !important; padding: 18px !important; }
+.fc summary div { display: flex; flex-direction: column; gap: 6px; }
+.fc summary b { font: 700 16px/1.25 var(--font); letter-spacing: -0.02em; }
+.fc summary span { font-weight: 500; color: #B9B9B9; font-size: 13.5px; line-height: 1.5; }
+.fc .ico { font: 500 10.5px/1 var(--mono); letter-spacing: .14em; color: var(--acc2); text-transform: uppercase; }
+.fc .in { padding: 0 18px 18px; }
+
+/* Für wen + Rechte + Preise */
+.who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.who div { padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 8px; }
+.who b { font: 700 17px/1.2 var(--font); letter-spacing: -0.02em; }
+.who span { color: #B9B9B9; font-size: 14px; }
+.rights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rights > div { padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.rights h3 { font-size: 17px; margin-bottom: 10px; }
+.rights ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: #C9C9C9; font-size: 14.5px; }
+.rights .ok { border-color: rgba(127,209,163,.45); } .rights .no { border-color: rgba(255,138,128,.4); }
+.price { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 14px; }
+.plan { padding: 26px; border-radius: 22px; border: 1px solid var(--acc2); background: linear-gradient(160deg, rgba(139,92,246,.22), rgba(17,13,26,.8) 60%); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 80px rgba(124,58,237,.25); }
+.plan.soon { border-color: var(--line); background: rgba(255,255,255,.03); box-shadow: none; }
+.plan .p { font: 700 46px/1 var(--font); letter-spacing: -0.05em; }
+.plan .p small { font: 500 14px/1 var(--font); color: var(--muted); letter-spacing: 0; }
+.plan ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; color: #D8D8D8; font-size: 14.5px; }
+.plan ul li::before { content: "✓  "; color: var(--ok); font-weight: 700; }
+.plan.soon ul li::before { content: "·  "; color: var(--muted); }
+
+/* FAQ */
+.faq { max-width: 860px; display: flex; flex-direction: column; gap: 8px; }
+.faq details { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.03); transition: border-color .2s; }
+.faq details[open] { border-color: var(--acc2); background: rgba(139,92,246,.08); }
+.faq summary { font-size: 16px; padding: 17px 18px; }
+.faq .in { padding: 0 18px 18px; font-size: 15px; line-height: 1.6; max-width: 70ch; }
+.faq .in p { margin: 0 0 8px; } .faq .in p:last-child { margin: 0; }
+
+.end { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px; padding-top: 90px; padding-bottom: 90px; }
+footer { padding: 28px max(18px, calc((100vw - 1180px) / 2)) 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; color: var(--muted); font-size: 13px; }
+footer a { color: #BDBDBD; text-decoration: none; } footer a:hover { color: #fff; }
+footer .sp { flex: 1; }
+
+/* Einblenden beim Scrollen */
+.rv { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); }
+.rv.in-view { opacity: 1; transform: none; }
+@media (max-width: 980px) {
+  .hd nav { display: none; }
+  .hero, .step, .price, .rights { grid-template-columns: minmax(0, 1fr); }
+  .step:nth-child(even) .vis { order: 0; }
+  .feat { grid-template-columns: minmax(0, 1fr); } .who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  section { padding-top: 54px; padding-bottom: 54px; }
+  .note.a { left: -4px; top: 52%; } .note.b { right: -4px; bottom: 4%; }
+  .step { padding: 18px; }
+}
+@media (max-width: 760px) { .demo { flex-direction: column; align-items: center; gap: 12px; } .note, .note.a, .note.b { position: static; max-width: 290px; width: 100%; } .note.a { order: 2; } .note.b { order: 3; } }
+@media (max-width: 520px) { .who { grid-template-columns: minmax(0, 1fr); } .hd .act .ghostbtn { display: none; } .note { max-width: 160px; font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { .amb i, .phone, .phone .bar i, .v-find .caret { animation: none !important; } .phone .sub span { animation: none; } .phone .sub span:first-child { opacity: 1; } .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+/* ---- Anleitung ---- */
+.gh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 44px; align-items: center; padding-top: 52px; padding-bottom: 30px; }
+.gh h1 { font-size: clamp(36px, 5.2vw, 64px); }
+.gh img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; border: 1px solid rgba(255,255,255,.16); }
+.toc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+.toc a { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: #EDEDED; text-decoration: none; font-weight: 600; font-size: 14px; line-height: 1.3; }
+.toc a:hover { border-color: var(--acc2); }
+.toc i, .shot i, .marks li::before { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #F4F4F4; color: #0A0A0A; font: 700 14px/1 var(--font); font-style: normal; }
+.g { padding-top: 58px; padding-bottom: 28px; }
+.gt { max-width: 760px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; }
+.shot { margin: 0 0 24px; } .shot a { position: relative; display: block; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid rgba(255,255,255,.18); }
+.shot i { position: absolute; transform: translate(-50%, -50%); background: var(--acc); color: #fff; box-shadow: 0 0 0 4px rgba(139,92,246,.35), 0 6px 18px rgba(0,0,0,.6); }
+.marks, .num { list-style: none; counter-reset: m; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 34px; }
+.marks li, .num li { counter-increment: m; position: relative; padding-left: 42px; color: #CFCFCF; font-size: 16px; line-height: 1.55; }
+.marks b, .num b, .tip b { color: #fff; }
+.marks li::before, .num li::before { content: counter(m); position: absolute; left: 0; top: -1px; background: var(--acc); color: #fff; }
+.num li::before { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 700 14px/1 var(--font); }
+.tip { margin: 24px 0 0; padding: 18px 20px; border-radius: 16px; background: rgba(139,92,246,.14); border: 1px solid rgba(196,181,253,.3); color: #DAD3F0; font-size: 15px; line-height: 1.55; max-width: 860px; }
+.g h3 { margin: 34px 0 14px; font: 700 20px/1.2 var(--font); letter-spacing: -0.02em; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.two > div { padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.two .yes { border-color: rgba(134,239,172,.35); } .two .nope { border-color: rgba(252,165,165,.35); }
+.pts { margin: 10px 0 0; padding-left: 20px; color: #CFCFCF; font-size: 15px; line-height: 1.6; }
+.rule { padding-top: 26px; padding-bottom: 0; } .rule .tip { margin: 0; max-width: none; }
+.check { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.check label { flex-direction: row; color: #E4E4E4; font-weight: 400; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); font-size: 15px; line-height: 1.45; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--acc); }
+.endrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+@media (max-width: 860px) { .gh { grid-template-columns: minmax(0, 1fr); gap: 26px; } .toc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .marks, .num, .two, .check { grid-template-columns: minmax(0, 1fr); } .shot i { width: 22px; height: 22px; font-size: 12px; box-shadow: 0 0 0 2px rgba(139,92,246,.35); } .shot { margin-left: -8px; margin-right: -8px; } }
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; } .amb, .hd, .toc, .endrow, footer .sp { display: none !important; }
+  * { color: #111 !important; box-shadow: none !important; animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { padding: 14px 0 !important; } .gh { grid-template-columns: 1fr 1fr; } .gh h1 { font-size: 34px; } h2.big { font-size: 24px; }
+  .shot img { width: 78%; } .shot a { width: 100%; } .shot i { display: none; } .shot, .two, .tip, .marks li, .check li { break-inside: avoid; } .gt { break-after: avoid; }
+  .marks li::before, .num li::before { color: #fff !important; } .tip, .two > div, .check label { background: #fff; border-color: #bbb; } .marks li, .num li { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="amb" aria-hidden="true"><i></i><i></i></div>
+<header class="hd">
+  <a class="logo" href="/willkommen" aria-label="ClipLab">Clip<b>Lab</b></a>
+  <nav aria-label="Bereiche"><a href="/willkommen">Startseite</a><a href="/anleitung" aria-current="page">Anleitung</a><a href="/willkommen#fragen">Fragen</a></nav>
+  <div class="act"><a class="btn small primary" href="/streams" id="go">ClipLab öffnen</a></div>
+</header>
+<main>
+<section class="gh">
+  <div class="stack"><p class="eyebrow">Clipping-Anleitung</p><h1>Vom langen Stream <em class="gtext">zum guten Clip.</em></h1><p class="lead">Fünf Schritte, auch wenn du noch nie etwas geschnitten hast. Lies einmal durch und mach dann deinen ersten Clip.</p></div>
+  <img src="/media/foto-clipping.jpg" alt="Ein junger Mann schneidet am Rechner in ClipLab einen Clip und prüft ihn auf dem Handy" width="1500" height="1130">
+</section>
+<section class="toc" aria-label="Die fünf Schritte"><a href="#schritt-1"><i>1</i>Stream aussuchen</a><a href="#schritt-2"><i>2</i>Das richtige Fenster wählen</a><a href="#schritt-3"><i>3</i>Clips prüfen</a><a href="#schritt-4"><i>4</i>Nachschneiden</a><a href="#schritt-5"><i>5</i>Laden und posten</a></section>
+<section class="rule"><p class="tip"><b>Vorab die wichtigste Regel:</b> Clippe nur Videos, die dir gehören oder für die du eine Erlaubnis hast, zum Beispiel aus einer Clipping-Kampagne. Lies bei einer Kampagne zuerst das Briefing: Was ist erlaubt, welche Hashtags sind Pflicht, bis wann läuft sie? Den Namen des Creators zu nennen, ersetzt keine Erlaubnis.</p></section>
+<section class="g" id="schritt-1"><div class="gt"><p class="eyebrow">Schritt 1</p><h2 class="big">Stream aussuchen</h2><p class="lead">Fang bei dem an, was du nutzen darfst: eigene Streams oder Creator, die dir das Clippen erlaubt haben.</p></div><figure class="shot"><a href="/media/schritt-stream.jpg" target="_blank" rel="noopener" aria-label="Bild groß öffnen"><img src="/media/schritt-stream.jpg" alt="Streams-Seite mit Quellen, Suche und Favoriten" width="1440" height="900" loading="lazy"><i style="left:49.5%;top:14%">1</i><i style="left:36.3%;top:48.5%">2</i><i style="left:9.4%;top:66%">3</i></a></figure><ol class="marks"><li><b>Quelle wählen:</b> Twitch, YouTube oder eine eigene Videodatei.</li><li><b>Creator suchen:</b> Name eintippen und aus den Vorschlägen wählen. Ein Link zum Video geht auch.</li><li><b>Favoriten anheften:</b> Creator, die du oft clippst, sind dann einen Klick entfernt.</li></ol></section><section class="g" id="schritt-2"><div class="gt"><p class="eyebrow">Schritt 2</p><h2 class="big">Das richtige Fenster wählen</h2><p class="lead">Ein Stream dauert Stunden. ClipLab teilt ihn in Fenster von höchstens 20 Minuten, du scannst eines nach dem anderen.</p></div><figure class="shot"><a href="/media/schritt-fenster.jpg" target="_blank" rel="noopener" aria-label="Bild groß öffnen"><img src="/media/schritt-fenster.jpg" alt="Scan einrichten: Vorschau, Fenster, Kategorie und Startknopf" width="1440" height="900" loading="lazy"><i style="left:10.6%;top:34%">1</i><i style="left:48.2%;top:41.5%">2</i><i style="left:48.2%;top:58%">3</i><i style="left:48.2%;top:77.5%">4</i></a></figure><ol class="marks"><li><b>Vorschau ansehen:</b> kurz reinschauen, ob in dem Fenster etwas passiert.</li><li><b>Fenster wählen:</b> Bei Streams passiert am Anfang oft wenig. Die Mitte ist meist ein guter Start.</li><li><b>Kategorie:</b> „Just Chatting“, wenn geredet wird, „IRL“ für unterwegs, sonst „Beides“.</li><li><b>„Clips finden“</b> startet den Scan. Du kannst die Seite währenddessen verlassen.</li></ol><p class="tip"><b>Du weißt schon, welche Stelle du willst?</b> Dann nimm „Quick Find“ und beschreib den Moment in einem Satz, zum Beispiel „als der Chat beim 1v3 ausgerastet ist“. ClipLab sucht nur im Gesagten. Was man nur sieht, findet es so nicht.</p></section><section class="g" id="schritt-3"><div class="gt"><p class="eyebrow">Schritt 3</p><h2 class="big">Clips prüfen</h2><p class="lead">ClipLab schlägt vor, du entscheidest. Schau jeden Clip einmal ganz an, am besten auch einmal ohne Ton.</p></div><figure class="shot"><a href="/media/schritt-clips.jpg" target="_blank" rel="noopener" aria-label="Bild groß öffnen"><img src="/media/schritt-clips.jpg" alt="Drei fertige Clips mit Titel, Wertung und Laden-Knopf" width="1440" height="900" loading="lazy"><i style="left:14.8%;top:39.5%">1</i><i style="left:13.6%;top:91%">2</i><i style="left:32.4%;top:25.2%">3</i></a></figure><ol class="marks"><li><b>Titel im Video:</b> Er soll neugierig machen, ohne die Pointe zu verraten.</li><li><b>Bewertung und Länge:</b> Die Wertung ist ein Hinweis, kein Urteil. Dein Eindruck zählt mehr.</li><li><b>Alle laden:</b> holt alle fertigen Clips auf einmal, samt Textdatei.</li></ol><h3>Behalten oder weg?</h3><div class="two"><div class="yes"><b>Behalten, wenn</b><ul class="pts"><li>man ihn ohne Vorwissen versteht</li><li>in den ersten zwei Sekunden etwas passiert</li><li>am Ende eine Pointe, Reaktion oder klare Aussage kommt</li><li>du ihn selbst einem Freund schicken würdest</li></ul></div><div class="nope"><b>Weg damit, wenn</b><ul class="pts"><li>man erst erklären müsste, worum es geht</li><li>jemand mitten im Satz abgeschnitten ist</li><li>lizenzierte Musik im Hintergrund läuft</li><li>jemand bloßgestellt wird oder Privates zu sehen ist</li></ul></div></div></section><section class="g" id="schritt-4"><div class="gt"><p class="eyebrow">Schritt 4</p><h2 class="big">Nachschneiden</h2><p class="lead">Oft fehlen nur ein, zwei Sekunden. Öffne den Clip im Editor und mach ihn enger.</p></div><figure class="shot"><a href="/media/schritt-edit.jpg" target="_blank" rel="noopener" aria-label="Bild groß öffnen"><img src="/media/schritt-edit.jpg" alt="Editor mit Schnittleiste, Textbefehl und Untertitel-Stilen" width="1440" height="900" loading="lazy"><i style="left:43%;top:92%">1</i><i style="left:4.4%;top:46.8%">2</i><i style="left:75.4%;top:36.6%">3</i><i style="left:94.8%;top:17.5%">4</i></a></figure><ol class="marks"><li><b>Anfang und Ende:</b> Zieh die weißen Griffe. Starte kurz vor dem Satz, der zählt, und hör direkt nach der Reaktion auf.</li><li><b>In Worten ändern:</b> Schreib zum Beispiel „2 s früher starten“ oder „5 s vom Ende weg“.</li><li><b>Untertitel:</b> vier Stile. Bleib pro Kanal bei einem, damit man dich wiedererkennt.</li><li><b>Export:</b> 720p oder 1080p. Für TikTok, Reels und Shorts nimm 1080p.</li></ol><p class="tip"><b>Danach „Anwenden und neu schneiden“ tippen.</b> Erst dann wird der Clip neu erzeugt, das dauert meist unter einer Minute.</p></section><section class="g" id="schritt-5"><div class="gt"><p class="eyebrow">Schritt 5</p><h2 class="big">Laden und posten</h2><p class="lead">ClipLab schneidet, gepostet wird von dir, auf deinen eigenen Accounts.</p></div><ol class="num"><li><b>Laden.</b> Einzeln, alle auf einmal oder automatisch: Unter „Einstellungen“ wählst du einmal einen Ordner, dann landen neue Clips von selbst dort (Chrome und Edge am Rechner).</li><li><b>Text kopieren.</b> „Text kopieren“ nimmt Caption und Hashtags mit. Die Quelle steht schon drin, lass sie stehen.</li><li><b>Hochladen.</b> Clip in der App öffnen, Text einfügen, Vorschaubild wählen. Am Handy geht das direkt über „Teilen“.</li><li><b>Dranbleiben.</b> Lieber jeden Tag ein guter Clip als zehn auf einmal. Schau nach ein paar Tagen, welche Titel und Themen liefen, und such gezielt danach.</li></ol></section>
+<section class="g" id="checkliste"><div class="gt"><p class="eyebrow">Vor dem Posten</p><h2 class="big">Die Checkliste.</h2></div>
+<ul class="check"><li><label><input type="checkbox"><span>Ich darf dieses Video clippen und veröffentlichen.</span></label></li><li><label><input type="checkbox"><span>Die ersten zwei Sekunden machen neugierig.</span></label></li><li><label><input type="checkbox"><span>Der Clip ist ohne Vorwissen verständlich.</span></label></li><li><label><input type="checkbox"><span>Kein Satz ist am Anfang oder Ende abgeschnitten.</span></label></li><li><label><input type="checkbox"><span>Die Untertitel stimmen, vor allem Namen.</span></label></li><li><label><input type="checkbox"><span>Der Titel verdeckt kein Gesicht.</span></label></li><li><label><input type="checkbox"><span>Creator und Format stehen in der Caption.</span></label></li><li><label><input type="checkbox"><span>Keine fremde Musik ohne Lizenz im Hintergrund.</span></label></li></ul>
+<div class="endrow"><a class="btn primary big" href="/streams">Ersten Clip machen →</a><button class="btn big" type="button" id="pdf">Drucken oder als PDF sichern</button></div>
+</section>
+<p class="hint" style="text-align:center;padding:20px 18px 26px">Fotos mit KI erstellt, die gezeigten Personen sind erfunden. Die Bildschirmfotos zeigen gezeichnete Beispieldaten.</p>
+</main>
+<footer>
+  <a class="logo" href="/willkommen" style="font-size:18px">Clip<b>Lab</b></a><span>ein Projekt von <a href="https://imakio.de">imakio</a></span><span class="sp"></span>
+  <a href="/anleitung">Clipping-Anleitung</a><a href="/datenschutz">Datenschutz</a><a href="/nutzungsbedingungen">Nutzungsbedingungen</a><a href="https://imakio.de/impressum">Impressum</a><a href="mailto:info@imakio.de">Kontakt</a>
+</footer>
+<script>document.getElementById("pdf").onclick = () => { document.querySelectorAll("img[loading=lazy]").forEach((i) => { i.loading = "eager"; }); Promise.all([...document.images].map((i) => i.decode().catch(() => {}))).then(() => print()); };</script>
+</body>
+</html>

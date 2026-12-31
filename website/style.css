@@ -1947,3 +1947,10 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 .deep main { overflow-x: clip; }
 .deep main > section:not(.story):not(#partner) { will-change: transform, opacity; backface-visibility: hidden; }
 .deep section[data-chap]::after { translate: 0 calc(var(--t, 0) * -110px); }
+
+/* ---- Fotos (31.12.2026) ---- */
+.foto-breit { margin: 34px auto 30px; }
+.foto-breit img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 24px; border: 1px solid rgba(255,255,255,.16); }
+.manifest .foto-breit { max-width: 980px; } .manifest .foto-breit img { aspect-ratio: 21 / 10; object-position: 50% 62%; }
+.foto-hinweis { margin-top: 34px; font-size: 13px !important; color: var(--muted) !important; }
+@media (max-width: 640px) { .foto-breit img, .manifest .foto-breit img { aspect-ratio: 4 / 3; } }

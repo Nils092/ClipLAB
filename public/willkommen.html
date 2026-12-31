@@ -56,8 +56,9 @@ h2.big { font: 700 clamp(28px, 4vw, 46px)/1.08 var(--font); letter-spacing: -0.0
 .phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film { margin: 0 0 26px; } .film video { display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid rgba(255,255,255,.18); background: #000; box-shadow: 0 40px 120px rgba(124,58,237,.28); }
 .film figcaption { color: #8F8F8F; font-size: 12.5px; margin-top: 10px; }
-.phone .ttl { position: absolute; left: 9%; right: 9%; top: 8%; background: #fff; color: #0A0A0A; font: 700 15px/1.2 var(--font); letter-spacing: -0.02em; padding: 9px 11px; border-radius: 10px; text-align: center; }
-.phone .sub { position: absolute; left: 6%; right: 6%; top: 70%; text-align: center; font: 700 21px/1.15 var(--font); text-transform: uppercase; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
+.phone .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: zoom 12s ease-in-out infinite alternate; } @keyframes zoom { to { transform: scale(1.07); } }
+.phone .ttl { position: absolute; left: 9%; right: 9%; top: 6%; background: #fff; color: #0A0A0A; font: 700 15px/1.2 var(--font); letter-spacing: -0.02em; padding: 9px 11px; border-radius: 10px; text-align: center; }
+.phone .sub { position: absolute; left: 6%; right: 6%; top: 44%; text-align: center; font: 700 21px/1.15 var(--font); text-transform: uppercase; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
 .phone .sub b { color: #FFE500; }
 .phone .sub span { position: absolute; left: 0; right: 0; opacity: 0; animation: word 6s linear infinite; }
 .phone .sub span:nth-child(2) { animation-delay: 2s; } .phone .sub span:nth-child(3) { animation-delay: 4s; }
@@ -67,7 +68,9 @@ h2.big { font: 700 clamp(28px, 4vw, 46px)/1.08 var(--font); letter-spacing: -0.0
 @keyframes run { from { width: 0; } to { width: 100%; } }
 .note { position: absolute; padding: 12px 14px; border-radius: 16px; background: rgba(18,13,30,.94); border: 1px solid rgba(196,181,253,.45); box-shadow: 0 18px 50px rgba(0,0,0,.6); font-size: 12.5px; line-height: 1.4; max-width: 210px; }
 .note b { display: block; font-size: 13.5px; }
-.note.a { left: -6%; top: 52%; } .note.b { right: 0; bottom: 5%; }
+.note.a { left: -6%; top: 52%; } .note.b { right: 0; bottom: 5%; } .demo .note.a { top: 60%; left: -9%; }
+@media (max-width: 760px) { .demo .note.a { top: auto; left: auto; } }
+.guide { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; } .guide img { display: block; width: 100%; height: auto; border-radius: 24px; border: 1px solid rgba(255,255,255,.16); } .guide .stack { gap: 16px; } @media (max-width: 860px) { .guide { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 .note .sc { font: 700 26px/1 var(--font); letter-spacing: -0.04em; color: var(--acc2); }
 
 /* Quellen */
@@ -148,6 +151,7 @@ details[open] .in { animation: open .3s ease-out; }
 /* Für wen + Rechte + Preise */
 .who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .who div { padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 8px; }
+.who img { display: block; width: calc(100% + 40px); height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: -20px -20px 8px; border-radius: 17px 17px 0 0; }
 .who b { font: 700 17px/1.2 var(--font); letter-spacing: -0.02em; }
 .who span { color: #B9B9B9; font-size: 14px; }
 .rights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -200,7 +204,7 @@ footer .sp { flex: 1; }
 <header class="hd">
   <a class="logo" href="/willkommen" aria-label="ClipLab">Clip<b>Lab</b></a>
   <nav aria-label="Abschnitte">
-    <a href="#ablauf">So funktioniert's</a><a href="#funktionen">Funktionen</a><a href="#fuer-wen">Für wen</a><a href="#rechte">Rechte</a><a href="#preise">Preise</a><a href="#fragen">Fragen</a>
+    <a href="#ablauf">So funktioniert's</a><a href="#funktionen">Funktionen</a><a href="/anleitung">Anleitung</a><a href="#fuer-wen">Für wen</a><a href="#rechte">Rechte</a><a href="#preise">Preise</a><a href="#fragen">Fragen</a>
   </nav>
   <div class="act"><a class="btn small ghostbtn" data-login href="/?anmelden=1">Anmelden</a><a class="btn small primary" data-cta href="/?anmelden=neu">Kostenlos starten</a></div>
 </header>
@@ -216,7 +220,9 @@ footer .sp { flex: 1; }
   </div>
   <div class="demo" aria-hidden="true">
     <div class="phone">
-      <video src="/media/clip-1.mp4" poster="/media/clip-1.jpg" width="540" height="960" muted loop playsinline preload="metadata" data-auto></video>
+      <img class="ph" src="/media/foto-streamer.jpg" alt="" width="720" height="1275">
+      <div class="ttl">Damit hat keiner gerechnet</div>
+      <div class="sub"><span>ICH KANN <b>NICHT</b></span><span><b>MEHR,</b> WER WAR</span><span>DAS <b>BITTE?</b></span></div>
       <div class="bar"><i></i></div>
     </div>
     <div class="note a"><span class="sc">9/10</span><b>Warum dieser Clip?</b>Lacher direkt nach der Pointe, starke Reaktion im Ton.</div>
@@ -240,7 +246,7 @@ footer .sp { flex: 1; }
 
 <section id="ablauf">
   <div class="sechead rv"><p class="eyebrow">So funktioniert ClipLab</p><h2 class="big">Fünf Schritte vom Stream zum fertigen Clip.</h2><p class="sub">Jeder Schritt ist hier so beschrieben, wie er in ClipLab abläuft. Die Einzelheiten klappst du bei Bedarf auf.</p></div>
-  <figure class="film rv"><video src="/media/cliplab-demo.mp4" poster="/media/cliplab-demo.jpg" width="1280" height="800" muted loop playsinline controls preload="none" data-auto aria-label="Bildschirmaufnahme: vom Stream zum fertigen Clip"></video><figcaption>Bildschirmaufnahme mit gezeichneten Beispieldaten, gekürzt. Ein echter Scan dauert einige Minuten.</figcaption></figure>
+  <figure class="film rv"><video src="/film/cliplab-demo.mp4" poster="/media/cliplab-demo.jpg" width="1280" height="800" muted loop playsinline controls preload="none" data-auto aria-label="Bildschirmaufnahme: vom Stream zum fertigen Clip"></video><figcaption>Bildschirmaufnahme mit gezeichneten Beispieldaten, gekürzt. Ein echter Scan dauert einige Minuten.</figcaption></figure>
   <div class="steps">
     <article class="step rv">
       <div><span class="num"></span><h3>Quelle wählen</h3><p>Such einen Twitch-Creator und wähl einen seiner letzten Streams, füg einen Link ein oder lade eine Datei hoch. Creator, die du oft nutzt, heftest du als Favoriten an.</p>
@@ -321,11 +327,16 @@ footer .sp { flex: 1; }
 <section id="fuer-wen">
   <div class="sechead rv"><p class="eyebrow">Für wen</p><h2 class="big">Für alle, die regelmäßig posten.</h2></div>
   <div class="who">
-    <div class="rv"><b>Clipper</b><span>Kampagnen annehmen, Streams fensterweise scannen, und Clips mit Quellenangabe in der Caption mitnehmen.</span></div>
-    <div class="rv"><b>Streamer</b><span>Aus jedem Stream die Highlights, mit Facecam-Layout. Der Agent übernimmt das nach dem Stream von selbst.</span></div>
-    <div class="rv"><b>Podcasts und Talks</b><span>Die stärksten Aussagen als kurze Clips mit Untertiteln, die auch ohne Ton funktionieren.</span></div>
-    <div class="rv"><b>Agenturen</b><span>Kampagnen mit Briefing anlegen, Clipper per Link einladen und den Überblick behalten.</span></div>
+    <div class="rv"><img src="/media/foto-clipperin.jpg" alt="" width="1400" height="728" loading="lazy" style="object-position:58% 50%"><b>Clipper</b><span>Kampagnen annehmen, Streams fensterweise scannen, und Clips mit Quellenangabe in der Caption mitnehmen.</span></div>
+    <div class="rv"><img src="/media/foto-streamer-quer.jpg" alt="" width="800" height="600" loading="lazy"><b>Streamer</b><span>Aus jedem Stream die Highlights, mit Facecam-Layout. Der Agent übernimmt das nach dem Stream von selbst.</span></div>
+    <div class="rv"><img src="/media/foto-podcast.jpg" alt="" width="800" height="603" loading="lazy" style="object-position:20% 50%"><b>Podcasts und Talks</b><span>Die stärksten Aussagen als kurze Clips mit Untertiteln, die auch ohne Ton funktionieren.</span></div>
+    <div class="rv"><img src="/media/schritt-clips.jpg" alt="" width="1440" height="900" loading="lazy" style="object-position:50% 100%"><b>Agenturen</b><span>Kampagnen mit Briefing anlegen, Clipper per Link einladen und den Überblick behalten.</span></div>
   </div>
+</section>
+
+<section id="anleitung" class="guide">
+  <img class="rv" src="/media/foto-clipping.jpg" alt="Ein junger Mann schneidet am Rechner in ClipLab einen Clip und prüft ihn auf dem Handy" width="1500" height="1130" loading="lazy">
+  <div class="stack rv"><p class="eyebrow">Clipping-Anleitung</p><h2 class="big">Noch nie geclippt? So geht's.</h2><p class="lead">Fünf Schritte mit Bildern: vom Aussuchen des Streams bis zum Posten. Dazu eine Checkliste, woran du einen guten Clip erkennst.</p><div class="row"><a class="btn big" href="/anleitung">Anleitung lesen →</a></div></div>
 </section>
 
 <section id="rechte">
@@ -379,11 +390,12 @@ footer .sp { flex: 1; }
   <h2 class="big rv" style="max-width:18ch">Dein nächster Clip steckt in einem Stream von gestern.</h2>
   <a class="btn primary big shine rv" data-cta href="/?anmelden=neu">Kostenlos starten →</a>
 </section>
+<p class="hint" style="text-align:center;padding:0 18px 26px">Fotos mit KI erstellt, die gezeigten Personen sind erfunden.</p>
 </main>
 
 <footer>
   <a class="logo" href="/willkommen" style="font-size:18px">Clip<b>Lab</b></a><span>ein Projekt von <a href="https://imakio.de">imakio</a></span><span class="sp"></span>
-  <a href="/datenschutz">Datenschutz</a><a href="/nutzungsbedingungen">Nutzungsbedingungen</a><a href="https://imakio.de/impressum">Impressum</a><a href="mailto:info@imakio.de">Kontakt</a>
+  <a href="/anleitung">Clipping-Anleitung</a><a href="/datenschutz">Datenschutz</a><a href="/nutzungsbedingungen">Nutzungsbedingungen</a><a href="https://imakio.de/impressum">Impressum</a><a href="mailto:info@imakio.de">Kontakt</a>
 </footer>
 
 <script type="application/ld+json" id="ld"></script>

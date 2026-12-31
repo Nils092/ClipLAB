@@ -14,7 +14,7 @@
     ["/auto#agent", "Clip-Agent"],
     ["/", "Protokoll", "posting"],
     ["/bericht", "Wochenbericht"],
-    ["/einstellungen", "Einstellungen"],
+    ["/anleitung", "Clipping-Anleitung"], ["/einstellungen", "Einstellungen"],
   ];
   const here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
 

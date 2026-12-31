@@ -102,7 +102,7 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - `media/cliplab-demo.mp4` (Bildschirmaufnahme) und `media/clip-1…3.mp4`: gezeichnete Szenen, geschnitten mit dem ClipLab-Renderer. Keine echten Streamer. Gleiche Dateien in `public/media/` für cliplab.imakio.de.
 - Ersetzen: Datei gleichen Namens ablegen (mp4, H.264, dazu das jpg als Standbild). `video[data-auto]` spielt nur im sichtbaren Bereich (`nav.js`).
 - Posten und Autopilot sind in ClipLab abgeschaltet, die Texte auf `cliplab/` und `fuer/` nennen deshalb nur noch Laden.
-- Fotos folgen: `img/foto-werkstatt.jpg`, `img/traeumen.jpg`, `img/teilen.jpg` (KI-Bilder aus Canva).
+- Fotos (KI, aus Canva): `img/foto-werkstatt.jpg` (Startseite), `foto-streamer/podcast/clipping.jpg` (Für-Seiten). Noch offen: `img/traeumen.jpg`, `img/teilen.jpg`.
 
 ## Stand 31.12.2026 – Aufbau und räumliche Grafiken
 - Sicherung davor: Branch `stand-2026-12-31` (zurück mit `git checkout stand-2026-12-31 -- website`).
