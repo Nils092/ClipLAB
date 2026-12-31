@@ -413,12 +413,15 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   const year = (p, i) => { let k = 0; while (k < YEAR.length - 2 && p > YEAR[k + 1][0]) k++; const a = YEAR[k], b = YEAR[k + 1], t = sm(p, a[0], b[0]); return Array.isArray(a[i]) ? a[i].map((x, j) => mix(x, b[i][j], t)) : mix(a[i], b[i], t); };
   let time = 0, drift = 0, mx = 0, my = 0, smx = 0, smy = 0, rise = reduce ? 1 : 0, fade = 0, shown = 0;
   addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
-  const SECS = ["idee", "funke", "himmel", "bauen", "cliplab", "fragen", "kontakt"].map((id) => document.getElementById(id)).filter(Boolean), storyEl = document.getElementById("story");
+  const SECS = ["idee", "bauen", "cliplab", "funke", "fragen", "kontakt"].map((id) => document.getElementById(id)).filter(Boolean), storyEl = document.getElementById("story");
   // 0–4: die Geschichte im Hero. Danach zählt jeder Abschnitt eins weiter; maßgeblich ist, welcher Abschnitt in der Bildmitte steht.
   // Im Hero gibt der Film den Stand vor (app.js). Beim Scrollen in die Seite blendet der Stand weich auf den Seitenverlauf über – wer früh scrollt, spult die Fahrt bis zur Stadt vor.
   const progress = () => { const fp = window.imakioFilm ? window.imakioFilm.p : 0; if (!SECS.length) return fp; const s = storyEl.getBoundingClientRect(), mid = innerHeight / 2;
     let a0 = s.bottom - mid, p0 = 4, pg = 4 + SECS.length; for (let i = 0; i < SECS.length; i++) { const q = SECS[i].getBoundingClientRect(), a = q.top + Math.min(q.height / 2, innerHeight * 0.6); if (a >= mid) { pg = p0 + clamp((mid - a0) / Math.max(1, a - a0)); break; } a0 = a; p0 = 5 + i; }
+    pg = 4 + (pg - 4) * 7 / SECS.length;   // die Fahrt hinter der Seite reicht immer bis zum Sonnenaufgang (Stand 11), egal wie viele Abschnitte es gibt
     return mix(fp, pg, sm(pg - 4, 0.12, 0.6)); };
+  // Im Film läuft die Fahrt schneller als der Text: jede Etappe ist nach FAST ihrer Kapitelzeit angekommen und ruht dann, bis der Text wechselt
+  const FAST = 0.58, warp = (p) => { if (p >= 4) return p; const k = Math.floor(p); return k + Math.min(1, (p - k) / FAST); };
 
   function render(p) {
     size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;
@@ -486,16 +489,16 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const on = wanted(); body.classList.toggle("scape", on); if (!on || document.hidden) { last = 0; return; }
     const deep = shown > 4.5; qs = deep ? 0.62 : 1; if (deep && ++tick % (small ? 3 : 2)) return;   // hinter Inhalten: geringere Schärfe, jedes zweite (Handy: dritte) Bild
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
-    if (reduce) { const p = Math.round(progress() * 40) / 40, k = p + "|" + key + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + body.dataset.theme; if (k === still) return; still = k; fade = rise = 1; time = 12; render(p); return; }
+    if (reduce) { const p = Math.round(progress() * 40) / 40, k = p + "|" + key + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + body.dataset.theme; if (k === still) return; still = k; fade = rise = 1; time = 12; render(warp(p)); return; }
     time += dt * 0.62; { const pr = progress(); shown += (pr - shown) * Math.min(1, dt * (pr > 4 || shown > 4.02 ? 0.7 : 1.9)); }   // hinter den Inhalten folgt der Hintergrund dem Scrollen nur träge smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
     fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 2.9); rise = 1 - Math.pow(1 - r0, 3);
     drift = 7 * (1 - Math.exp(-time * 0.009)) * (1 - sm(shown, 1.0, 2.6));   // langsames Gleiten, das vor der Stadt ausläuft
     if (!sea && shown < 0.08) seaDone = false;                                                                   // zurück am Anfang: die Szene ist wieder scharf
-    if (!sea && !seaDone && shown > 0.45 && shown < 1.6 && rise > 0.98) { seaDone = true; seaStart(shown); }   // einmal je Durchlauf, sobald der See im Frühling erreicht ist: der Funke fällt
+    if (!sea && !seaDone && warp(shown) > 0.45 && shown < 1.6 && rise > 0.98) { seaDone = true; seaStart(warp(shown)); }   // einmal je Durchlauf, sobald der See im Frühling erreicht ist: der Funke fällt
     if (sea && (seaT += dt) > T3 + 1.2) sea = null; body.classList.toggle("sea", !!sea && seaT < T3 - 0.6);
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
-    render(shown); if (!probe) return;
+    render(warp(shown)); if (!probe) return;
     // Echte Rechenzeit eines Bildes messen (nicht die Bildrate: verborgene oder gedrosselte Fenster sähen sonst wie schwache Grafik aus)
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const ms = performance.now() - t0; if (frames === 12) return;
     if (ms > 15 && q0 > 0.45) { q0 = Math.max(0.45, q0 * (ms > 32 ? 0.65 : 0.82)); frames = 12; }
