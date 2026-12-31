@@ -1829,3 +1829,12 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 .wgrid.four .wk:not(.wk-you) .wcap h3 { font-size: clamp(17px, 1.42vw, 20.5px); letter-spacing: -0.01em; white-space: nowrap; }
 @media (max-width: 1000px) { .wgrid.four .wk:not(.wk-you) .wcap h3 { font-size: clamp(17px, 2.9vw, 24px); } }
 @media (max-width: 620px) { .wgrid.four .wk:not(.wk-you) .wcap h3 { font-size: 17.5px; } }
+
+/* ---- ClipLab-Aufnahme und Beispiel-Clips (31.12.2026) ---- */
+.phone video { display: block; width: 100%; height: auto; }
+.laptop .screen img, .phone img { filter: none; }
+.demo-film, .demo-clips { margin: 44px 0 10px; }
+.demo-film video { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid rgba(255,255,255,.2); background: #000; }
+.demo-clips { display: flex; flex-wrap: wrap; gap: 16px; }
+.demo-clips video { width: min(260px, 46%); height: auto; border-radius: 22px; border: 1px solid rgba(255,255,255,.2); background: #000; }
+.demo-film figcaption, .demo-clips figcaption { flex: 1 1 100%; margin-top: 10px; font-size: 13px; color: var(--muted); }

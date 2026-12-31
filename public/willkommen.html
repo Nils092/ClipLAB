@@ -53,6 +53,9 @@ h2.big { font: 700 clamp(28px, 4vw, 46px)/1.08 var(--font); letter-spacing: -0.0
 @keyframes bob { 50% { transform: translateY(-10px); } }
 .phone .fig { position: absolute; left: 50%; top: 30%; width: 44%; aspect-ratio: 1; margin-left: -22%; border-radius: 50%; background: linear-gradient(160deg, #cdbcff, #6d4bd6); box-shadow: 0 0 60px rgba(139,92,246,.6); }
 .phone .fig::after { content: ""; position: absolute; left: -45%; right: -45%; top: 96%; height: 150%; border-radius: 46% 46% 0 0; background: linear-gradient(180deg, #7a5be0, #2a1a55); }
+.phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film { margin: 0 0 26px; } .film video { display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid rgba(255,255,255,.18); background: #000; box-shadow: 0 40px 120px rgba(124,58,237,.28); }
+.film figcaption { color: #8F8F8F; font-size: 12.5px; margin-top: 10px; }
 .phone .ttl { position: absolute; left: 9%; right: 9%; top: 8%; background: #fff; color: #0A0A0A; font: 700 15px/1.2 var(--font); letter-spacing: -0.02em; padding: 9px 11px; border-radius: 10px; text-align: center; }
 .phone .sub { position: absolute; left: 6%; right: 6%; top: 70%; text-align: center; font: 700 21px/1.15 var(--font); text-transform: uppercase; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
 .phone .sub b { color: #FFE500; }
@@ -64,7 +67,7 @@ h2.big { font: 700 clamp(28px, 4vw, 46px)/1.08 var(--font); letter-spacing: -0.0
 @keyframes run { from { width: 0; } to { width: 100%; } }
 .note { position: absolute; padding: 12px 14px; border-radius: 16px; background: rgba(18,13,30,.94); border: 1px solid rgba(196,181,253,.45); box-shadow: 0 18px 50px rgba(0,0,0,.6); font-size: 12.5px; line-height: 1.4; max-width: 210px; }
 .note b { display: block; font-size: 13.5px; }
-.note.a { left: 0; top: 16%; } .note.b { right: 0; bottom: 14%; }
+.note.a { left: -6%; top: 52%; } .note.b { right: 0; bottom: 5%; }
 .note .sc { font: 700 26px/1 var(--font); letter-spacing: -0.04em; color: var(--acc2); }
 
 /* Quellen */
@@ -183,7 +186,7 @@ footer .sp { flex: 1; }
   .step:nth-child(even) .vis { order: 0; }
   .feat { grid-template-columns: minmax(0, 1fr); } .who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   section { padding-top: 54px; padding-bottom: 54px; }
-  .note.a { left: -4px; top: 6%; } .note.b { right: -4px; bottom: 6%; }
+  .note.a { left: -4px; top: 52%; } .note.b { right: -4px; bottom: 4%; }
   .step { padding: 18px; }
 }
 @media (max-width: 760px) { .demo { flex-direction: column; align-items: center; gap: 12px; } .note, .note.a, .note.b { position: static; max-width: 290px; width: 100%; } .note.a { order: 2; } .note.b { order: 3; } }
@@ -213,9 +216,7 @@ footer .sp { flex: 1; }
   </div>
   <div class="demo" aria-hidden="true">
     <div class="phone">
-      <div class="ttl">Damit hat keiner gerechnet</div>
-      <div class="fig"></div>
-      <div class="sub"><span>WARTE <b>KURZ</b></span><span>DAS IST <b>NICHT</b></span><span>DEIN <b>ERNST</b></span></div>
+      <video src="/media/clip-1.mp4" poster="/media/clip-1.jpg" width="540" height="960" muted loop playsinline preload="metadata" data-auto></video>
       <div class="bar"><i></i></div>
     </div>
     <div class="note a"><span class="sc">9/10</span><b>Warum dieser Clip?</b>Lacher direkt nach der Pointe, starke Reaktion im Ton.</div>
@@ -239,6 +240,7 @@ footer .sp { flex: 1; }
 
 <section id="ablauf">
   <div class="sechead rv"><p class="eyebrow">So funktioniert ClipLab</p><h2 class="big">Fünf Schritte vom Stream zum fertigen Clip.</h2><p class="sub">Jeder Schritt ist hier so beschrieben, wie er in ClipLab abläuft. Die Einzelheiten klappst du bei Bedarf auf.</p></div>
+  <figure class="film rv"><video src="/media/cliplab-demo.mp4" poster="/media/cliplab-demo.jpg" width="1280" height="800" muted loop playsinline controls preload="none" data-auto aria-label="Bildschirmaufnahme: vom Stream zum fertigen Clip"></video><figcaption>Bildschirmaufnahme mit gezeichneten Beispieldaten, gekürzt. Ein echter Scan dauert einige Minuten.</figcaption></figure>
   <div class="steps">
     <article class="step rv">
       <div><span class="num"></span><h3>Quelle wählen</h3><p>Such einen Twitch-Creator und wähl einen seiner letzten Streams, füg einen Link ein oder lade eine Datei hoch. Creator, die du oft nutzt, heftest du als Favoriten an.</p>
@@ -387,6 +389,11 @@ footer .sp { flex: 1; }
 <script type="application/ld+json" id="ld"></script>
 <script>
 (() => {
+  // Videos laufen nur, solange sie zu sehen sind – und gar nicht, wenn „Bewegung reduzieren“ eingestellt ist
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const vo = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => { if (isIntersecting) { if (!v.dataset.stop) v.play().catch(() => {}); } else if (!v.paused) { v.dataset.away = 1; v.pause(); } }), { threshold: 0.25 });
+    document.querySelectorAll("video[data-auto]").forEach((v) => { v.addEventListener("pause", () => { if (v.dataset.away) delete v.dataset.away; else v.dataset.stop = 1; }); v.addEventListener("play", () => { delete v.dataset.stop; }); vo.observe(v); });
+  }
   // Einblenden beim Scrollen
   const els = document.querySelectorAll(".rv");
   if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in-view"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }); els.forEach((e) => io.observe(e)); }

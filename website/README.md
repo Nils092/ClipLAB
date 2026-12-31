@@ -96,3 +96,10 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Plattform-Logos (27.12.2026): YouTube, Twitch, TikTok, Instagram als PNG eingebunden (`platforms/logos.json` nennt Dateinamen mit Endung). `facebook.png` liegt bereit, hat aber noch keine Kachel.
 - Startseite (27.12.2026): Abschnitt 09 erklärt ClipLab nicht mehr, sondern verweist nur noch auf cliplab.imakio.de (dort erklärt die Gäste-Startseite /willkommen alles) und auf die Projektseite `cliplab/`. Schritte, Bildwechsel und Plattform-Fluss stehen nur noch auf `cliplab/`. Kick wird auf der Website nicht mehr genannt.
 - „Was wir bauen“ (27.12.2026): vier Wege (Automatisierung, Web-Apps, Mobile Apps, Websites) als gezeichnete Kacheln – Inline-SVG in `index.html`, Farben und Bewegung unter `.wpic.art` in `style.css` – plus die breite Einladung „Deine Idee“. Keine ClipLab-Bilder mehr in diesem Abschnitt; ClipLab steht nur in Abschnitt 09. Die Bilder in `img/wege/` werden nicht mehr verwendet.
+
+## ClipLab-Aufnahme und Beispiel-Clips (31.12.2026)
+
+- `media/cliplab-demo.mp4` (Bildschirmaufnahme) und `media/clip-1…3.mp4`: gezeichnete Szenen, geschnitten mit dem ClipLab-Renderer. Keine echten Streamer. Gleiche Dateien in `public/media/` für cliplab.imakio.de.
+- Ersetzen: Datei gleichen Namens ablegen (mp4, H.264, dazu das jpg als Standbild). `video[data-auto]` spielt nur im sichtbaren Bereich (`nav.js`).
+- Posten und Autopilot sind in ClipLab abgeschaltet, die Texte auf `cliplab/` und `fuer/` nennen deshalb nur noch Laden.
+- Fotos folgen: `img/foto-werkstatt.jpg`, `img/traeumen.jpg`, `img/teilen.jpg` (KI-Bilder aus Canva).

@@ -31,3 +31,11 @@
   };
   addEventListener("scroll", mark, { passive: true }); mark();
 })();
+
+// ---- Videos laufen nur, solange sie zu sehen sind (nicht bei „Bewegung reduzieren“) ----
+(() => {
+  const vs = document.querySelectorAll("video[data-auto]");
+  if (!vs.length || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => { if (isIntersecting) { if (!v.dataset.stop) v.play().catch(() => {}); } else if (!v.paused) { v.dataset.away = 1; v.pause(); } }), { threshold: 0.25 });
+  vs.forEach((v) => { v.addEventListener("pause", () => { if (v.dataset.away) delete v.dataset.away; else v.dataset.stop = 1; }); v.addEventListener("play", () => { delete v.dataset.stop; }); io.observe(v); });
+})();

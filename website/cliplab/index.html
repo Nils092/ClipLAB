@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClipLab – Clips, die laufen. Ein Projekt von imakio</title>
-<meta name="description" content="ClipLab findet die stärksten Momente in langen Videos, schneidet sie ins Hochformat, setzt Untertitel und postet auf TikTok, Instagram und YouTube.">
+<meta name="description" content="ClipLab findet die stärksten Momente in langen Videos, schneidet sie ins Hochformat, setzt Untertitel und legt sie zum Laden bereit – für TikTok, Instagram und YouTube.">
 <link rel="canonical" href="https://imakio.de/cliplab/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="imakio">
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
-<link rel="stylesheet" href="../style.css?v=202612271825">
+<link rel="stylesheet" href="../style.css?v=202612311430">
 </head>
 <body class="project-page" data-theme="silber" data-map>
 <div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i><i class="dawn"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
@@ -42,11 +42,11 @@
       <div class="product-head">
         <p class="eyebrow"><span class="chap">01</span>imakio · Projekt 01 · Live</p>
         <h1 id="cliplab-t" class="display">ClipLab. <em>Clips, die laufen.</em></h1>
-        <p class="lede">Aus langen Videos werden kurze Clips: Stream, Podcast oder Aufnahme rein – ClipLab findet die stärksten Momente, schneidet sie ins Hochformat, setzt Untertitel und Titel und postet direkt auf TikTok, Instagram und YouTube.</p>
+        <p class="lede">Aus langen Videos werden kurze Clips: Stream, Podcast oder Aufnahme rein – ClipLab findet die stärksten Momente, schneidet sie ins Hochformat, setzt Untertitel und Titel und lädt sie dir auf den Rechner. Du postest sie auf deinen eigenen Accounts.</p>
         <ol class="step-tabs" id="stepTabs" aria-label="So funktioniert ClipLab">
           <li class="on"><button type="button" data-step="0"><span class="num">01</span><b>Video rein</b><small>Datei oder Link (YouTube, Twitch, TikTok), Ziel wählen.</small><i class="bar"></i></button></li>
           <li><button type="button" data-step="1"><span class="num">02</span><b>Clips prüfen</b><small>Lacher und Reaktionen erkannt, Personen im Bild, Titel und Untertitel drauf.</small><i class="bar"></i></button></li>
-          <li><button type="button" data-step="2"><span class="num">03</span><b>Posten</b><small>Einzeln, alle auf einmal oder per Autopilot – mit Protokoll.</small><i class="bar"></i></button></li>
+          <li><button type="button" data-step="2"><span class="num">03</span><b>Laden</b><small>Einzeln, alle auf einmal oder automatisch in deinen Ordner.</small><i class="bar"></i></button></li>
         </ol>
         <div class="cta-row">
           <a class="pill dark" href="https://cliplab.imakio.de">ClipLab öffnen</a>
@@ -55,13 +55,14 @@
       </div>
       <div class="stage-shots" id="stepShots" aria-hidden="true">
         <div class="laptop"><div class="screen">
-          <img class="shot on" src="../img/cliplab-start.jpg" alt="" width="1600" height="1025">
-          <img class="shot" src="../img/cliplab-clips.jpg" alt="" loading="lazy" width="1600" height="906">
-          <img class="shot" src="../img/cliplab-protokoll.jpg" alt="" loading="lazy" width="1600" height="1025">
+          <img class="shot on" src="../img/cliplab-start.jpg?v=202612311430" alt="" width="1440" height="900">
+          <img class="shot" src="../img/cliplab-editor.jpg?v=202612311430" alt="" loading="lazy" width="1440" height="900">
+          <img class="shot" src="../img/cliplab-clips.jpg?v=202612311430" alt="" loading="lazy" width="1440" height="900">
         </div><div class="base"></div></div>
-        <div class="phone"><img src="../img/cliplab-clip.jpg" alt="" loading="lazy" width="540" height="960"></div>
+        <div class="phone"><video src="../media/clip-1.mp4" poster="../media/clip-1.jpg" width="540" height="960" muted loop playsinline preload="none" data-auto></video></div>
       </div>
     </div>
+    <div class="wrap"><figure class="demo-film"><video src="../media/cliplab-demo.mp4" poster="../media/cliplab-demo.jpg" width="1280" height="800" muted loop playsinline controls preload="none" data-auto aria-label="Bildschirmaufnahme: vom Stream zum fertigen Clip in ClipLab"></video><figcaption>Bildschirmaufnahme mit gezeichneten Beispieldaten, gekürzt. Ein echter Scan dauert einige Minuten.</figcaption></figure></div>
     <!-- Plattform-Fluss: Quellen → ClipLab → Plattformen. Bis die offiziellen Logo-Dateien da sind, steht der Anfangsbuchstabe in der Kachel (Einbau: siehe README, Abschnitt Plattform-Logos). -->
     <div class="wrap flow" id="plattformen" aria-label="Von der Quelle bis zur Plattform">
       <div class="flow-col"><p class="eyebrow">Quellen</p><ul><li class="pf" data-pf="youtube"><span class="mark"><em>Y</em></span><b>YouTube</b></li><li class="pf" data-pf="twitch"><span class="mark"><em>T</em></span><b>Twitch</b></li><li class="pf" data-pf="tiktok"><span class="mark"><em>T</em></span><b>TikTok</b></li></ul></div>
@@ -111,19 +112,19 @@
         </article>
         <article>
           <div class="b-art chips" aria-hidden="true"><span>TikTok</span><span>Reels</span><span>Shorts</span></div>
-          <h3>Direkt posten</h3><p>Drei Plattformen, eine Oberfläche.</p>
+          <h3>Passt überall</h3><p>Hochformat in 1080p, ohne Wasserzeichen.</p>
         </article>
         <article>
-          <div class="b-art clock" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><path d="M32 14v18l12 8"/><circle cx="32" cy="32" r="2.5" fill="currentColor"/></svg><span>alle 3 h</span></div>
-          <h3>Autopilot</h3><p>Fertige Clips gehen im Takt raus, die besten zuerst.</p>
+          <div class="b-art clock" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><path d="M32 14v18l12 8"/><circle cx="32" cy="32" r="2.5" fill="currentColor"/></svg><span>von selbst</span></div>
+          <h3>Clip-Agent</h3><p>Beobachtet deine Creator und schneidet neue Streams von selbst.</p>
         </article>
         <article>
           <div class="b-art people" aria-hidden="true"><i></i><i></i><i></i><i>+</i></div>
           <h3>Kampagnen &amp; Clipper</h3><p>Briefing anlegen, Clipper per Link einladen, Überblick behalten.</p>
         </article>
         <article>
-          <div class="b-art bars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:55%"></i><i style="--h:40%"></i><i style="--h:80%"></i><i style="--h:65%"></i><i style="--h:100%"></i><span>↗ Views</span></div>
-          <h3>Performance</h3><p>Views, Likes, Kommentare – und was bei dir läuft.</p>
+          <div class="b-art bars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:55%"></i><i style="--h:40%"></i><i style="--h:80%"></i><i style="--h:65%"></i><i style="--h:100%"></i><span>Wertung</span></div>
+          <h3>Clips mit Wertung</h3><p>Zu jedem Clip steht, warum er ausgewählt wurde. Die besten zuerst.</p>
         </article>
       </div>
       <!-- Beispiel-Lauf: veranschaulicht den Ablauf, keine Leistungszahlen. Durch echtes Fallbeispiel ersetzen, sobald vorhanden. -->
@@ -156,10 +157,10 @@
         <p class="eyebrow"><span class="chap">03</span>Für wen</p>
         <h2 id="fuer-t">Für Leute, <em>die posten.</em></h2>
         <div class="use-grid compact">
-          <a class="use" href="../fuer/clipper.html"><h3>Clipper</h3><p>Kampagnen annehmen, clippen, Views nachweisen.</p><span class="more">→</span></a>
+          <a class="use" href="../fuer/clipper.html"><h3>Clipper</h3><p>Kampagnen annehmen, clippen, fertige Clips laden.</p><span class="more">→</span></a>
           <a class="use" href="../fuer/streamer.html"><h3>Streamer</h3><p>Highlights aus jedem Stream, Facecam-Layout.</p><span class="more">→</span></a>
           <a class="use" href="../fuer/podcasts.html"><h3>Podcasts &amp; Talks</h3><p>Die stärksten Aussagen als Shorts.</p><span class="more">→</span></a>
-          <a class="use" href="../fuer/agenturen.html"><h3>Agenturen</h3><p>Kampagnen für Kunden, Clipper, Reporting.</p><span class="more">→</span></a>
+          <a class="use" href="../fuer/agenturen.html"><h3>Agenturen</h3><p>Kampagnen für Kunden, Clipper per Link einladen.</p><span class="more">→</span></a>
         </div>
       </div>
       <!-- Stimmen: sobald echte Zitate da sind, diesen Block durch .quote-box mit .voice-Figuren ersetzen (Vorlage in README) -->
@@ -197,23 +198,23 @@
         <div class="calc-out" aria-live="polite">
           <div><span>Clips pro Woche</span><b id="rClips">≈ 18</b></div>
           <div><span>Schnittzeit gespart pro Woche</span><b id="rHours">≈ 7,5 h</b></div>
-          <p>Schätzung: etwa 6 Clips je Stunde Material; Handarbeit meint Schneiden, Untertitel und Posten von Hand. Dein Ergebnis hängt vom Material ab.</p>
+          <p>Schätzung: etwa 6 Clips je Stunde Material; Handarbeit meint Schneiden und Untertitel von Hand. Dein Ergebnis hängt vom Material ab.</p>
         </div>
       </div>
       <div class="price-grid" data-placeholder="preise">
         <article class="price">
           <p class="eyebrow">Beta</p><h3>Clipper</h3><p class="amount"><b>0 €</b><span>während der Beta</span></p>
-          <ul><li>Auto-Clips mit Untertiteln und Titeln</li><li>TikTok, Instagram, YouTube</li><li>Autopilot und Protokoll</li><li>Kampagnen per Einladung</li></ul>
+          <ul><li>Auto-Clips mit Untertiteln und Titeln</li><li>1080p ohne Wasserzeichen</li><li>Automatisch laden, Clip-Agent</li><li>Kampagnen per Einladung</li></ul>
           <a class="pill dark" href="https://cliplab.imakio.de">Zugang anfragen</a>
         </article>
         <article class="price featured">
           <p class="eyebrow">Bald</p><h3>Pro</h3><p class="amount"><b class="soon">Preis folgt</b><span>pro Monat</span></p>
-          <ul><li>Alles aus Clipper</li><li>Mehr Videostunden pro Monat</li><li>Performance-Erkenntnisse</li><li>Eigene Kampagnen und Clipper-Netzwerk</li></ul>
+          <ul><li>Alles aus Clipper</li><li>Mehr Videostunden pro Monat</li><li>Schnellere Verarbeitung</li><li>Eigene Kampagnen und Clipper-Netzwerk</li></ul>
           <a class="pill dark" href="mailto:info@imakio.de?subject=ClipLab%20Pro">Auf die Liste</a>
         </article>
         <article class="price">
           <p class="eyebrow">Bald</p><h3>Agentur</h3><p class="amount"><b class="soon">Preis folgt</b><span>pro Monat</span></p>
-          <ul><li>Alles aus Pro</li><li>Mehrere Kunden und Kampagnen</li><li>Reporting für Auftraggeber</li><li>Persönliche Einrichtung</li></ul>
+          <ul><li>Alles aus Pro</li><li>Mehrere Kunden und Kampagnen</li><li>Übersicht für Auftraggeber</li><li>Persönliche Einrichtung</li></ul>
           <a class="pill ghost-dark" href="mailto:info@imakio.de?subject=ClipLab%20Agentur">Gespräch anfragen</a>
         </article>
       </div>
@@ -225,11 +226,11 @@
       <div class="faq" id="faq">
         <p class="eyebrow">Fragen</p>
         <h2 id="faq-t">Kurz <em>beantwortet.</em></h2>
-        <details><summary>Welche Plattformen unterstützt ClipLab?</summary><p>TikTok, Instagram Reels und YouTube Shorts – direkt aus ClipLab heraus, mit deinen eigenen Accounts. Rohmaterial kommt als Datei oder per Link von YouTube, Twitch oder TikTok.</p></details>
-        <details><summary>Wem gehören die Clips?</summary><p>Dir. ClipLab schneidet und postet, die Rechte an deinem Material und an den Clips bleiben bei dir. Du darfst nur Videos verwenden, für die du die Rechte hast – eigene Aufnahmen oder freigegebene Kampagnen.</p></details>
+        <details><summary>Welche Plattformen unterstützt ClipLab?</summary><p>Die Clips passen auf TikTok, Instagram Reels, YouTube Shorts und Facebook. Du lädst sie und postest selbst, ClipLab verbindet sich nicht mit deinen Accounts. Rohmaterial kommt als Datei oder per Link von YouTube, Twitch oder TikTok.</p></details>
+        <details><summary>Wem gehören die Clips?</summary><p>Dir. ClipLab schneidet nur, die Rechte an deinem Material und an den Clips bleiben bei dir. Du darfst nur Videos verwenden, für die du die Rechte hast – eigene Aufnahmen oder freigegebene Kampagnen.</p></details>
         <details><summary>Wie lange dauert ein Clip?</summary><p>Mit schneller Transkription läuft ein einstündiger Stream in wenigen Minuten durch. Du bekommst eine Push-Nachricht, sobald die Clips fertig sind.</p></details>
         <details><summary>Muss ich schneiden können?</summary><p>Nein. ClipLab wählt die Stellen, setzt Untertitel, Titel und Caption. Du prüfst, passt bei Bedarf an und postest.</p></details>
-        <details><summary>Was sind Kampagnen?</summary><p>Ein Auftraggeber legt Briefing, Hashtags und Deadline an und lädt Clipper per Link ein. Alle Clips daraus laufen unter der Kampagne und sind im Protokoll mit Views und Likes sichtbar.</p></details>
+        <details><summary>Was sind Kampagnen?</summary><p>Ein Auftraggeber legt Briefing, Hashtags und Deadline an und lädt Clipper per Link ein. Alle Clips daraus laufen unter der Kampagne, mit den passenden Hashtags in der Caption.</p></details>
         <details><summary>Was kostet ClipLab?</summary><p>In der Beta nichts für eingeladene Clipper. Pakete für Pro und Agenturen folgen – schreib uns, wenn du auf die Liste willst.</p></details>
         <p class="hint-line">Noch Fragen? <a href="mailto:info@imakio.de">info@imakio.de</a></p>
       </div>
@@ -255,7 +256,7 @@
   </div>
 </footer>
 
-<script src="../nav.js?v=202612260200"></script>
+<script src="../nav.js?v=202612311430"></script>
 <script>/* atelier-lite: übernimmt die Farbwelt der Startseite */try{var s=JSON.parse(localStorage.getItem("imakio-atelier-2")||"{}");if(s.theme)document.body.dataset.theme=s.theme}catch(e){}</script>
 <script src="../fx.js?v=202612271825"></script>
 </body>
