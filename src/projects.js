@@ -1,4 +1,4 @@
-// Auto-Clips: Rohmaterial (Datei oder Link: YouTube, Twitch, Kick …) → Transkript → lustigste Stellen → fertige Hochformat-Clips
+// Auto-Clips: Rohmaterial (Datei oder Link: YouTube, Twitch …) → Transkript → lustigste Stellen → fertige Hochformat-Clips
 // mit eingebrannten Untertiteln, Hook, Caption und Hashtags. Jobs laufen nacheinander, damit der Server nicht überlastet.
 const fs = require("fs");
 const path = require("path");
@@ -32,7 +32,7 @@ function cleanOrigin(o) {
 }
 // Plattform-Name aus dem Link
 function platformName(url) {
-  try { const h = new URL(url).hostname.replace(/^www\./, ""); return /youtu/.test(h) ? "YouTube" : /twitch/.test(h) ? "Twitch" : /kick/.test(h) ? "Kick" : /tiktok/.test(h) ? "TikTok" : /instagram/.test(h) ? "Instagram" : null; } catch { return null; }
+  try { const h = new URL(url).hostname.replace(/^www\./, ""); return /youtu/.test(h) ? "YouTube" : /twitch/.test(h) ? "Twitch" : /tiktok/.test(h) ? "TikTok" : /instagram/.test(h) ? "Instagram" : null; } catch { return null; }
 }
 // Hashtag aus Text: Buchstaben und Zahlen, Großschreibung je Wort bleibt (z. B. "30 Dishes Germany" → 30DishesGermany)
 const tagOf = (t) => String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join("");
@@ -364,11 +364,11 @@ function register(app, auth, d) {
     res.status(201).json({ project: publicProject(p) });
   });
 
-  // Video per Link (YouTube, Twitch, Kick, TikTok, Instagram, X, Vimeo), optional nur ein Zeitbereich
+  // Video per Link (YouTube, Twitch, TikTok, Instagram, X, Vimeo), optional nur ein Zeitbereich
   const fromLink = (req, res) => {
     const url = String(req.body.url || "").trim();
     const platform = yt.platformOf(url);
-    if (!platform) return res.status(400).json({ error: "Bitte einen Link von YouTube, Twitch, Kick, TikTok, Instagram, X oder Vimeo einfügen" });
+    if (!platform) return res.status(400).json({ error: "Bitte einen Link von YouTube, Twitch, TikTok, Instagram, X oder Vimeo einfügen" });
     if (!yt.available()) return res.status(503).json({ error: "Download per Link ist auf dem Server noch nicht installiert" });
     const from = yt.parseTime(req.body.from), to = yt.parseTime(req.body.to);
     if (Number.isNaN(from) || Number.isNaN(to)) return res.status(400).json({ error: "Zeit bitte als 1:20:00 oder 45:30 angeben" });

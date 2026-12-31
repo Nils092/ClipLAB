@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="/app.css?v=3">
+<link rel="stylesheet" href="/app.css?v=4">
 <style>
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 26px 0 8px; }
 .hero .ghost-word { position: absolute; right: -10px; top: -18px; font: 700 clamp(90px, 20vw, 230px)/.8 var(--font); letter-spacing: -0.07em; color: rgba(196,181,253,.06); pointer-events: none; user-select: none; text-transform: uppercase; }
@@ -72,7 +72,7 @@
   const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v); } e.append(...kids.filter((k) => k != null)); return e; };
   const tc = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
   const ago = (iso) => { const d = (Date.now() - new Date(iso).getTime()) / 1000; return d < 90 ? "gerade eben" : d < 3600 ? `vor ${Math.round(d / 60)} Min.` : d < 86400 ? `vor ${Math.round(d / 3600)} Std.` : `vor ${Math.round(d / 86400)} T.`; };
-  const PF = { twitch: "Twitch", youtube: "YouTube", kick: "Kick" };
+  const PF = { twitch: "Twitch", youtube: "YouTube" };
   const RUNNING = ["upload", "wartet", "download", "transkription", "analyse", "rendern"];
 
   const countUp = (node, to) => { const from = Number(node.dataset.n || 0); if (from === to) { node.textContent = to; return; } node.dataset.n = to; if (matchMedia("(prefers-reduced-motion: reduce)").matches) { node.textContent = to; return; } const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); node.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };

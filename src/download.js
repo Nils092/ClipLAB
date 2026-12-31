@@ -1,5 +1,5 @@
 // Lädt Videos per Link mit yt-dlp auf den Server (bis 1080p, MP4):
-// YouTube, Twitch (VODs und Clips), Kick, TikTok, Instagram, X/Twitter, Vimeo.
+// YouTube, Twitch (VODs und Clips), TikTok, Instagram, X/Twitter, Vimeo.
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
@@ -12,7 +12,6 @@ const available = () => fs.existsSync(BIN);
 const PLATFORMS = [
   ["YouTube", /(^|\.)(youtube\.com|youtu\.be)$/i],
   ["Twitch", /(^|\.)twitch\.tv$/i],
-  ["Kick", /(^|\.)kick\.com$/i],
   ["TikTok", /(^|\.)tiktok\.com$/i],
   ["Instagram", /(^|\.)instagram\.com$/i],
   ["X", /(^|\.)(x\.com|twitter\.com)$/i],
@@ -122,8 +121,6 @@ function sourceOf(raw) {
     const name = parts[0].toLowerCase();
     return { kind: "kanal", platform, url: `https://www.twitch.tv/${name}`, listUrl: `https://www.twitch.tv/${name}/videos?filter=archives&sort=time`, label: name + " (VODs)" };
   }
-  // Kick: nur aufgezeichnete Videos und Clips – ein Kanal-Link wäre der laufende Stream
-  if (platform === "Kick" && !/\/(videos?|clips?)\//.test(u.pathname) && !u.searchParams.get("clip")) return null;
   return { kind: "video", platform, url: u.href, label: "Einzelnes Video" };
 }
 

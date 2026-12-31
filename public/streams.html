@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="/app.css?v=3">
+<link rel="stylesheet" href="/app.css?v=4">
 <style>
 /* ---------- Quelle wählen ---------- */
 .src { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; align-items: start; }
@@ -295,15 +295,14 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
   const ago = (iso) => { if (!iso) return ""; const d = (Date.now() - new Date(iso).getTime()) / 1000; return d < 90 ? "gerade eben" : d < 3600 ? `vor ${Math.round(d / 60)} Min.` : d < 86400 ? `vor ${Math.round(d / 3600)} Std.` : `vor ${Math.round(d / 86400)} T.`; };
   const num = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " Mio." : n >= 1e3 ? Math.round(n / 1e3) + " Tsd." : String(n);
   const thumb = (u) => (u ? "/api/streams/thumb?u=" + encodeURIComponent(u) : null);
-  const PF = { twitch: "Twitch", youtube: "YouTube", kick: "Kick" };
-  const COL = { twitch: "var(--tw)", youtube: "var(--yt)", kick: "var(--kk)", upload: "var(--up)" };
-  const HEX = { twitch: "#9146FF", youtube: "#FF3355", kick: "#3FD60F", upload: "#7AA2FF" };
+  const PF = { twitch: "Twitch", youtube: "YouTube" };
+  const COL = { twitch: "var(--tw)", youtube: "var(--yt)", upload: "var(--up)" };
+  const HEX = { twitch: "#9146FF", youtube: "#FF3355", upload: "#7AA2FF" };
   const tint = (key) => document.documentElement.style.setProperty("--acc", HEX[key] || "#8B5CF6");
   // Bild eines Creators: Profilbild, sonst Vorschaubild des letzten Streams, sonst Anfangsbuchstabe
   const face = (c, cls) => { const u = thumb(c.avatar || c.thumb); const box = el("span", { class: cls }); if (u) { const i = el("img", { src: u, alt: "", loading: "lazy" }); i.onerror = () => { i.remove(); box.textContent = c.label.charAt(0); }; box.append(i); } else box.textContent = c.label.charAt(0); return box; };
   const ICON = {
     twitch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h15v10l-4 4h-4l-3 3v-3H5z"/><path d="M11 7v4M15.5 7v4" stroke-linecap="round"/></svg>',
-    kick: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h6v5h2V6h2V3h6v6h-2v2h-2v2h2v2h2v6h-6v-3h-2v-2h-2v5H4z"/></svg>',
     youtube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor"/></svg>',
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>',
   };
@@ -311,7 +310,6 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
     { key: "twitch", name: "Twitch", sub: "Vergangene Streams", ph: "Twitch-Creator suchen oder Stream-Link einfügen …", hint: "Gib den Kanalnamen ein, z. B. „papaplatte“. Du siehst dann die letzten Streams." },
     { key: "youtube", name: "YouTube", sub: "Link oder Kanal", ph: "YouTube-Link oder @Kanal einfügen …", hint: "Ein Video-Link führt direkt zum Scan. Mit @Kanal siehst du die letzten Streams und Videos." },
     { key: "upload", name: "Upload", sub: "Deine Videodatei", ph: "", hint: "" },
-    { key: "kick", name: "Kick", sub: "Link einfügen", ph: "Link zu einem vergangenen Kick-Stream einfügen …", hint: "Kick lässt sich nicht nach Creatorn durchsuchen. Füge den Link zum vergangenen Stream ein (kick.com/…/videos/…)." },
   ];
   let active = Math.max(0, SOURCES.findIndex((s) => s.key === (localStorage.getItem("cl-src") || "twitch")));
   let creators = [], info = {}, projects = [], campaigns = [], canSearch = false;
@@ -358,7 +356,7 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
     tint(s.key);
     $("findWrap").hidden = s.key === "upload"; $("drop").hidden = s.key !== "upload"; hideSugg();
     $("findInput").placeholder = s.ph; $("srcHint").textContent = s.key === "twitch" && canSearch ? "Tipp den Namen ein und wähle den Creator aus den Vorschlägen." : s.key === "twitch" ? "Gib den Kanalnamen genau so ein wie in der Adresse twitch.tv/NAME, z. B. „papaplatte“." : s.hint;
-    $("findBtn").textContent = s.key === "kick" ? "Weiter" : "Suchen";
+    $("findBtn").textContent = "Suchen";
     if (s.key === "upload") $("dropHint").textContent = `MP4, MOV, MKV oder WebM${info.maxMB ? ` · bis ${info.maxMB >= 1024 ? Math.round(info.maxMB / 1024) + " GB" : info.maxMB + " MB"}` : ""} · bis 4 Stunden`;
   }
   function setSource(i) { active = i; try { localStorage.setItem("cl-src", SOURCES[i].key); } catch {} renderDeck(); }
@@ -425,7 +423,6 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
       if (y && !/watch|shorts|live\//.test(v)) return go("creator=" + encodeURIComponent("youtube:" + y[1]));
       return go("setup=" + encodeURIComponent(v));
     }
-    if (s.key === "kick") return banner("Bitte den Link zu einem vergangenen Kick-Stream einfügen (kick.com/…/videos/…).", true);
     go("creator=" + encodeURIComponent(s.key + ":" + v));
   };
 

@@ -213,7 +213,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
       </div>
       <form class="linkbox" id="ytForm">
         <b>oder Link einfügen</b>
-        <input id="ytUrl" type="url" inputmode="url" placeholder="YouTube, Twitch, Kick, TikTok …" aria-label="Video-Link">
+        <input id="ytUrl" type="url" inputmode="url" placeholder="YouTube, Twitch, TikTok …" aria-label="Video-Link">
         <button class="primary" type="submit" id="ytBtn">Clips erstellen</button>
       </form>
     </div>
@@ -530,7 +530,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     $("agFavCount").textContent = ag.favorites.length ? `${ag.favorites.length} angeheftet` : "noch keiner angeheftet";
     const fl = $("agFavList"); fl.innerHTML = "";
     if (!ag.favorites.length) fl.append(el("p", { class: "hint" }, "Hefte unter ", el("a", { href: "/streams", style: "color:var(--ink)" }, "Streams"), " einen Creator an („☆ Anheften“ auf seiner Seite). Der Agent prüft dann von selbst, ob er neue Streams hat."));
-    ag.favorites.forEach((f) => fl.append(el("div", { class: "agsrc" }, el("span", { class: "pill" }, { twitch: "Twitch", youtube: "YouTube", kick: "Kick" }[f.platform] || f.platform), el("span", { class: "grow" }, f.label),
+    ag.favorites.forEach((f) => fl.append(el("div", { class: "agsrc" }, el("span", { class: "pill" }, { twitch: "Twitch", youtube: "YouTube" }[f.platform] || f.platform), el("span", { class: "grow" }, f.label),
       f.checkedAt && !f.error ? el("span", { class: "hint" }, "geprüft " + new Date(f.checkedAt).toLocaleTimeString("de-DE", { timeStyle: "short" })) : null, f.error ? el("span", { class: "bad" }, "Letzte Prüfung: " + f.error) : null)));
     setSel($("agPerDay"), a.perDay); setSel($("agCount"), a.count); $("agGoal").value = a.goal; setSel($("agLen"), `${a.minLen}-${a.maxLen}`); $("agLayout").value = a.layout; $("agQuality").value = a.quality;
     const box = $("agCamps"); box.innerHTML = "";

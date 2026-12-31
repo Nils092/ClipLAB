@@ -10,7 +10,7 @@
 }
 @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
-:root { --acc: #8B5CF6; --acc2: #C4B5FD; --tw: #9146FF; --kk: #53FC18; --yt: #FF3355; --up: #7AA2FF; }
+:root { --acc: #8B5CF6; --acc2: #C4B5FD; --tw: #9146FF; --yt: #FF3355; --up: #7AA2FF; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--bg); }

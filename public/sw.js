@@ -1,7 +1,7 @@
 // ClipLab Service Worker: macht die App installierbar und lädt die Oberfläche auch bei schlechtem Netz.
 // API, Logins und Videos gehen immer direkt ans Netz und werden nie zwischengespeichert.
-const CACHE = "cliplab-v38";
-const SHELL = ["/", "/home", "/streams", "/edit", "/bibliothek", "/bericht", "/app.css?v=3", "/auto", "/studio", "/einstellungen", "/manifest.webmanifest", "/nav.js?v=14", "/autoload.js?v=1", "/tiktok-ui.js?v=1", "/bg.js?v=2", "/icons/icon.svg", "/icons/icon-192.png",
+const CACHE = "cliplab-v39";
+const SHELL = ["/", "/home", "/streams", "/edit", "/bibliothek", "/bericht", "/app.css?v=4", "/auto", "/studio", "/einstellungen", "/manifest.webmanifest", "/nav.js?v=14", "/autoload.js?v=1", "/tiktok-ui.js?v=1", "/bg.js?v=2", "/icons/icon.svg", "/icons/icon-192.png",
   "/fonts/poppins-500.woff", "/fonts/poppins-700.woff", "/fonts/lora-italic.woff"];
 
 self.addEventListener("install", (e) => {

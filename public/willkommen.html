@@ -13,9 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="/app.css?v=3">
+<link rel="stylesheet" href="/app.css?v=4">
 <style>
-:root { --acc: #8B5CF6; --acc2: #C4B5FD; --tw: #9146FF; --kk: #53FC18; --yt: #FF3355; --up: #7AA2FF; }
+:root { --acc: #8B5CF6; --acc2: #C4B5FD; --tw: #9146FF; --yt: #FF3355; --up: #7AA2FF; }
 html { scroll-behavior: smooth; scroll-padding-top: 86px; }
 body { padding: 0; font-size: 15px; overflow-x: hidden; }
 .amb { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -226,15 +226,14 @@ footer .sp { flex: 1; }
 <section class="srcs">
   <div class="srcrow rv"><span>Quellen</span>
     <span class="src" style="--c:var(--tw)"><i></i>Twitch <small>vergangene Streams</small></span>
-    <span class="src" style="--c:var(--kk)"><i></i>Kick <small>per Link</small></span>
     <span class="src" style="--c:var(--yt);padding:7px 14px 7px 8px"><img class="lg" src="/icons/platforms/youtube.png" alt="">YouTube <small>Link oder Kanal</small></span>
     <span class="src" style="--c:var(--up)"><i></i>Upload <small>MP4, MOV, MKV, WebM</small></span>
   </div>
   <div class="srcrow rv"><span>Passt für</span>
     <span class="src out"><img class="lg" src="/icons/platforms/tiktok.png" alt="">TikTok</span>
     <span class="src out"><img class="lg" src="/icons/platforms/instagram.png" alt="">Instagram Reels</span>
-    <span class="src out soon"><img class="lg" src="/icons/platforms/youtube.png" alt="">YouTube Shorts</span>
-    <span class="src out soon"><img class="lg" src="/icons/platforms/facebook.png" alt="">Facebook Reels</span>
+    <span class="src out"><img class="lg" src="/icons/platforms/youtube.png" alt="">YouTube Shorts</span>
+    <span class="src out"><img class="lg" src="/icons/platforms/facebook.png" alt="">Facebook Reels</span>
   </div>
 </section>
 
@@ -246,11 +245,10 @@ footer .sp { flex: 1; }
         <details class="more"><summary>Im Einzelnen</summary><div class="in"><ul>
           <li><b>Twitch:</b> Kanalname eintippen, Creator auswählen, Stream anklicken. Du siehst Titel, Länge und Vorschaubild.</li>
           <li><b>YouTube:</b> Link zu einem Video oder @Kanal einfügen.</li>
-          <li><b>Kick:</b> Link zu einem vergangenen Stream einfügen. Eine Creator-Suche gibt es dort nicht.</li>
           <li><b>Upload:</b> eigene Datei bis 4 Stunden Länge. Per Link geht es schneller, weil dann der Server lädt und nicht dein Anschluss.</li>
         </ul></div></details>
       </div>
-      <div class="vis"><div class="v-cards"><div style="--c:var(--tw)">Twitch</div><div style="--c:var(--yt)">YouTube</div><div style="--c:var(--kk)">Kick</div></div><div class="v-find">⌕ dein_lieblingscreator<span class="caret"></span><b>Suchen</b></div></div>
+      <div class="vis"><div class="v-cards"><div style="--c:var(--tw)">Twitch</div><div style="--c:var(--yt)">YouTube</div><div style="--c:var(--up)">Upload</div></div><div class="v-find">⌕ dein_lieblingscreator<span class="caret"></span><b>Suchen</b></div></div>
     </article>
     <article class="step rv">
       <div><span class="num"></span><h3>Fenster wählen oder Moment beschreiben</h3><p>Ein langer Stream wird in Fenster von höchstens 20 Minuten geteilt. Du wählst eines aus. Oder du beschreibst in einem Satz, welche Stelle du suchst, und ClipLab findet sie im Gesagten.</p>

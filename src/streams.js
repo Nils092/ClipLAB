@@ -7,10 +7,10 @@ const twitch = require("./twitch");
 const TTL = 10 * 60_000;                 // Listen 10 Minuten merken – yt-dlp ist langsam
 const cache = new Map();                 // Schlüssel → { at, value }
 const MAX_CREATORS = 40;
-const PLATFORMS = { twitch: "Twitch", youtube: "YouTube", kick: "Kick" };
+const PLATFORMS = { twitch: "Twitch", youtube: "YouTube" };
 
 // Erlaubte Bild-Quellen für Vorschaubilder (werden über den eigenen Server geladen – kein Abruf fremder Server durch den Browser)
-const THUMB_HOSTS = [/(^|\.)jtvnw\.net$/i, /(^|\.)ytimg\.com$/i, /(^|\.)ggpht\.com$/i, /(^|\.)googleusercontent\.com$/i, /(^|\.)kick\.com$/i, /(^|\.)twitch\.tv$/i, /(^|\.)twitchcdn\.net$/i];
+const THUMB_HOSTS = [/(^|\.)jtvnw\.net$/i, /(^|\.)ytimg\.com$/i, /(^|\.)ggpht\.com$/i, /(^|\.)googleusercontent\.com$/i, /(^|\.)twitch\.tv$/i, /(^|\.)twitchcdn\.net$/i];
 
 async function cached(key, fn) {
   const hit = cache.get(key);
@@ -118,7 +118,7 @@ function register(app, auth) {
 
   // Gemerkte Creator (zuletzt genutzt + angeheftet)
   app.get("/api/streams/creators", auth.requireUser, (req, res) => {
-    const list = (req.user.creators || []).slice().sort((a, b) => String(b.usedAt || "").localeCompare(String(a.usedAt || "")));
+    const list = (req.user.creators || []).filter((c) => PLATFORMS[c.platform]).sort((a, b) => String(b.usedAt || "").localeCompare(String(a.usedAt || "")));
     res.json({ creators: list.map(publicCreator), links: yt.available(), search: twitch.enabled() });
   });
 
@@ -133,7 +133,6 @@ function register(app, auth) {
   // Creator nachschlagen und seine vergangenen Streams liefern
   app.get("/api/streams/creator", auth.requireUser, async (req, res) => {
     const platform = String(req.query.platform || "").toLowerCase();
-    if (platform === "kick") return res.status(400).json({ error: "Kick lässt sich nicht nach Creatorn durchsuchen. Füge den Link zu einem vergangenen Kick-Stream ein." });
     const c = resolveCreator(platform, req.query.name);
     if (!c) return res.status(400).json({ error: "Bitte einen Kanalnamen eingeben (z. B. „papaplatte“) oder den Link zum Kanal einfügen." });
     const limit = Math.min(24, Math.max(1, Number(req.query.limit) || 12));
@@ -184,7 +183,7 @@ function register(app, auth) {
   app.get("/api/streams/info", auth.requireUser, async (req, res) => {
     const url = String(req.query.url || "").trim();
     const platform = yt.platformOf(url);
-    if (!platform) return res.status(400).json({ error: "Bitte einen Link von YouTube, Twitch, Kick, TikTok, Instagram, X oder Vimeo einfügen" });
+    if (!platform) return res.status(400).json({ error: "Bitte einen Link von YouTube, Twitch, TikTok, Instagram, X oder Vimeo einfügen" });
     const src = yt.sourceOf(url);
     if (src && src.kind === "kanal") return res.status(400).json({ error: "Das ist ein Kanal. Suche den Creator über das Suchfeld oder füge den Link zu einem einzelnen Stream ein.", channel: true });
     if (!yt.available()) return res.status(503).json({ error: "Download per Link ist auf dem Server noch nicht installiert" });

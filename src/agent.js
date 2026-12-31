@@ -253,7 +253,7 @@ function register(app, auth) {
   app.post("/api/campaigns/:id/sources", auth.requireUser, (req, res) => {
     const c = own(req);
     const src = yt.sourceOf(req.body.url);
-    if (!src) return res.status(400).json({ error: "Bitte einen Kanal-, Playlist- oder Video-Link einfügen (YouTube, Twitch; einzelne Videos auch von Kick, TikTok, Instagram, X, Vimeo)" });
+    if (!src) return res.status(400).json({ error: "Bitte einen Kanal-, Playlist- oder Video-Link einfügen (YouTube, Twitch; einzelne Videos auch von TikTok, Instagram, X, Vimeo)" });
     c.sources = c.sources || [];
     if (c.sources.some((s) => s.url === src.url)) return res.status(409).json({ error: "Diese Quelle ist schon eingetragen" });
     if (c.sources.length >= MAX_SOURCES) return res.status(400).json({ error: `Höchstens ${MAX_SOURCES} Quellen je Kampagne` });
