@@ -224,10 +224,12 @@ footer .sp { flex: 1; }
 @media (max-width: 860px) { .gh { grid-template-columns: minmax(0, 1fr); gap: 26px; } .toc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .marks, .num, .two, .check { grid-template-columns: minmax(0, 1fr); } .shot i { width: 22px; height: 22px; font-size: 12px; box-shadow: 0 0 0 2px rgba(139,92,246,.35); } .shot { margin-left: -8px; margin-right: -8px; } }
 @media print {
   @page { margin: 14mm; }
-  html, body { background: #fff !important; } .amb, .hd, .toc, .endrow, footer .sp { display: none !important; }
+  :root, html, body { background: #fff !important; color-scheme: light !important; } .amb, .hd, .endrow, footer { display: none !important; }
   * { color: #111 !important; box-shadow: none !important; animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   section { padding: 14px 0 !important; } .gh { grid-template-columns: 1fr 1fr; } .gh h1 { font-size: 34px; } h2.big { font-size: 24px; }
-  .shot img { width: 78%; } .shot a { width: 100%; } .shot i { display: none; } .shot, .two, .tip, .marks li, .check li { break-inside: avoid; } .gt { break-after: avoid; }
+  .toc { gap: 6px; } .toc a { border-color: #bbb; } .toc i, .shot i { color: #fff !important; background: #7C3AED !important; } .check input { appearance: none; border: 1.5px solid #111; border-radius: 4px; background: #fff; }
+  .g { break-before: page; } #checkliste { break-before: auto; padding-top: 30px !important; } .shot { margin: 0 0 16px; } .shot a { width: 88%; }
+  .two, .check { grid-template-columns: 1fr 1fr !important; } .g h3 { break-after: avoid; } .toc { grid-template-columns: repeat(5, 1fr) !important; } .toc a { padding: 10px; font-size: 12px; } .hint { padding: 14px 0 0 !important; font-size: 11px; } .shot, .two, .tip, .marks li, .check li { break-inside: avoid; } .gt { break-after: avoid; }
   .marks li::before, .num li::before { color: #fff !important; } .tip, .two > div, .check label { background: #fff; border-color: #bbb; } .marks li, .num li { font-size: 13px; }
 }
 </style>
