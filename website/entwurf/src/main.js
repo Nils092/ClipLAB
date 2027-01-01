@@ -62,7 +62,7 @@ function blocksStage() {
   for (let i = 0; i < N; i++) { const r = 2.2 + rnd() * 2.6, a = rnd() * 6.283, b = Math.acos(2 * rnd() - 1);                                          // Wolke
     put(1, i, r * Math.sin(b) * Math.cos(a) * 1.25, r * Math.cos(b) * 0.78, r * Math.sin(b) * Math.sin(a) * 0.8, new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3))); }
   const byKind = [...Array(N).keys()].sort((a, b) => kind[a] - kind[b] || a - b);                                                                    // Wand, nach Farbe sortiert
-  const tall = innerWidth / innerHeight < 0.8;
+  const tall = innerWidth / innerHeight < 1.05;
   byKind.forEach((i, n) => { if (tall) { const row = Math.floor(n / 8), col = n % 8, gap = row >= 6 ? 2 : row >= 3 ? 1 : 0; put(2, i, (col - 3.5) * U, (3.5 - row) * U - (gap - 1) * 0.34, 0); }
     else { const col = Math.floor(n / 4), row = n % 4, gap = col >= 11 ? 2 : col >= 6 ? 1 : 0; put(2, i, (col - 7.5) * U * 0.98 + (gap - 1) * 0.42, (row - 1.5) * U, 0); } });
   const H = [2, 4, 3, 6, 4, 5, 3, 5, 3, 5, 4, 6, 2, 4, 5, 3]; let n = 0;                                                                                          // Skyline: 16 Türme, zusammen 64 Steine
@@ -96,7 +96,7 @@ function blocksStage() {
     const wall = 1 - clamp(Math.abs(s - 2) / 0.75), face = ease(clamp(wall));
     if (!drag) { velY *= 0.94; velX *= 0.9; } rotY += velY; rotX = clamp(rotX + velX, -0.6, 0.6); if (!drag) { rotX *= 0.96; }
     if (!reduce) spin += dt * 0.16 * (1 - face);
-    const sky = ease(clamp((s - 2.35) / 0.65)), hero = ease(clamp(1 - s / 0.6)), narrow = camera.aspect < 0.8, dist = (narrow ? 19 : 12.5) + face * (narrow ? 4 : 3.5) + sky * (narrow ? 6 : 2.2); scene.fog.near = dist * 0.85; scene.fog.far = dist * 0.85 + 15;
+    const sky = ease(clamp((s - 2.35) / 0.65)), hero = ease(clamp(1 - s / 0.6)), narrow = camera.aspect < 1.05, dist = (narrow ? 19 : 12.5) + face * (narrow ? 4 : 3.5) + sky * (narrow ? 6 : 2.2); scene.fog.near = dist * 0.85; scene.fog.far = dist * 0.85 + 15;
     camera.position.set(0, 0.6 + (1 - face) * 0.5, dist); camera.lookAt(0, -0.1, 0);
     const free = spin + rotY + 0.6, calm = Math.sin(t * 0.22) * 0.42 + rotY * 0.5 - 0.35;
     group.rotation.set(mix(0.32, 0.02, face) * (1 - sky * 0.6) + rotX, mix(mix(free, calm, sky), rotY * 0.25, face), 0);
@@ -171,7 +171,7 @@ function cardStage() {
         cards.forEach((c, i) => { const k = ease(clamp(rebuild * 1.6 - (i / cards.length) * 0.6)); c.b.position.set(mix(c.from.p.x, c.p0.x, k), mix(c.from.p.y, c.p0.y, k) + Math.sin(k * Math.PI) * 1.1, mix(c.from.p.z, c.p0.z, k)); q.copy(c.from.q).slerp(c.to, k); c.b.quaternion.set(q.x, q.y, q.z, q.w); c.b.velocity.setZero(); c.b.angularVelocity.setZero(); });
         if (rebuild === 1) { rebuild = -1; fallen = false; world.defaultContactMaterial.friction = 0.55; sec.classList.remove("down"); cards.forEach((c) => { c.b.position.copy(c.p0); c.b.quaternion.copy(c.q0); c.b.sleep(); }); } }
       else if (fallen) world.step(1 / 60, dt, 3);
-      sync(); if (!reduce) swing += dt * 0.12; const narrow = camera.aspect < 0.8, d = narrow ? 17 : 11.5, ang = 0.72 + Math.sin(swing) * 0.22, ox = narrow ? 0 : 2.3, tx = Math.cos(ang) * ox, tz = -Math.sin(ang) * ox;   // schräg von vorn, das Haus steht links im Bild
+      sync(); if (!reduce) swing += dt * 0.12; const narrow = camera.aspect < 1.05, d = narrow ? 17 : 11.5, ang = 0.72 + Math.sin(swing) * 0.22, ox = narrow ? 0 : 2.3, tx = Math.cos(ang) * ox, tz = -Math.sin(ang) * ox;   // schräg von vorn, das Haus steht links im Bild
       camera.position.set(Math.sin(ang) * d + tx, narrow ? 4.4 : 3.0, Math.cos(ang) * d + tz); camera.lookAt(tx, narrow ? 1.1 : 1.9, tz); fx.render();
     }
     requestAnimationFrame(frame);
