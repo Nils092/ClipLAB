@@ -549,6 +549,21 @@ for (const pth of ["/admin", "/admin.html"]) app.get(pth, (req, res) => {
   if (!u || u.role !== "admin") return res.redirect("/");
   res.sendFile(path.join(pub, "admin.html"), { "Cache-Control": "no-store" });
 });
+// Suchmaschinen: Nur die öffentlichen Seiten der Live-Version sollen bei Google erscheinen, die Testversion gar nicht
+const SEO_PAGES = ["/willkommen", "/anleitung"];
+const live = config.appEnv !== "test" && config.baseUrl.startsWith("https://");
+app.get("/robots.txt", (req, res) => {
+  const txt = live
+    ? `User-agent: *\n${["/api/", "/auth/", "/admin", "/home", "/streams", "/auto", "/edit", "/bibliothek", "/einstellungen", "/studio", "/bericht"].map((p) => `Disallow: ${p}`).join("\n")}\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`
+    : "User-agent: *\nDisallow: /\n";
+  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" }); res.end(txt);
+});
+app.get("/sitemap.xml", (req, res) => {
+  if (!live) { res.writeHead(404); return res.end(); }
+  const day = new Date().toISOString().slice(0, 10);
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SEO_PAGES.map((p) => `  <url><loc>${config.baseUrl}${p}</loc><lastmod>${day}</lastmod></url>`).join("\n")}\n</urlset>\n`;
+  res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }); res.end(xml);
+});
 app.static(pub);
 
 app.listen(config.port, () => {

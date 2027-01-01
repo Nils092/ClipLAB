@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /entwurf/
+Disallow: /dashboard/
+
+Sitemap: https://imakio.de/sitemap.xml
