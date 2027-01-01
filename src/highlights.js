@@ -222,22 +222,37 @@ async function askClaude(prompt) {
 }
 
 // Kostenlose Alternative zu Claude: ein Sprachmodell bei Groq (derselbe Schlüssel wie fürs Mitschreiben)
-async function askGroq(prompt, again = true) {
+async function askGroq(prompt, again = true, plain = false) {
+  // Das Modell denkt erst nach; diese Denk-Tokens zählen mit. Zu knapp bemessen bricht die Antwort mitten im JSON ab.
+  const body = { model: config.groq.llm, temperature: 0.4, max_tokens: 8000, messages: [{ role: "user", content: prompt }] };
+  if (!plain) { body.response_format = { type: "json_object" }; body.reasoning_effort = "low"; }
   const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST", headers: { Authorization: `Bearer ${config.groq.apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({ model: config.groq.llm, temperature: 0.4, max_tokens: 2000, response_format: { type: "json_object" }, messages: [{ role: "user", content: prompt }] }),
-    signal: AbortSignal.timeout(120_000),
+    body: JSON.stringify(body), signal: AbortSignal.timeout(120_000),
   });
   const j = await r.json().catch(() => ({}));
   if (r.status === 429 && again) {   // Minutenlimit des kostenlosen Tarifs: kurz warten, einmal neu versuchen
     const m = /try again in (?:(\d+)m)?([\d.]+)s/i.exec(j.error?.message || ""); const wait = m ? (+m[1] || 0) * 60 + (+m[2] || 0) + 1 : 20;
-    if (wait <= 90) { await new Promise((ok) => setTimeout(ok, wait * 1000)); return askGroq(prompt, false); }
+    if (wait <= 90) { await new Promise((ok) => setTimeout(ok, wait * 1000)); return askGroq(prompt, false, plain); }
+  }
+  if (r.status === 400 && !plain) {
+    // Groq hat die Antwort als ungültiges JSON verworfen: erst retten, was da ist, sonst einmal ohne JSON-Zwang fragen
+    const got = looseJson(j.error?.failed_generation);
+    if (got && Array.isArray(got.clips) && got.clips.length) return got;
+    return askGroq(prompt, again, true);
   }
   if (!r.ok) throw new Error(j.error?.message || `Groq antwortet mit ${r.status}`);
-  const text = String(j.choices?.[0]?.message?.content || "");
-  const a = text.indexOf("{"), b = text.lastIndexOf("}");
-  if (a < 0 || b < a) throw new Error("Das Sprachmodell hat kein JSON geliefert");
-  return JSON.parse(text.slice(a, b + 1));
+  const out = looseJson(j.choices?.[0]?.message?.content);
+  if (!out) throw new Error("Das Sprachmodell hat kein JSON geliefert");
+  return out;
+}
+// JSON aus einer Antwort holen; ist sie am Ende abgeschnitten, bleiben die vollständigen Clips davor erhalten
+function looseJson(text) {
+  text = String(text || ""); const a = text.indexOf("{"); if (a < 0) return null;
+  const b = text.lastIndexOf("}");
+  try { return JSON.parse(text.slice(a, b + 1)); } catch {}
+  for (let i = text.lastIndexOf("}"); i > a; i = text.lastIndexOf("}", i - 1)) { try { return JSON.parse(text.slice(a, i + 1) + "]}"); } catch {} }
+  return null;
 }
 const brain = () => (config.claude.apiKey ? "claude" : config.groq.apiKey && config.groq.llm ? "groq" : null);
 
