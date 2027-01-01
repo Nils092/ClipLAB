@@ -118,3 +118,8 @@ Bei jeder Änderung in `website/` lädt die GitHub Action `.github/workflows/dep
 - Dunkle Bühne mit echtem 3D (three.js): 64 Bausteine werden beim Scrollen vom Würfel zur Wolke (sammeln), zur sortierten Wand (sortieren) und zur Skyline (bauen), am Ende geht das Licht an. Ziehen dreht das Objekt, der Zeiger schiebt Steine zur Seite, ein Klick schickt eine Welle hindurch.
 - Darunter ein Kartenhaus mit echter Physik (cannon-es): Berühren lässt es einstürzen, „Wieder aufbauen“ setzt es zurück.
 - Quelle: `entwurf/src/main.js`. Bauen: in einem Ordner mit `npm i three@0.170 cannon-es esbuild` und dann `npx esbuild main.js --bundle --minify --format=iife --target=es2020 --outfile=app.js`.
+
+## Kartenhaus und kürzerer Film (01.01.2027)
+- **Kartenhaus** im Abschnitt „Ideen-Funke“ (`#funke`): echtes 3D mit Physik (three.js + cannon-es), Quelle `entwurf/src/karten.js`, Paket `karten.js` (rund 150 KB übertragen). `fx.js` lädt es erst, wenn der Abschnitt näher kommt. Berühren lässt es einstürzen, „Wieder aufbauen“ oder „Neuer Funke“ stellt es wieder hin. Ohne WebGL bleibt der Abschnitt wie vorher.
+  Neu bauen: in einem Ordner mit `npm i three@0.170 cannon-es esbuild` → `npx esbuild karten.js --bundle --minify --format=iife --target=es2020 --outfile=website/karten.js`.
+- **Film im Hero**: rund 15 statt 30 Sekunden (`speed: 0.27` in `app.js`). Die Kamera fährt durchgehend (monotone Spline in `landscape.js`, `TAN`/`at`) statt an jedem Kapitel zu halten; die Auflösung passt sich früher an (Ziel unter 10 ms je Bild).

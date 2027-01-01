@@ -225,6 +225,10 @@
   // ---- Ideen-Funke: "Was wäre, wenn …" zum Durchklicken; der alte Satz zerfällt in Lichtpunkte ----
   const L = () => (window.imakioLang && window.imakioLang.get() === "en" ? 1 : 0);
   const line = $("sparkLine"), note = $("sparkNote"), next = $("sparkNext"), mail = $("sparkMail"), fxc = $("sparkFx");
+  // Kartenhaus: das 3D-Paket (karten.js) wird erst geladen, wenn der Abschnitt näher kommt
+  { const sec = $("funke"), cvs = $("kartenhaus"); let ok = false; try { ok = !!document.createElement("canvas").getContext("webgl2"); } catch (e) {}
+    if (sec && cvs && ok && "IntersectionObserver" in window) { sec.classList.add("kh-on");
+      const io = new IntersectionObserver((es) => { if (!es[0].isIntersecting) return; io.disconnect(); const sc = document.createElement("script"); sc.src = "karten.js?v=202701010230"; sc.async = true; sc.onerror = () => sec.classList.remove("kh-on"); document.body.appendChild(sc); }, { rootMargin: "900px" }); io.observe(sec); } }
   if (line && next) {
     const IDEAS = [
       [["… jede gute Idee in einer Woche einen Prototyp hätte?", ""], ["… every good idea had a prototype within a week?", ""]],
@@ -264,7 +268,7 @@
       line.textContent = txt; note.textContent = hint || " "; line.classList.add("show");
       if (mail) mail.href = "mailto:info@imakio.de?subject=" + encodeURIComponent(L() ? "Idea for imakio" : "Idee für imakio") + "&body=" + encodeURIComponent((L() ? "What if " : "Was wäre, wenn ") + txt.replace(/^…\s*/, "") + "\n\n");
     };
-    next.addEventListener("click", () => set(n + 1, true));
+    next.addEventListener("click", () => { set(n + 1, true); if (window.imakioKarten) window.imakioKarten.again(); });   // ein neuer Funke baut das eingestürzte Kartenhaus wieder auf
     addEventListener("langchange", () => set(n, false));
     set(0, false);
   }

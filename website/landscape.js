@@ -363,7 +363,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   // Einmalige Sequenz „Der Funke“: ein Lichtpunkt fällt aus dem Himmel in den See (T1), steigt als leuchtender Einfall wieder auf (bis T2)
   // und zieht dann flussabwärts voraus – dorthin, wo später die Stadt entsteht (bis T3). Er stößt an, was danach gebaut wird.
   let sea = null, seaT = 0, seaDone = false; const T1 = 1.3, T2 = 3.3, T3 = 6.9;
-  const seaStart = (p) => { const az = at(p, 2) + drift, zI = az + 6.6, I = [xc(zI) + 0.3, 0, zI], S = [I[0] - 7.5, 9.5, zI + 11], ev = [];
+  const seaStart = (p) => { const F = window.imakioFilm, az = at(Math.min(4, p + (F && F.play ? F.speed * 2.6 : 0)), 2) + drift, zI = az + 5.6,   /* im laufenden Film liegt der Einschlag dort, wo die Kamera gleich ist */ I = [xc(zI) + 0.3, 0, zI], S = [I[0] - 7.5, 9.5, zI + 11], ev = [];
     ev.push({ t: T1, x: 0.3, z: zI, s: 5.5, k: 1 }, { t: T1 + 0.8, x: 0.3, z: zI, s: 3.2, k: 4 }, { t: T1 + 1.7, x: 0.3, z: zI, s: 2.2, k: 4 }, { t: T2 + 0.5, x: 0.2, z: zI + 1.6, s: 1.6, k: 0 }, { t: T2 + 1.1, x: 0.1, z: zI + 5.2, s: 1.4, k: 0 });
     const pos = (t) => { if (t < T1) { const k = Math.pow(clamp(t / T1), 1.7); return [mix(S[0], I[0], k), mix(S[1], I[1], k), mix(S[2], I[2], k)]; }
       if (t < T2) { const u = (t - T1) / (T2 - T1), e = 1 - Math.pow(1 - u, 3); return [I[0], 1.3 * e + 0.05 * Math.sin(t * 3.1), I[2]]; }
@@ -405,7 +405,11 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   const KEY = [/* Höhe, Neigung, Weg */ [0.95, 0.045, 0], [0.62, 0.07, 7], [6.6, -0.10, 16], [2.3, -0.02, 27.0], [1.05, 0.03, 31.2],
     // Nach dem Hero bleibt der Blick auf der Stadt: die Kamera steigt über die ganze Seite hinweg nur langsam auf und zieht sich zurück, bis zum Sonnenaufgang am Schluss
     [1.2, 0.028, 31.0], [1.45, 0.02, 30.6], [1.8, 0.01, 30.2], [2.2, -0.005, 29.7], [2.7, -0.025, 29.1], [3.4, -0.045, 28.3], [4.2, -0.07, 27.5]];
-  const at = (p, i) => { const k = Math.min(KEY.length - 2, Math.floor(p)), t = clamp(p - k), e = t * t * (3 - 2 * t); return mix(KEY[k][i] || 0, KEY[k + 1][i] || 0, e); };
+  // Kamerafahrt ohne Halt: zwischen den Stützpunkten läuft eine durchgehende Kurve (monotone kubische Spline). Sie bremst nur dort,
+  // wo die Richtung wirklich wechselt, und schießt nirgends über die Stützwerte hinaus – vorher hielt die Kamera an jedem Kapitel an.
+  const TAN = [0, 1, 2, 3].map((i) => { const v = KEY.map((k) => k[i] || 0), n = v.length; return v.map((x, k) => { if (k === 0 || k === n - 1) return 0; const a = x - v[k - 1], b = v[k + 1] - x; return a * b <= 0 ? 0 : 2 * a * b / (a + b); }); });
+  const at = (p, i) => { const k = Math.min(KEY.length - 2, Math.max(0, Math.floor(p))), t = clamp(p - k), t2 = t * t, t3 = t2 * t, a = KEY[k][i] || 0, b = KEY[k + 1][i] || 0;
+    return (2 * t3 - 3 * t2 + 1) * a + (t3 - 2 * t2 + t) * TAN[i][k] + (-2 * t3 + 3 * t2) * b + (t3 - t2) * TAN[i][k + 1]; };
   // Jahreslauf: Scrollstand → Schneegrenze, Wiese, Laub, Kahlheit, Blüte, Tag, Abendrot, Sonnenstand (Seite, Höhe)
   const YEAR = [[0, -1.2, [0.10, 0.10, 0.075], [0.10, 0.08, 0.06], 1, 0, 0, 0, 0.40, -0.06], [0.45, 0.2, [0.13, 0.13, 0.06], [0.16, 0.16, 0.08], 0.8, 0.2, 0.38, 1, 0.40, 0.045], [1, 3.1, [0.125, 0.180, 0.055], [0.15, 0.27, 0.06], 0.1, 1, 0.86, 0.30, 0.60, 0.26], [1.45, 5.6, [0.100, 0.150, 0.048], [0.12, 0.25, 0.05], 0, 0.3, 1, 0.05, 0.78, 0.60],
     [2.05, 7.4, [0.092, 0.130, 0.044], [0.065, 0.165, 0.032], 0, 0, 1, 0, 0.85, 0.72], [2.45, 5.8, [0.230, 0.155, 0.045], [0.62, 0.235, 0.035], 0, 0, 0.82, 0.70, 0.46, 0.17], [2.72, 4.6, [0.170, 0.110, 0.040], [0.42, 0.14, 0.035], 0.2, 0, 0.30, 1, 0.46, 0.02], [3.05, 3.4, [0.12, 0.09, 0.045], [0.24, 0.11, 0.04], 0.5, 0, 0, 0.4, 0.46, -0.08], [4, 2.6, [0.10, 0.08, 0.05], [0.15, 0.09, 0.05], 0.7, 0, 0, 0, 0.46, -0.1],
@@ -420,8 +424,8 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     let a0 = s.bottom - mid, p0 = 4, pg = 4 + SECS.length; for (let i = 0; i < SECS.length; i++) { const q = SECS[i].getBoundingClientRect(), a = q.top + Math.min(q.height / 2, innerHeight * 0.6); if (a >= mid) { pg = p0 + clamp((mid - a0) / Math.max(1, a - a0)); break; } a0 = a; p0 = 5 + i; }
     pg = 4 + (pg - 4) * 7 / SECS.length;   // die Fahrt hinter der Seite reicht immer bis zum Sonnenaufgang (Stand 11), egal wie viele Abschnitte es gibt
     return mix(fp, pg, sm(pg - 4, 0.12, 0.6)); };
-  // Im Film läuft die Fahrt schneller als der Text: jede Etappe ist nach FAST ihrer Kapitelzeit angekommen und ruht dann, bis der Text wechselt
-  const FAST = 0.58, warp = (p) => { if (p >= 4) return p; const k = Math.floor(p); return k + Math.min(1, (p - k) / FAST); };
+  // Die Fahrt läuft im Film gleichmäßig durch (kein Vorauseilen und Warten mehr): der Film dauert rund 15 Sekunden
+  const warp = (p) => p;
 
   function render(p) {
     size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;
@@ -490,18 +494,18 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const deep = shown > 4.5; qs = deep ? 0.62 : 1; if (deep && ++tick % (small ? 3 : 2)) return;   // hinter Inhalten: geringere Schärfe, jedes zweite (Handy: dritte) Bild
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
     if (reduce) { const p = Math.round(progress() * 40) / 40, k = p + "|" + key + "|" + cv.clientWidth + "x" + cv.clientHeight + "|" + body.dataset.theme; if (k === still) return; still = k; fade = rise = 1; time = 12; render(warp(p)); return; }
-    time += dt * 0.62; { const pr = progress(); shown += (pr - shown) * Math.min(1, dt * (pr > 4 || shown > 4.02 ? 0.7 : 1.9)); }   // hinter den Inhalten folgt der Hintergrund dem Scrollen nur träge smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
+    time += dt * 0.62; { const pr = progress(); shown += (pr - shown) * Math.min(1, dt * (pr > 4 || shown > 4.02 ? 0.7 : 3.2)); }   // hinter den Inhalten folgt der Hintergrund dem Scrollen nur träge smx += (mx - smx) * Math.min(1, dt * 1.6); smy += (my - smy) * Math.min(1, dt * 1.6);
     fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 2.9); rise = 1 - Math.pow(1 - r0, 3);
     drift = 7 * (1 - Math.exp(-time * 0.009)) * (1 - sm(shown, 1.0, 2.6));   // langsames Gleiten, das vor der Stadt ausläuft
     if (!sea && shown < 0.08) seaDone = false;                                                                   // zurück am Anfang: die Szene ist wieder scharf
     if (!sea && !seaDone && warp(shown) > 0.45 && shown < 1.6 && rise > 0.98) { seaDone = true; seaStart(warp(shown)); }   // einmal je Durchlauf, sobald der See im Frühling erreicht ist: der Funke fällt
-    if (sea && (seaT += dt) > T3 + 1.2) sea = null; body.classList.toggle("sea", !!sea && seaT < T3 - 0.6);
+    if (sea && (seaT += dt * 1.25) > T3 + 1.2) sea = null; body.classList.toggle("sea", !!sea && seaT < T3 - 0.6);
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
     render(warp(shown)); if (!probe) return;
     // Echte Rechenzeit eines Bildes messen (nicht die Bildrate: verborgene oder gedrosselte Fenster sähen sonst wie schwache Grafik aus)
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const ms = performance.now() - t0; if (frames === 12) return;
-    if (ms > 15 && q0 > 0.45) { q0 = Math.max(0.45, q0 * (ms > 32 ? 0.65 : 0.82)); frames = 12; }
+    if (ms > 10 && q0 > 0.45) { q0 = Math.max(0.45, q0 * (ms > 24 ? 0.65 : 0.82)); frames = 12; }   // Ziel: unter 10 ms je Bild, damit die Fahrt auch auf schwächerer Grafik flüssig bleibt
     else if (ms > 60 && !force) { lost = true; body.classList.remove("scape"); }     // selbst klein gerechnet zu langsam: Landschaft aus
   }
   requestAnimationFrame(loop);

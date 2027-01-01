@@ -40,7 +40,7 @@
     [".stops b", "Dream"], [".stops b", "Spark"], [".stops b", "Sketch"], [".stops b", "Prototype"], [".stops b", "Live"],
     [".stops span", "A thought in the shower."], [".stops span", "It won’t let you go."], [".stops span", "First on paper, then on screen."], [".stops span", "Something real to try."], [".stops span", "Out into the world."],
     // Funke
-    ["#funke .eyebrow", '<span class="chap">09</span>Idea spark'], ["#funke-t", "What <em>if …</em>"], ["#sparkNext", "New spark ✦"], ["#sparkMail", "Submit this idea"],
+    ["#funke .eyebrow", '<span class="chap">09</span>Idea spark'], ["#funke-t", "What <em>if …</em>"], ["#sparkNext", "New spark ✦"], ["#sparkMail", "Submit this idea"], [".kh-a", "A house of ideas. Go on, touch it."], [".kh-b", "Ideas are wobbly. Until someone builds them."], [".kh-again", "Rebuild"],
     ["#funke .hint-line", "Or send us your own – the best one becomes the next project."], [".s-spark", 'click me <svg viewBox="0 0 60 40" width="46" height="30"><path d="M4 6c18 2 34 10 44 26M48 32l-9-3M48 32l2-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
     // Himmel
     // Wand

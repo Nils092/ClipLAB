@@ -1954,3 +1954,18 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
 .manifest .foto-breit { max-width: 980px; } .manifest .foto-breit img { aspect-ratio: 21 / 10; object-position: 50% 62%; }
 .foto-hinweis { margin-top: 34px; font-size: 13px !important; color: var(--muted) !important; }
 @media (max-width: 640px) { .foto-breit img, .manifest .foto-breit img { aspect-ratio: 4 / 3; } }
+
+/* ---- Kartenhaus im Ideen-Funken (01.01.2027): echtes 3D mit Physik (karten.js, wird erst bei Bedarf geladen) ---- */
+.kh { display: none; position: relative; text-align: center; }
+.spark.kh-on .kh { display: block; }
+.kh canvas { display: block; width: 100%; height: clamp(300px, 34vw, 470px); touch-action: pan-y; cursor: pointer; opacity: 0; transition: opacity .8s ease; }
+.spark.kh-ok .kh canvas { opacity: 1; }
+.kh-tip { margin: 2px 0 0; min-height: 1.6em; font-size: 14px; color: var(--muted); display: grid; } .kh-tip span { grid-area: 1 / 1; transition: opacity .45s ease, transform .45s ease; }
+.kh-tip .kh-b { opacity: 0; transform: translateY(6px); color: var(--ink); font: italic 800 clamp(17px, 1.5vw, 21px)/1.3 var(--display); }
+.spark.down .kh-tip .kh-a { opacity: 0; } .spark.down .kh-tip .kh-b { opacity: 1; transform: none; }
+.kh-again { margin-top: 10px; opacity: 0; pointer-events: none; transition: opacity .4s ease .5s; } .spark.down .kh-again { opacity: 1; pointer-events: auto; }
+@media (min-width: 900px) {
+  .spark.kh-on .spark-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
+  .spark.kh-on .spark-line { min-height: 3.3em; }
+}
+@media (max-width: 899px) { .kh { margin-top: 18px; } .kh canvas { height: clamp(280px, 78vw, 400px); } }
