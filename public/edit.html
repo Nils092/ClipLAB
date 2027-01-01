@@ -86,7 +86,7 @@ dialog[open] { animation: rise .25s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .cmd, .player .busy i { animation: none !important; } }
 </style>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=16"></script>
+<script src="/nav.js?v=17"></script>
 </head>
 <body>
 <div class="wrap">
@@ -155,7 +155,7 @@ dialog[open] { animation: rise .25s ease-out both; }
     <div class="row between"><div><h2>Export</h2><p class="hint" id="dMeta"></p></div><button class="small" id="dClose" aria-label="Schließen">✕</button></div>
     <label>Dateiname<input id="dName" maxlength="80"><span class="hint">So heißt die heruntergeladene Datei. Der Name steht nicht im Video.</span></label>
     <div class="stack" style="gap:6px"><p class="eyebrow">Auflösung</p><div class="seg" id="dRes"><button type="button" data-q="720">720p</button><button type="button" data-q="1080" class="on">1080p</button></div><p class="hint" id="dHint"></p></div>
-    <div class="row" style="justify-content:flex-end"><button id="dSave">▣ In Bibliothek speichern</button><a class="btn primary" id="dGo" download>↓ Exportieren</a></div>
+    <div class="row" style="justify-content:flex-end"><button id="dSave" data-lib>▣ In Bibliothek speichern</button><a class="btn primary" id="dGo" download>↓ Exportieren</a></div>
   </div>
 </dialog>
 

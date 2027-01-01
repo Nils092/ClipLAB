@@ -179,7 +179,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
 </head>
 <body>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=16"></script>
+<script src="/nav.js?v=17"></script>
 <script src="/tiktok-ui.js?v=1"></script>
 <div class="wrap">
   <div class="top">
@@ -284,7 +284,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     </div>
 
     <div class="stack uploads" id="uploads"></div>
-    <p class="hint">Nur Videos verwenden, für die du die Rechte hast.</p>
+    <p class="hint">Nur Videos verwenden, für die du die Rechte hast. Fertige Clips werden nach dem Laden gelöscht.</p>
   </section>
 
   <section class="panel stack">
@@ -358,7 +358,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     <ul class="aglog" id="agLog"></ul>
   </section>
   </div>
-  <p class="foot">ClipLab ist ein Projekt von <a href="https://imakio.de">imakio</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/nutzungsbedingungen">Nutzungsbedingungen</a></p>
+  <p class="foot">ClipLab ist ein Projekt von <a href="https://imakio.de">imakio</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> · <a href="/melden">Inhalt melden</a></p>
 </div>
 <script>
 (() => {
@@ -713,12 +713,13 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
   window.addEventListener("dragover", (e) => e.preventDefault());
   window.addEventListener("drop", (e) => e.preventDefault());
 
-  function upload(f) {
+  async function upload(f) {
     if (info.maxMB && f.size > info.maxMB * 1048576) return banner(`${f.name} ist zu groß (max. ${info.maxMB} MB)`, true);
+    if (!(await window.clipLabNav.rights())) return;
     const bar = el("i"), pct = el("span", { class: "hint" }, "0 %");
     const row = el("div", { class: "stack" }, el("div", { class: "row between" }, el("span", {}, f.name), pct), el("div", { class: "bar" }, bar));
     $("uploads").append(row);
-    const q = new URLSearchParams({ name: f.name, opts: JSON.stringify(options()) });
+    const q = new URLSearchParams({ name: f.name, rights: "1", opts: JSON.stringify(options()) });
     const x = new XMLHttpRequest();
     x.open("POST", "/api/projects/upload?" + q);
     x.setRequestHeader("Content-Type", f.type || "application/octet-stream");
@@ -735,9 +736,10 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     e.preventDefault();
     const url = $("ytUrl").value.trim();
     if (!url) return;
+    if (!(await window.clipLabNav.rights())) return;
     $("ytBtn").disabled = true;
     try {
-      await api("/api/projects/link", { method: "POST", body: { url, from: $("secFrom").value, to: $("secTo").value, opts: options() } });
+      await api("/api/projects/link", { method: "POST", body: { url, from: $("secFrom").value, to: $("secTo").value, rights: true, opts: options() } });
       $("ytUrl").value = ""; $("secFrom").value = ""; $("secTo").value = ""; ["oCreator", "oHandle", "oFormat", "oEpisode"].forEach((i) => ($(i).value = ""));
       banner("Link übernommen – das Video wird heruntergeladen."); load();
     }
@@ -826,7 +828,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     actions.append(del);
     bodyEl.append(actions);
     if (p.note && openClips.has(p.id)) bodyEl.append(el("p", { class: "hint" }, p.note));
-    if (p.status === "fertig" && openClips.has(p.id)) bodyEl.append(el("p", { class: "hint" }, p.sourceUntil ? `Nachschneiden möglich bis ${new Date(p.sourceUntil).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })} Uhr, dann wird das Rohmaterial gelöscht. Die Clips bleiben.` : p.hasSource ? "" : "Rohmaterial gelöscht. Die Clips bleiben, zum Nachschneiden das Fenster neu scannen."));
+    if (p.status === "fertig" && openClips.has(p.id)) bodyEl.append(el("p", { class: "hint" }, p.sourceUntil ? `Lade deine Clips jetzt: Sie werden hier nicht aufbewahrt. Nachschneiden geht bis ${new Date(p.sourceUntil).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })} Uhr, dann wird der Scan gelöscht.` : "Lade deine Clips jetzt: Sie werden hier nicht aufbewahrt."));
     if (p.clips && openClips.has(p.id)) {
       const grid = el("div", { class: "clips" });
       p.clips.forEach((c) => {
@@ -872,7 +874,10 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
   function clipCard(p, c) {
     const key = p.id + c.id;
     const base = `/api/projects/${p.id}/clips/${c.id}`;
-    const media = c.status === "bereit"
+    const rebuild = async () => { try { await api(base, { method: "PATCH", body: { rebuild: true } }); banner("Der Clip wird noch einmal erstellt."); load(); } catch (e) { banner(e.message, true); } };
+    const media = c.status === "bereit" && c.gone
+      ? el("div", { class: "ph" }, "Geladen. Die Datei ist auf dem Server gelöscht.", p.hasSource ? el("button", { class: "small", style: "margin-top:10px", onclick: rebuild }, "Noch einmal erstellen") : null)
+      : c.status === "bereit"
       ? player(`${base}/video?preview=1&v=${c.version}`, `${base}/thumb?v=${c.version}`)
       : el("div", { class: "ph" }, c.status === "fehler" ? "Rendern fehlgeschlagen: " + (c.error || "") : "Clip wird geschnitten …");
     const hook = el("input", { value: c.hook || "", maxlength: 120 });
@@ -906,7 +911,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     const openPost = () => postDialog({ title: "Clip posten", durationSec: c.end - c.start, caption: [caption.value.trim(), tags.value.trim()].filter(Boolean).join("\n\n"),
       onSend: async (o) => { await api(`${base}/post`, { method: "POST", body: { accountIds: o.ids, caption: o.caption, scheduledAt: o.scheduledAt, tiktok: o.tiktok } }); banner(`Clip eingeplant für ${o.ids.length} Account${o.ids.length > 1 ? "s" : ""} – Status im Protokoll.`); load(); } });
 
-    const ready = c.status === "bereit";
+    const ready = c.status === "bereit" && !c.gone;
     const node = el("div", { class: "clip", "data-cid": c.id, "data-version": c.version, "data-status": c.status },
       media,
       el("div", { class: "meta" }, `${tc(c.start)}–${tc(c.end)} · ${Math.round(c.end - c.start)} s · ${SCORE[(p.opts && p.opts.goal) || "funny"] || "Score"} ${c.score}/10${c.cutInfo && c.cutInfo.cuts ? ` · ${c.cutInfo.cuts} Schnitt${c.cutInfo.cuts > 1 ? "e" : ""}, ${String(c.cutInfo.removed).replace(".", ",")} s Pause raus` : ""}${c.posted ? ` · ${c.posted}× eingeplant` : ""}`),
@@ -918,7 +923,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
         ready ? copyButton(() => [caption.value.trim(), tags.value.trim()].filter(Boolean).join("\n\n")) : null,
         ready ? shareButton(`${base}/video?dl=1&v=${c.version}`, c.hook, () => [caption.value.trim(), tags.value.trim()].filter(Boolean).join("\n\n")) : null,
         el("a", { class: "btn small", href: `/edit#p=${encodeURIComponent(p.id)}&c=${encodeURIComponent(c.id)}` }, "Bearbeiten"),
-        ready ? (() => { const b = el("button", { class: "small" }, c.saved ? "✓ Bibliothek" : "In Bibliothek"); b.onclick = async () => { try { const r = await api(`${base}`, { method: "PATCH", body: { saved: !c.saved } }); c.saved = r.clip.saved; b.textContent = c.saved ? "✓ Bibliothek" : "In Bibliothek"; } catch (e) { banner(e.message, true); } }; return b; })() : null,
+        ready ? (() => { const b = el("button", { class: "small", "data-lib": "" }, c.saved ? "✓ Bibliothek" : "In Bibliothek"); b.onclick = async () => { try { const r = await api(`${base}`, { method: "PATCH", body: { saved: !c.saved } }); c.saved = r.clip.saved; b.textContent = c.saved ? "✓ Bibliothek" : "In Bibliothek"; } catch (e) { banner(e.message, true); } }; return b; })() : null,
         save),
       el("details", {}, el("summary", {}, "Caption & Hashtags bearbeiten, Zuschnitt"),
         el("div", { class: "stack", style: "padding-top:10px" },

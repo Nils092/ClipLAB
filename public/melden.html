@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inhalt melden – ClipLab</title>
+<meta name="description" content="Rechteinhaber können hier Inhalte melden, die ohne Erlaubnis mit ClipLab geclippt wurden. Wir prüfen jede Meldung und löschen zügig.">
+<link rel="canonical" href="https://cliplab.imakio.de/melden">
+<style>
+@font-face { font-family: "Poppins"; font-weight: 700; font-display: swap; src: url("fonts/poppins-700.woff") format("woff"); }
+@font-face { font-family: "Lora"; font-weight: 400 700; font-display: swap; src: url("fonts/lora.woff") format("woff"); }
+:root { color-scheme: dark; }
+body { background: transparent; color: #D6D6D6; font: 17px/1.65 "Lora", Georgia, serif; max-width: 68ch; margin: 40px auto; padding: 0 max(20px, env(safe-area-inset-left, 0px)); }
+h1, h2 { font-family: "Poppins", system-ui, sans-serif; color: #F4F4F4; letter-spacing: -0.03em; }
+h1 { font-size: 34px; line-height: 1.1; } h2 { font-size: 19px; margin-top: 30px; }
+a { color: #F4F4F4; }
+.todo { background: #F4F4F4; color: #0A0A0A; padding: 1px 6px; border-radius: 3px; font: 0.82em ui-monospace, Menlo, monospace; }
+form { display: grid; gap: 16px; margin-top: 26px; font-family: "Poppins", system-ui, sans-serif; font-size: 15px; }
+label { display: grid; gap: 6px; color: #F4F4F4; }
+input[type=text], input[type=email], input[type=url], textarea { font: inherit; color: #F4F4F4; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 12px 14px; width: 100%; box-sizing: border-box; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid #A78BFA; outline-offset: 2px; }
+.ck { display: flex; gap: 10px; align-items: flex-start; } .ck input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: #A78BFA; }
+button { font: inherit; font-weight: 700; justify-self: start; background: #F4F4F4; color: #0A0A0A; border: 0; border-radius: 999px; padding: 13px 24px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+#msg { font-family: "Poppins", system-ui, sans-serif; font-size: 15px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); }
+#msg.err { border-color: #F87171; color: #FCA5A5; } #msg.ok { border-color: #4ADE80; color: #BBF7D0; }
+</style>
+</head>
+<body>
+<script src="/bg.js?v=2"></script>
+<h1>Inhalt melden</h1>
+<p>Du bist Rechteinhaber und hast einen Clip entdeckt, der ohne deine Erlaubnis mit ClipLab aus deinem Video oder Stream geschnitten wurde? Melde ihn hier. Wir prüfen jede Meldung, löschen betroffenes Material von unseren Servern und sperren Konten, die wiederholt gegen die Regeln verstoßen.</p>
+<p>ClipLab veröffentlicht selbst keine Clips. Für Clips, die bereits auf TikTok, Instagram oder YouTube stehen, nutze bitte zusätzlich die Meldefunktion der jeweiligen Plattform.</p>
+
+<form id="f" novalidate>
+  <label>Dein Name oder Unternehmen<input type="text" name="name" maxlength="120" autocomplete="name" required></label>
+  <label>E-Mail für unsere Antwort<input type="email" name="email" maxlength="160" autocomplete="email" required></label>
+  <label>Link zum betroffenen Original oder Clip<input type="url" name="link" maxlength="500" placeholder="https://"></label>
+  <label>Worum geht es?<textarea name="text" rows="6" maxlength="3000" required placeholder="Welches Video oder welcher Stream ist betroffen, und wo hast du den Clip gesehen?"></textarea></label>
+  <label class="ck"><input type="checkbox" name="owner" required><span>Ich bin Rechteinhaber des betroffenen Inhalts oder melde in dessen Auftrag. Meine Angaben sind richtig.</span></label>
+  <p id="msg" role="status" hidden></p>
+  <button type="submit">Meldung senden</button>
+</form>
+<p style="margin-top:30px">Lieber per E-Mail? <a href="mailto:info@imakio.de">info@imakio.de</a></p>
+<p><a href="/willkommen">Zurück zu ClipLab</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/nutzungsbedingungen">Nutzungsbedingungen</a> · <a href="/melden">Inhalt melden</a></p>
+<script>
+const f = document.getElementById("f"), msg = document.getElementById("msg"), btn = f.querySelector("button");
+const say = (t, ok) => { msg.hidden = false; msg.className = ok ? "ok" : "err"; msg.textContent = t; };
+f.onsubmit = async (e) => {
+  e.preventDefault();
+  const d = new FormData(f); btn.disabled = true;
+  try {
+    const r = await fetch("/api/melden", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: d.get("name"), email: d.get("email"), link: d.get("link"), text: d.get("text"), owner: d.get("owner") === "on" }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return say(j.error || "Das Senden hat nicht geklappt. Bitte schreib an info@imakio.de.");
+    f.reset(); say("Danke, deine Meldung ist angekommen. Wir melden uns per E-Mail bei dir.", true);
+  } catch { say("Keine Verbindung. Bitte versuch es noch einmal oder schreib an info@imakio.de."); }
+  finally { btn.disabled = false; }
+};
+</script>
+</body>
+</html>

@@ -25,6 +25,14 @@ const config = {
   retentionDays: Number(env("RETENTION_DAYS", "14")),
   // Rohmaterial (das große, geladene Video) bleibt nur so lange zum Nachschneiden liegen, danach wird es gelöscht. 0 = sofort nach dem Scan.
   sourceKeepHours: Math.max(0, Number(env("SOURCE_KEEP_HOURS", "24"))),
+  // Fertige Clips werden nicht aufbewahrt: Die Videodatei verschwindet so viele Minuten nach dem Laden, der ganze Scan nach projectKeepHours.
+  clipKeepMinutes: Math.max(0, Number(env("CLIP_KEEP_MINUTES", "30"))),
+  projectKeepHours: Math.max(0.001, Number(env("PROJECT_KEEP_HOURS", "24"))),
+  library: env("LIBRARY_ENABLED", "false").toLowerCase() === "true",   // Bibliothek = dauerhaftes Speichern; standardmäßig aus
+  // Wie viele Scans gleichzeitig laufen (0 = je vier Kerne einer, mindestens einer, höchstens vier)
+  scanParallel: Math.max(0, Number(env("SCAN_PARALLEL", "0"))),
+  userMaxOpen: Math.max(1, Number(env("USER_MAX_OPEN", "3"))),          // laufende und wartende Scans je Nutzer
+  userHoursMonth: Math.max(0, Number(env("USER_HOURS_MONTH", "0"))),    // gescannte Stunden je Nutzer und Monat (0 = kein Limit)
   tiktok: {
     clientKey: env("TIKTOK_CLIENT_KEY"),
     clientSecret: env("TIKTOK_CLIENT_SECRET"),

@@ -105,6 +105,7 @@ app.get("/api/session", (req, res) => {
     registration: registrationMode(),
     env: config.appEnv,
     posting: config.posting,
+    library: config.library,
     platforms: { tiktok: config.posting && config.tiktok.enabled, instagram: config.posting && config.instagram.enabled, youtube: config.posting && config.youtube.enabled },
     tiktokUnaudited: config.tiktok.unaudited,
     clippingApp: Boolean(config.clippingAppUrl),
@@ -549,8 +550,25 @@ for (const pth of ["/admin", "/admin.html"]) app.get(pth, (req, res) => {
   if (!u || u.role !== "admin") return res.redirect("/");
   res.sendFile(path.join(pub, "admin.html"), { "Cache-Control": "no-store" });
 });
+// Meldung von Rechteinhabern: ohne Anmeldung, landet beim Aufpasser (Mitteilung und E-Mail an die Admins)
+const reportHits = new Map();
+app.post("/api/melden", (req, res) => {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+  const hits = (reportHits.get(ip) || []).filter((t) => Date.now() - t < 3600_000);
+  if (hits.length >= 5) return res.status(429).json({ error: "Zu viele Meldungen in kurzer Zeit. Bitte schreib an info@imakio.de." });
+  const b = req.body || {}, t = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const r = { id: id("mld"), at: now(), name: t(b.name, 120), email: t(b.email, 160), link: t(b.link, 500), text: String(b.text || "").trim().slice(0, 3000), owner: b.owner === true };
+  if (!/^\S+@\S+\.\S+$/.test(r.email)) return res.status(400).json({ error: "Bitte eine gültige E-Mail-Adresse angeben, damit wir antworten können." });
+  if (!r.name || r.text.length < 10) return res.status(400).json({ error: "Bitte Namen angeben und kurz beschreiben, um welchen Inhalt es geht." });
+  if (!r.owner) return res.status(400).json({ error: "Bitte bestätige, dass du Rechteinhaber bist oder in dessen Auftrag meldest." });
+  hits.push(Date.now()); reportHits.set(ip, hits);
+  (db.reports = db.reports || []).push(r); save();
+  require("./watchdog").alert("meldung:" + r.id, "hoch", "Meldung eines Rechteinhabers", `Von: ${r.name} <${r.email}>\nInhalt: ${r.link || "(kein Link)"}\n\n${r.text}`, { cooldownH: 0 });
+  res.status(201).json({ ok: true });
+});
+
 // Suchmaschinen: Nur die öffentlichen Seiten der Live-Version sollen bei Google erscheinen, die Testversion gar nicht
-const SEO_PAGES = ["/willkommen", "/anleitung"];
+const SEO_PAGES = ["/willkommen", "/anleitung", "/melden"];
 const live = config.appEnv !== "test" && config.baseUrl.startsWith("https://");
 app.get("/robots.txt", (req, res) => {
   const txt = live

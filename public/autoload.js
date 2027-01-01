@@ -49,7 +49,10 @@
 
   // Wird bei jeder Statusabfrage mit der aktuellen Projektliste aufgerufen
   async function check(projects) {
-    if (!key || busy || !read().on) return;
+    if (!key || busy) return;
+    // Clips werden auf dem Server nicht aufbewahrt, deshalb lädt ClipLab sie von Anfang an selbst (als ZIP), bis man es abstellt
+    if (read().on === undefined) write({ on: true, mode: "zip", done: projects.filter(finished).map((p) => p.id) });
+    if (!read().on) return;
     busy = true;
     try {
       const work = async () => {
@@ -94,5 +97,5 @@
   }
   const disable = () => write({ ...read(), on: false });
 
-  window.clipLabAutoload = { init(userId) { key = "cl-autoload-" + userId; }, check, enable, disable, state: read, active: () => Boolean(key && read().on), canFolder, zipUrl };
+  window.clipLabAutoload = { init(userId) { key = "cl-autoload-" + userId; }, check, enable, disable, state: read, active: () => Boolean(key && read().on !== false), canFolder, zipUrl };
 })();

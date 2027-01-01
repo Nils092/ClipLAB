@@ -22,6 +22,18 @@
   css.textContent = `
   /* Alles rund ums Posten ist unsichtbar, solange der Server es nicht freigibt (POSTING_ENABLED) */
   html:not(.cl-posting) [data-posting], html.cl-posting [data-noposting] { display: none !important; }
+  html:not(.cl-lib) [data-lib], html:not(.cl-lib) .cltop a[href="/bibliothek"], html:not(.cl-lib) .cltabs a[href="/bibliothek"] { display: none !important; }
+  .clrights { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(5,4,10,.72); backdrop-filter: blur(6px); }
+  .clrights > div { width: min(480px, 100%); padding: 24px; border-radius: 20px; background: #17131F; border: 1px solid rgba(255,255,255,.16); color: #F4F4F4; font: 15px/1.5 Poppins, system-ui, sans-serif; }
+  .clrights h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.02em; }
+  .clrights p { margin: 0 0 14px; color: #CFCFD6; }
+  .clrights label { display: flex !important; flex-direction: row !important; gap: 10px; align-items: flex-start; margin: 0 0 18px; cursor: pointer; font-size: 15px; color: #F4F4F4; }
+  .clrights label span { flex: 1; }
+  .clrights input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: #A78BFA; }
+  .clrights .b { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .clrights button { font: inherit; font-weight: 700; border-radius: 999px; padding: 10px 18px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: #F4F4F4; cursor: pointer; }
+  .clrights button.ok { background: #F4F4F4; color: #0A0A0A; border-color: #F4F4F4; }
+  .clrights button:disabled { opacity: .45; cursor: not-allowed; }
   :root { --cl-top: 68px; --acc: #8B5CF6; --acc2: #C4B5FD; }
   @property --clang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .clamb { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -147,6 +159,7 @@
   const apply = (s) => {
     const on = Boolean(s && s.user);
     document.documentElement.classList.toggle("cl-posting", Boolean(s && s.posting));
+    document.documentElement.classList.toggle("cl-lib", Boolean(s && s.library));
     top.classList.toggle("is-guest", !on);
     document.body.classList.toggle("cl-shell", on);
     document.body.classList.toggle("cl-guest", !on);
@@ -154,7 +167,7 @@
       top.querySelector(".nm").textContent = s.user.name;
       top.querySelector(".av").textContent = String(s.user.name || "?").trim().charAt(0).toUpperCase();
       if (!window.clipLabAutoload) {
-        const j = document.createElement("script"); j.src = "/autoload.js?v=1";
+        const j = document.createElement("script"); j.src = "/autoload.js?v=2";
         j.onload = () => { window.clipLabAutoload.init(s.user.id); autoReady(window.clipLabAutoload); }; j.onerror = () => autoReady(null);
         document.head.append(j);
       }
@@ -188,5 +201,18 @@
   };
   const load = () => fetch("/api/session", { credentials: "same-origin" }).then((r) => r.json()).then((s) => { apply(s); joinPending(s); }).catch(() => {});
   load();
-  window.clipLabNav = { refresh: load, overall, pollScan, autoload };
+  // Vor jedem Scan: ausdrückliche Bestätigung, dass das Video genutzt werden darf. Liefert true oder false.
+  const rights = () => new Promise((done) => {
+    const box = document.createElement("div"); box.className = "clrights"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "clrh");
+    box.innerHTML = '<div><h3 id="clrh">Darfst du dieses Video clippen?</h3><p>ClipLab schneidet nur Material, das du nutzen darfst.</p><label><input type="checkbox"><span>Ja: Es ist mein eigenes Video, oder ich habe die Erlaubnis des Rechteinhabers (zum Beispiel über eine Clipping-Kampagne).</span></label><div class="b"><button type="button" class="no">Abbrechen</button><button type="button" class="ok" disabled>Scan starten</button></div><p style="margin:14px 0 0;font-size:13px"><a href="/willkommen#rechte" target="_blank" rel="noopener" style="color:#CFCFD6">Was erlaubt ist</a></p></div>';
+    const cb = box.querySelector("input"), ok = box.querySelector(".ok");
+    const close = (v) => { document.removeEventListener("keydown", esc); box.remove(); done(v); };
+    const esc = (e) => { if (e.key === "Escape") close(false); };
+    cb.onchange = () => { ok.disabled = !cb.checked; };
+    ok.onclick = () => close(true); box.querySelector(".no").onclick = () => close(false);
+    box.addEventListener("click", (e) => { if (e.target === box) close(false); });
+    document.addEventListener("keydown", esc);
+    document.body.append(box); cb.focus();
+  });
+  window.clipLabNav = { refresh: load, overall, pollScan, autoload, rights };
 })();

@@ -93,8 +93,8 @@ function newProject(user, fields) {
 }
 
 // Projekt aus einem Link anlegen und in die Warteschlange stellen (genutzt von der Oberfläche und vom Clip-Agenten)
-function createFromLink(user, { url, platform, name, section = null, opts, agent = null, fullLen = null }) {
-  const p = newProject(user, { name: (name || `${platform}-Video`).slice(0, 120), url, platform, section, fullLen, opts, autopost: opts.autopost, ...(agent ? { agent } : {}) });
+function createFromLink(user, { url, platform, name, section = null, opts, agent = null, fullLen = null, rightsAt = null }) {
+  const p = newProject(user, { rightsAt, name: (name || `${platform}-Video`).slice(0, 120), url, platform, section, fullLen, opts, autopost: opts.autopost, ...(agent ? { agent } : {}) });
   kick();
   return p;
 }
@@ -103,20 +103,46 @@ const exists = (p) => db.projects.includes(p);
 function set(p, patch) { Object.assign(p, patch, { updatedAt: now() }); if (patch.status) p.step = STEP[patch.status] || p.step; save(); }
 
 // ---------- Ablauf ----------
-let busy = false, deps = {};
-async function kick() {
-  if (busy) return;
-  busy = true;
-  try {
-    for (;;) {
-      const p = db.projects.find((x) => x.status === "wartet");
-      if (p) { await runProject(p).catch((e) => { console.error("Projekt", p.id, e); if (exists(p)) set(p, { status: "fehler", error: e.message }); }); continue; }
-      const q = db.projects.find((x) => x.status === "fertig" && x.clips.some((c) => c.status === "wartet"));
-      if (q) { const c = q.clips.find((x) => x.status === "wartet"); await renderOne(q, c); continue; }
-      break;
-    }
-  } finally { busy = false; }
+let deps = {};
+// Mehrere Scans laufen nebeneinander. Jeder Scan hat höchstens einen Arbeiter; wer am wenigsten laufen hat, kommt zuerst dran.
+const SLOTS = config.scanParallel || Math.max(1, Math.min(4, Math.floor(require("os").cpus().length / 4)));
+const active = new Set();
+const waiting = () => db.projects.filter((x) => !active.has(x.id) && (x.status === "wartet" || (x.status === "fertig" && x.clips.some((c) => c.status === "wartet"))));
+function nextJob() {
+  const load = (p) => db.projects.filter((x) => active.has(x.id) && x.userId === p.userId).length;
+  // Nachschneiden ist kurz und geht vor; sonst der Nutzer mit den wenigsten laufenden Scans, dann der älteste Auftrag
+  return waiting().sort((a, b) => (a.status === "wartet") - (b.status === "wartet") || load(a) - load(b) || a.createdAt.localeCompare(b.createdAt))[0];
 }
+function kick() {
+  while (active.size < SLOTS) {
+    const p = nextJob();
+    if (!p) return;
+    active.add(p.id);
+    (async () => {
+      try {
+        if (p.status === "wartet") await runProject(p).catch((e) => { console.error("Projekt", p.id, e); if (exists(p)) set(p, { status: "fehler", error: e.message }); });
+        else { const c = p.clips.find((x) => x.status === "wartet"); if (c) await renderOne(p, c); }
+      } finally { active.delete(p.id); setImmediate(kick); }
+    })();
+  }
+}
+// Platz in der Reihe (1 = als Nächster dran), nur für Scans, die noch nicht begonnen haben
+const queuePos = (p) => (p.status !== "wartet" || active.has(p.id) ? 0 : db.projects.filter((x) => x.status === "wartet" && !active.has(x.id) && x.createdAt <= p.createdAt).length);
+
+// Limits je Nutzer: offene Scans und gescannte Stunden im Monat
+const month = () => new Date().toISOString().slice(0, 7);
+const usedSec = (u) => (u.usage && u.usage.month === month() ? u.usage.sec || 0 : 0);
+function addUsage(p, sec) { const u = db.users.find((x) => x.id === p.userId); if (!u) return; u.usage = { month: month(), sec: Math.round(usedSec(u) + sec) }; save(); }
+function limitError(user) {
+  if (user.role === "admin") return null;
+  const open = db.projects.filter((x) => x.userId === user.id && !["fertig", "fehler"].includes(x.status)).length;
+  if (open >= config.userMaxOpen) return `Du hast schon ${open} Scans in Arbeit. Warte, bis einer fertig ist.`;
+  const max = user.hoursMonth != null ? Number(user.hoursMonth) : config.userHoursMonth;
+  if (max > 0 && usedSec(user) >= max * 3600) return `Dein Kontingent von ${max} Stunden für diesen Monat ist aufgebraucht.`;
+  return null;
+}
+const RIGHTS = "Bitte bestätige, dass du das Video nutzen darfst (eigenes Video oder Erlaubnis des Rechteinhabers).";
+const rightsOk = (v) => v === true || v === "true" || v === "1";
 
 // Nur den Ton vorab laden (klein, schnell) und schon mitschreiben, während das Video noch lädt
 async function earlyTranscript(p, dir) {
@@ -222,6 +248,7 @@ async function runProject(p) {
     set(p, { progress: (i + 1) / clips.length });
   }
   set(p, { status: "fertig", progress: 1 });
+  addUsage(p, info.duration || 0);
   cleanup();
   await planAuto(p);
   const ready = p.clips.filter((c) => c.status === "bereit").length;
@@ -306,7 +333,7 @@ async function renderOne(p, c) {
     fs.rm(path.join(dir, `${c.id}.720.mp4`), { force: true }, () => {});   // alte Export-Fassung verwerfen
     await thumbnail(out, path.join(dir, `${c.id}.jpg`), Math.min(1.5, dur / 2)).catch(() => {});
     await preview(out, path.join(dir, `${c.id}.preview.mp4`)).catch((e) => console.error("Vorschau", p.id, c.id, e.message));
-    c.status = "bereit"; c.version = (c.version || 0) + 1;
+    c.status = "bereit"; c.version = (c.version || 0) + 1; c.gone = false; c.loadedAt = null;
   } catch (e) {
     console.error("Render", p.id, c.id, e.message);
     c.status = "fehler"; c.error = e.message;
@@ -330,12 +357,24 @@ function cleanup() {
     if (s.bavail * s.bsize > 15e9) return;
     for (const p of db.projects) if (idle(p) && p.srcFile && !p.srcGone) dropSource(p);
   }).catch(() => {});
-  const limit = Date.now() - config.retentionDays * 24 * 3600 * 1000;
+  // Geladene Clips: Videodatei weg, Titelbild und Texte bleiben bis zum Ende des Scans
+  const loadedBefore = Date.now() - config.clipKeepMinutes * 60_000;
+  for (const p of db.projects) for (const c of p.clips) {
+    if (c.gone || !c.loadedAt || c.status !== "bereit" || (config.library && c.saved) || new Date(c.loadedAt).getTime() > loadedBefore) continue;
+    for (const f of [`${c.id}.mp4`, `${c.id}.720.mp4`, `${c.id}.preview.mp4`]) fs.rmSync(path.join(dirOf(p), f), { force: true });
+    c.gone = true; save();
+  }
+  const limit = Date.now() - config.projectKeepHours * 3600_000;
   for (const p of db.projects.slice()) {
-    if (new Date(p.updatedAt).getTime() > limit || !["fertig", "fehler"].includes(p.status)) continue;
-    if (p.clips.some((c) => c.saved)) continue;   // Clips in der Bibliothek bleiben erhalten
+    if (new Date(p.updatedAt).getTime() > limit || !idle(p)) continue;
+    if (config.library && p.clips.some((c) => c.saved)) continue;   // nur mit eingeschalteter Bibliothek bleibt etwas dauerhaft
     removeProject(p);
   }
+}
+function markLoaded(p, ids) {
+  let n = 0;
+  for (const c of p.clips) if (ids.includes(c.id) && !c.loadedAt) { c.loadedAt = now(); n++; }
+  if (n) save();
 }
 function removeProject(p) {
   const i = db.projects.indexOf(p);
@@ -347,7 +386,7 @@ function removeProject(p) {
 // ---------- Laden ----------
 // Dateinamen, die Windows, macOS und Android annehmen
 const safeName = (t, fallback) => String(t || "").replace(/[<>:"/\\|?*\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 70).replace(/[. ]+$/, "") || fallback;
-const exportClips = (p) => p.clips.filter((c) => c.status === "bereit").sort((a, b) => (b.score || 0) - (a.score || 0));
+const exportClips = (p) => p.clips.filter((c) => c.status === "bereit" && !c.gone).sort((a, b) => (b.score || 0) - (a.score || 0));
 const exportFiles = (p) => exportClips(p).map((c, i) => ({ id: c.id, version: c.version || 0, file: path.join(dirOf(p), `${c.id}.mp4`), name: `${String(i + 1).padStart(2, "0")} ${safeName(c.hook, "Clip")}.mp4` }));
 const exportTexts = (p) => exportClips(p).map((c, i) => [`${String(i + 1).padStart(2, "0")} ${c.hook || "Clip"}`, "", c.caption || "", (c.hashtags || []).map((h) => "#" + h).join(" ")].join("\r\n").trim()).join("\r\n\r\n----------\r\n\r\n") + "\r\n";
 
@@ -355,13 +394,13 @@ const exportTexts = (p) => exportClips(p).map((c, i) => [`${String(i + 1).padSta
 const publicClip = (c) => ({
   id: c.id, start: c.start, end: c.end, hook: c.hook, caption: c.caption, hashtags: c.hashtags, score: c.score, reason: c.reason,
   layout: c.layout, focus: c.focus, cam: c.cam, camSize: c.camSize, subtitles: c.subtitles !== false, status: c.status, error: c.error, version: c.version, posted: c.posted || 0, autoPlanned: Boolean(c.autoPlanned), cutInfo: c.cutInfo || null, cuts: c.cuts !== false, sfx: c.sfx !== false,
-  subStyle: c.subStyle || "outline", showTitle: c.showTitle !== false, saved: Boolean(c.saved), savedAt: c.savedAt || null,
+  subStyle: c.subStyle || "outline", showTitle: c.showTitle !== false, saved: Boolean(c.saved), savedAt: c.savedAt || null, gone: Boolean(c.gone), loaded: Boolean(c.loadedAt),
 });
 const publicProject = (p, full) => ({
   id: p.id, name: p.name, source: p.url ? (p.platform || "Link") : "upload", section: p.section || null, url: p.url || null, status: p.status, step: p.step, progress: p.progress,
   hasSource: hasSource(p), sourceUntil: hasSource(p) && idle(p) ? new Date(new Date(p.updatedAt).getTime() + config.sourceKeepHours * 3600_000).toISOString() : null,
   error: p.error, note: p.note, method: p.method || null, duration: p.duration || null, createdAt: p.createdAt, updatedAt: p.updatedAt,
-  opts: p.opts, origin: p.opts && p.opts.origin ? p.opts.origin : null, campaignName: p.opts && p.opts.campaign ? (db.campaigns.find((c) => c.id === p.opts.campaign)?.name || null) : null, autopost: Boolean(p.autopost), byAgent: Boolean(p.agent), clipCount: p.clips.length, ready: p.clips.filter((c) => c.status === "bereit").length,
+  opts: p.opts, origin: p.opts && p.opts.origin ? p.opts.origin : null, campaignName: p.opts && p.opts.campaign ? (db.campaigns.find((c) => c.id === p.opts.campaign)?.name || null) : null, autopost: Boolean(p.autopost), byAgent: Boolean(p.agent), clipCount: p.clips.length, ready: p.clips.filter((c) => c.status === "bereit" && !c.gone).length, queue: queuePos(p), deleteAt: idle(p) ? new Date(new Date(p.updatedAt).getTime() + config.projectKeepHours * 3600_000).toISOString() : null,
   ...(full ? { clips: p.clips.map(publicClip) } : { cover: p.clips.find((c) => c.status === "bereit")?.id || null }),
 });
 
@@ -391,10 +430,12 @@ function register(app, auth, d) {
     const ext = path.extname(name).toLowerCase();
     if (!VIDEO_EXT.includes(ext) && !/^video\//.test(req.headers["content-type"] || "")) return res.status(415).json({ error: "Bitte eine Videodatei hochladen (MP4, MOV, MKV, WebM)" });
     if (Number(req.headers["content-length"] || 0) > max) return res.status(413).json({ error: `Datei zu groß (max. ${config.maxProjectMB} MB)` });
+    if (!rightsOk(req.query.rights)) return res.status(400).json({ error: RIGHTS });
+    const lim = limitError(req.user); if (lim) return res.status(429).json({ error: lim });
     let opts = {};
     try { opts = JSON.parse(req.query.opts || "{}"); } catch {}
     const o = cleanOpts(opts);
-    const p = newProject(req.user, { name: name.replace(/\.[^.]+$/, ""), nameFromUser: true, opts: o, autopost: o.autopost, status: "upload", step: "Wird hochgeladen" });
+    const p = newProject(req.user, { rightsAt: now(), name: name.replace(/\.[^.]+$/, ""), nameFromUser: true, opts: o, autopost: o.autopost, status: "upload", step: "Wird hochgeladen" });
     const file = path.join(dirOf(p), "source" + (VIDEO_EXT.includes(ext) ? ext : ".mp4"));
     const ws = fs.createWriteStream(file);
     let size = 0;
@@ -418,6 +459,8 @@ function register(app, auth, d) {
   // Video per Link (YouTube, Twitch, TikTok, Instagram, X, Vimeo), optional nur ein Zeitbereich
   const fromLink = (req, res) => {
     const url = String(req.body.url || "").trim();
+    if (!rightsOk(req.body.rights)) return res.status(400).json({ error: RIGHTS });
+    const lim = limitError(req.user); if (lim) return res.status(429).json({ error: lim });
     const platform = yt.platformOf(url);
     if (!platform) return res.status(400).json({ error: "Bitte einen Link von YouTube, Twitch, TikTok, Instagram, X oder Vimeo einfügen" });
     if (!yt.available()) return res.status(503).json({ error: "Download per Link ist auf dem Server noch nicht installiert" });
@@ -427,7 +470,7 @@ function register(app, auth, d) {
     const section = from != null || to != null ? { from: from || 0, to: to ?? null } : null;
     const o = cleanOpts(req.body.opts);
     const fullLen = Number(req.body.duration) > 0 ? Math.round(Number(req.body.duration)) : null;
-    const p = createFromLink(req.user, { url, platform, section, fullLen, opts: o, name: typeof req.body.name === "string" && req.body.name.trim() ? req.body.name.trim() : undefined });
+    const p = createFromLink(req.user, { url, platform, section, fullLen, rightsAt: now(), opts: o, name: typeof req.body.name === "string" && req.body.name.trim() ? req.body.name.trim() : undefined });
     res.status(201).json({ project: publicProject(p) });
   };
   app.post("/api/projects/link", auth.requireUser, fromLink);
@@ -449,6 +492,8 @@ function register(app, auth, d) {
   app.get("/api/projects/:id/clips/:cid/video", auth.requireUser, (req, res) => {
     const p = mine(req), c = clipOf(p, req.params.cid);
     const h = { "Cache-Control": "private, max-age=60" };
+    if (c.gone || !fs.existsSync(path.join(dirOf(p), `${c.id}.mp4`))) return res.status(410).json({ error: "Dieser Clip wurde schon geladen und ist auf dem Server gelöscht." });
+    if (req.query.dl) res.on("finish", () => exists(p) && markLoaded(p, [c.id]));
     const fname = String(req.query.name || "").normalize("NFKD").replace(/[^\w\- ]+/g, "").slice(0, 60).trim();
     if (req.query.dl) h["Content-Disposition"] = `attachment; filename="${fname || ((p.name || "clip").replace(/[^\w\- ]+/g, "").slice(0, 40).trim() || "clip") + "-" + c.id}.mp4"`;
     const pv = path.join(dirOf(p), `${c.id}.preview.mp4`);
@@ -470,10 +515,11 @@ function register(app, auth, d) {
   app.get("/api/projects/:id/zip", auth.requireUser, async (req, res) => {
     const p = mine(req);
     const files = exportFiles(p).filter((f) => fs.existsSync(f.file));
-    if (!files.length) return res.status(409).json({ error: "Noch kein Clip fertig – bitte kurz warten" });
+    if (!files.length) return res.status(409).json({ error: p.clips.some((c) => c.gone) ? "Diese Clips wurden schon geladen und sind auf dem Server gelöscht." : "Noch kein Clip fertig – bitte kurz warten" });
     const entries = [...files.map((f) => ({ name: f.name, file: f.file })), { name: "Texte.txt", data: Buffer.from("\ufeff" + exportTexts(p), "utf8") }];
     const base = (p.name || "Clips").normalize("NFKD").replace(/[^\w\- ]+/g, "").replace(/\s+/g, " ").trim().slice(0, 60) || "Clips";
     await sendZip(req, res, entries, `ClipLab ${base}.zip`);
+    if (exists(p)) markLoaded(p, files.map((f) => f.id));
   });
   // Dieselbe Liste für das automatische Speichern in einen Ordner (autoload.js)
   app.get("/api/projects/:id/export", auth.requireUser, (req, res) => {
@@ -498,7 +544,8 @@ function register(app, auth, d) {
     if (typeof b.sfx === "boolean" && b.sfx !== (c.sfx !== false)) { c.sfx = b.sfx; rerender = true; }
     if (typeof b.subStyle === "string" && SUB_STYLES[b.subStyle] && b.subStyle !== (c.subStyle || "outline")) { c.subStyle = b.subStyle; rerender = true; }
     if (typeof b.showTitle === "boolean" && b.showTitle !== (c.showTitle !== false)) { c.showTitle = b.showTitle; rerender = true; }
-    if (typeof b.saved === "boolean" && b.saved !== Boolean(c.saved)) { c.saved = b.saved; c.savedAt = b.saved ? now() : null; }
+    if (b.rebuild === true && c.gone) rerender = true;   // geladenen (und damit gelöschten) Clip noch einmal erstellen
+    if (typeof b.saved === "boolean" && config.library && b.saved !== Boolean(c.saved)) { c.saved = b.saved; c.savedAt = b.saved ? now() : null; }
     if (b.start != null || b.end != null) {
       const s = Math.max(0, Number(b.start ?? c.start)), e = Math.min(p.duration || Infinity, Number(b.end ?? c.end));
       if (!(e - s >= 3 && e - s <= 180)) return res.status(400).json({ error: "Clip muss zwischen 3 und 180 Sekunden lang sein" });
@@ -592,7 +639,7 @@ function start() {
     for (const c of p.clips || []) if (c.status === "rendern") c.status = "wartet";
   }
   save();
-  setInterval(cleanup, 1800_000); setTimeout(cleanup, 20_000);
+  setInterval(cleanup, 300_000); setTimeout(cleanup, 20_000);
   setTimeout(kick, 3000);
 }
 

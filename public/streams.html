@@ -163,7 +163,7 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
 }
 </style>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=16"></script>
+<script src="/nav.js?v=17"></script>
 </head>
 <body>
 <div class="wrap">
@@ -434,11 +434,12 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
   ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) upload(f); });
   file.onchange = () => { if (file.files[0]) upload(file.files[0]); file.value = ""; };
-  function upload(f) {
+  async function upload(f) {
     if (info.maxMB && f.size > info.maxMB * 1024 * 1024) return banner(`Die Datei ist zu groß (max. ${info.maxMB} MB).`, true);
+    if (!(await window.clipLabNav.rights())) return;
     show("vScan"); drawScan({ name: f.name, status: "upload", step: "Wird hochgeladen", progress: 0, source: "upload" }, true);
     const x = new XMLHttpRequest();
-    x.open("POST", "/api/projects/upload?" + new URLSearchParams({ name: f.name, opts: JSON.stringify(baseOpts()) }));
+    x.open("POST", "/api/projects/upload?" + new URLSearchParams({ name: f.name, rights: "1", opts: JSON.stringify(baseOpts()) }));
     x.setRequestHeader("Content-Type", f.type || "video/mp4");
     const t0 = Date.now(); let lastT = t0, lastB = 0, rate = 0;
     const mb = (b) => (b >= 1e9 ? (b / 1e9).toFixed(2).replace(".", ",") + " GB" : Math.round(b / 1e6) + " MB");
@@ -553,9 +554,10 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
     $("goScan").disabled = false;
   }
   async function start(body, btn) {
+    if (!(await window.clipLabNav.rights())) return;
     btn.disabled = true;
     try {
-      const j = await api("/api/projects/link", { method: "POST", body: { url: cur.url, name: cur.title, duration: cur.duration || null, ...body } });
+      const j = await api("/api/projects/link", { method: "POST", body: { url: cur.url, name: cur.title, duration: cur.duration || null, rights: true, ...body } });
       window.clipLabNav && window.clipLabNav.pollScan();
       go("scan=" + encodeURIComponent(j.project.id));
     } catch (e) { banner(e.message, true); } finally { btn.disabled = false; }
@@ -578,7 +580,7 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
     const ring = $("ring"); ring.style.setProperty("--p", p.status === "fertig" ? 100 : pct); ring.className = "ring" + (p.status === "fehler" ? " err" : p.status === "fertig" ? " ok" : "");
     $("rPct").textContent = p.status === "fehler" ? "!" : p.status === "fertig" ? "✓" : pct + " %"; $("rLbl").textContent = p.status === "wartet" ? "In der Reihe" : p.status === "fertig" ? "Fertig" : p.status === "fehler" ? "Fehler" : uploading ? "Upload" : "Scan";
     $("pTitle").textContent = p.status === "fertig" ? `${p.ready || 0} ${p.ready === 1 ? "Clip" : "Clips"} fertig` : p.status === "fehler" ? "Das hat nicht geklappt" : p.step || "";
-    $("pSub").textContent = p.status === "fehler" ? (p.error || SUB.fehler) : SUB[p.status] || "";
+    $("pSub").textContent = p.status === "fehler" ? (p.error || SUB.fehler) : p.status === "wartet" && p.queue > 1 ? `Platz ${p.queue} in der Reihe. Der Scan startet von selbst, du musst nichts tun.` : SUB[p.status] || "";
     $("pNote").textContent = [p.name, p.section ? `${hm(p.section.from)} – ${p.section.to != null ? hm(p.section.to) : "Ende"}` : null, p.opts && p.opts.find ? `Quick Find: „${p.opts.find}“` : null, p.note].filter(Boolean).join(" · ");
     const at = ORDER.indexOf(p.status), list = $("steps"); list.innerHTML = "";
     STEPS.forEach(([k, name], i) => {
