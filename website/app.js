@@ -47,7 +47,7 @@
 
   // ---- Film: die Geschichte (0..4) läuft von selbst ab, statt erscrollt zu werden. Die Kapitelleiste springt zu einem Kapitel. ----
   let progress = 0;
-  const film = window.imakioFilm = { p: 0, play: !reduce, speed: 0.27 };   // vier Etappen in rund 15 Sekunden
+  const film = window.imakioFilm = { p: 0, play: !reduce, speed: 0.33 };   // Texte: rund 12 Sekunden; die Kamerafahrt selbst ist nach rund 7 Sekunden in der Stadt (landscape.js, CAM)
   function readFilm(dt) {
     const away = story.getBoundingClientRect().bottom < innerHeight * 0.35;                       // Hero weggescrollt: der Film gilt als gesehen
     if (away) { film.p = 4; film.play = false; }

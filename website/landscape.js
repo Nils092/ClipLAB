@@ -425,7 +425,9 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     pg = 4 + (pg - 4) * 7 / SECS.length;   // die Fahrt hinter der Seite reicht immer bis zum Sonnenaufgang (Stand 11), egal wie viele Abschnitte es gibt
     return mix(fp, pg, sm(pg - 4, 0.12, 0.6)); };
   // Die Fahrt läuft im Film gleichmäßig durch (kein Vorauseilen und Warten mehr): der Film dauert rund 15 Sekunden
-  const LEAD = 1.7, warp = (p) => p >= 4 ? p : 4 * (1 - Math.pow(1 - p / 4, LEAD));   // die Fahrt eilt dem Text voraus (anfangs 1,7-fach) und läuft weich aus, ohne Halt; die Texte behalten ihr Tempo
+  // Kurzer Film: von den Bergen in einem Zug in die Stadt. Die Fahrt ist nach CAM der Filmstrecke (rund 7 Sekunden) am Ziel,
+  // sanft anfahrend und auslaufend; die Texte laufen in ihrem eigenen Tempo über der Stadt weiter. Der Funke entfällt im Kurzfilm (SPARK).
+  const LEAD = 1, CAM = 2.3, SPARK = false, warp = (p) => { if (p >= 4) return p; const u = Math.min(1, p / CAM); return 4 * u * u * u * (u * (u * 6 - 15) + 10); };
 
   function render(p) {
     size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;
@@ -498,7 +500,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     fade = Math.min(1, fade + dt / 1.1); const r0 = Math.min(1, time / 2.9); rise = 1 - Math.pow(1 - r0, 3);
     drift = 7 * (1 - Math.exp(-time * 0.009)) * (1 - sm(shown, 1.0, 2.6));   // langsames Gleiten, das vor der Stadt ausläuft
     if (!sea && shown < 0.08) seaDone = false;                                                                   // zurück am Anfang: die Szene ist wieder scharf
-    if (!sea && !seaDone && warp(shown) > 0.45 && shown < 1.6 && rise > 0.98) { seaDone = true; seaStart(warp(shown)); }   // einmal je Durchlauf, sobald der See im Frühling erreicht ist: der Funke fällt
+    if (SPARK && !sea && !seaDone && warp(shown) > 0.45 && shown < 1.6 && rise > 0.98) { seaDone = true; seaStart(warp(shown)); }   // einmal je Durchlauf, sobald der See im Frühling erreicht ist: der Funke fällt
     if (sea && (seaT += dt * 1.25) > T3 + 1.2) sea = null; body.classList.toggle("sea", !!sea && seaT < T3 - 0.6);
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
