@@ -1969,3 +1969,12 @@ section[data-chap] > .spark-fx, .spark > .spark-fx { position: absolute; }   /* 
   .spark.kh-on .spark-line { min-height: 3.3em; }
 }
 @media (max-width: 899px) { .kh { margin-top: 18px; } .kh canvas { height: clamp(280px, 78vw, 400px); } }
+
+/* ---- Kartenhaus im Licht (01.01.2027): Lichtkegel von oben und ein Schein am Boden; es stellt sich von selbst wieder auf ---- */
+.kh::before { content: ""; position: absolute; inset: -6% -4% 40px; pointer-events: none; background:
+  radial-gradient(46% 11% at 50% 87%, color-mix(in srgb, var(--acc) 42%, transparent), transparent 72%),
+  conic-gradient(from 166deg at 50% -4%, transparent 0deg, rgba(255,255,255,.085) 9deg, rgba(255,255,255,.085) 19deg, transparent 28deg);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 96%); mask-image: linear-gradient(180deg, #000 55%, transparent 96%); opacity: 0; transition: opacity 1.2s ease .3s; }
+.spark.kh-ok .kh::before { opacity: 1; }
+.kh canvas { position: relative; }
+.kh-again { display: none; }

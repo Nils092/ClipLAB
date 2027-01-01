@@ -236,8 +236,8 @@ void main(){ vec3 v=w-uC; float dist=length(v); v/=dist; vec2 p=w.xz; float t=uT
   vec3 q=uSpark-w; vec3 lq=normalize(q); c+=mix(uAcc*1.6,vec3(.8,.9,1.),.5)*uSp*(pow(max(dot(R,lq),0.),90.)*1.0+.5/(3.+dot(q,q)));
   vec3 hz=haze(normalize(vec3(v.x,.015,v.z))); float mist=(1.-exp(-dist*.055))*(.25+.75*vn(p*.32+vec2(uT*.05,uT*.03))); c=mix(c,hz*mix(1.2,1.02,uDawn),clamp(mist*mix(.62,.40,uDawn),0.,1.)); c=mix(c,hz*1.05,1.-exp(-pow(dist*.024,1.7))); o=vec4(c,1.); }`),
       post: prog(FULL, COMMON + NOISE + `in vec2 v; out vec4 o; uniform sampler2D uX,uY; uniform float uFade,uTime,uGrade,uSoft,uDim; uniform vec3 uBg; uniform vec2 uRes;
-void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textureLod(uY,v,4.5).rgb*.5; c+=max(g-.10,0.)*.55; c=mix(c,textureLod(uY,v,1.6).rgb*.6+textureLod(uY,v,3.).rgb*.4,uSoft); { float l=dot(c,vec3(.24,.66,.10)); c=mix(vec3(l)*vec3(.60,.82,1.27)*.94,c,uGrade); } c=pow(max(c,0.),vec3(.4545)); c=mix(c,c*c*(3.-2.*c),.62); c=max(c-.022,0.)*1.05; 
-  vec2 q=v-.5; c*=1.-dot(q,q)*.75; c=mix(uBg,c,uFade); c=mix(uBg,c,mix(smoothstep(0.,.20,v.y),1.,clamp(uDim*6.,0.,1.))); c=mix(c,uBg,uDim); c+=(h21(ivec2(gl_FragCoord.xy)+int(uTime*30.)*7)-.5)/110.; o=vec4(c,1.); }`)
+void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textureLod(uY,v,4.5).rgb*.5; c+=max(g-.10,0.)*.55; c=mix(c,textureLod(uY,v,1.6).rgb*.6+textureLod(uY,v,3.).rgb*.4,uSoft); { float l=dot(c,vec3(.24,.66,.10)); c=mix(vec3(l)*vec3(.60,.82,1.27)*.94,c,uGrade); } c=pow(max(c,0.),vec3(.4545)); c=mix(c,c*c*(3.-2.*c),.62); c=max(c-.022,0.)*1.05; { float l=dot(c,vec3(.3,.6,.1)); c*=mix(.40,1.12,smoothstep(.14,.85,l)); }   // Schwarz-Look: Schatten und Mitteltöne sinken ab, die Lichter bleiben stehen
+  vec2 q=v-.5; c*=1.-dot(q,q)*1.35; c=mix(uBg,c,uFade); c=mix(uBg,c,mix(smoothstep(0.,.20,v.y),1.,clamp(uDim*6.,0.,1.))); c=mix(c,uBg,uDim); c+=(h21(ivec2(gl_FragCoord.xy)+int(uTime*30.)*7)-.5)/110.; o=vec4(c,1.); }`)
     };
   } catch (e) { console.warn("imakio-Landschaft:", e.message); return; }
 
@@ -363,7 +363,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   // Einmalige Sequenz „Der Funke“: ein Lichtpunkt fällt aus dem Himmel in den See (T1), steigt als leuchtender Einfall wieder auf (bis T2)
   // und zieht dann flussabwärts voraus – dorthin, wo später die Stadt entsteht (bis T3). Er stößt an, was danach gebaut wird.
   let sea = null, seaT = 0, seaDone = false; const T1 = 1.3, T2 = 3.3, T3 = 6.9;
-  const seaStart = (p) => { const F = window.imakioFilm, az = at(Math.min(4, p + (F && F.play ? F.speed * 2.6 : 0)), 2) + drift, zI = az + 5.6,   /* im laufenden Film liegt der Einschlag dort, wo die Kamera gleich ist */ I = [xc(zI) + 0.3, 0, zI], S = [I[0] - 7.5, 9.5, zI + 11], ev = [];
+  const seaStart = (p) => { const F = window.imakioFilm, az = at(Math.min(4, p + (F && F.play ? F.speed * 2.6 * LEAD : 0)), 2) + drift, zI = az + 5.6,   /* im laufenden Film liegt der Einschlag dort, wo die Kamera gleich ist */ I = [xc(zI) + 0.3, 0, zI], S = [I[0] - 7.5, 9.5, zI + 11], ev = [];
     ev.push({ t: T1, x: 0.3, z: zI, s: 5.5, k: 1 }, { t: T1 + 0.8, x: 0.3, z: zI, s: 3.2, k: 4 }, { t: T1 + 1.7, x: 0.3, z: zI, s: 2.2, k: 4 }, { t: T2 + 0.5, x: 0.2, z: zI + 1.6, s: 1.6, k: 0 }, { t: T2 + 1.1, x: 0.1, z: zI + 5.2, s: 1.4, k: 0 });
     const pos = (t) => { if (t < T1) { const k = Math.pow(clamp(t / T1), 1.7); return [mix(S[0], I[0], k), mix(S[1], I[1], k), mix(S[2], I[2], k)]; }
       if (t < T2) { const u = (t - T1) / (T2 - T1), e = 1 - Math.pow(1 - u, 3); return [I[0], 1.3 * e + 0.05 * Math.sin(t * 3.1), I[2]]; }
@@ -425,7 +425,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     pg = 4 + (pg - 4) * 7 / SECS.length;   // die Fahrt hinter der Seite reicht immer bis zum Sonnenaufgang (Stand 11), egal wie viele Abschnitte es gibt
     return mix(fp, pg, sm(pg - 4, 0.12, 0.6)); };
   // Die Fahrt läuft im Film gleichmäßig durch (kein Vorauseilen und Warten mehr): der Film dauert rund 15 Sekunden
-  const warp = (p) => p;
+  const LEAD = 1.7, warp = (p) => p >= 4 ? p : 4 * (1 - Math.pow(1 - p / 4, LEAD));   // die Fahrt eilt dem Text voraus (anfangs 1,7-fach) und läuft weich aus, ohne Halt; die Texte behalten ihr Tempo
 
   function render(p) {
     size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;

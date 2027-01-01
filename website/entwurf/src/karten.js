@@ -53,9 +53,9 @@ function start() {
   level(3, 0, -pitch); level(2, rise + T * 2.2, -pitch / 2); level(1, (rise + T * 2.2) * 2, 0);
   const sync = () => cards.forEach((c) => { c.m.position.copy(c.b.position); c.m.quaternion.copy(c.b.quaternion); }); sync();
 
-  let fallen = false, rebuild = -1, visible = false, last = performance.now(), swing = 0, armed = 0;
+  let down = 0, downAt = 0, fallen = false, rebuild = -1, visible = false, last = performance.now(), swing = 0, armed = 0;
   const btn = sec.querySelector(".kh-again");
-  const topple = (e) => { if (fallen || rebuild >= 0 || performance.now() < armed) return; fallen = true; sec.classList.add("down"); const r = canvas.getBoundingClientRect(), side = e && e.clientX ? Math.sign(e.clientX - (r.left + r.width / 2)) || 1 : 1;
+  const topple = (e) => { if (fallen || rebuild >= 0 || performance.now() < armed) return; fallen = true; downAt = performance.now(); sec.classList.add("down"); const r = canvas.getBoundingClientRect(), side = e && e.clientX ? Math.sign(e.clientX - (r.left + r.width / 2)) || 1 : 1;
     world.defaultContactMaterial.friction = 0.04;
     cards.forEach((c) => { c.b.wakeUp(); const out = c.lean === null ? 0 : Math.sign(c.lean);   // die Füße der schrägen Karten rutschen nach außen weg
       c.b.applyImpulse(new CANNON.Vec3(out * (0.12 + rnd() * 0.06) - side * 0.03, 0, (rnd() - 0.5) * 0.09), new CANNON.Vec3(0, c.lean === null ? 0 : -Hh * 0.42, 0)); }); };
@@ -73,7 +73,7 @@ function start() {
     if (rebuild >= 0) { rebuild = Math.min(1, rebuild + dt / 1.4);
       cards.forEach((c, i) => { const k = ease(clamp(rebuild * 1.6 - (i / cards.length) * 0.6)); c.b.position.set(mix(c.from.p.x, c.p0.x, k), mix(c.from.p.y, c.p0.y, k) + Math.sin(k * Math.PI) * 1.1, mix(c.from.p.z, c.p0.z, k)); q.copy(c.from.q).slerp(c.to, k); c.b.quaternion.set(q.x, q.y, q.z, q.w); c.b.velocity.setZero(); c.b.angularVelocity.setZero(); });
       if (rebuild === 1) { rebuild = -1; fallen = false; armed = performance.now() + 700; world.defaultContactMaterial.friction = 0.55; sec.classList.remove("down"); cards.forEach((c) => { c.b.position.copy(c.p0); c.b.quaternion.copy(c.q0); c.b.sleep(); }); } }
-    else if (fallen) world.step(1 / 60, dt, 3);
+    else if (fallen) { world.step(1 / 60, dt, 3); down = (now - downAt) / 1000; if (down > 2.2 && (down > 4.5 || cards.every((c) => c.b.sleepState === 2 || c.b.velocity.lengthSquared() < 0.004))) again(); }   // liegt alles still, stellt sich das Haus von selbst wieder auf
     if (!reduce) swing += dt * 0.16; draw();
   }
   document.fonts.ready.then(() => { cards.forEach((c, i) => { c.m.material[4].map = face(i); c.m.material[4].needsUpdate = true; }); });
