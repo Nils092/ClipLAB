@@ -425,9 +425,11 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     pg = 4 + (pg - 4) * 7 / SECS.length;   // die Fahrt hinter der Seite reicht immer bis zum Sonnenaufgang (Stand 11), egal wie viele Abschnitte es gibt
     return mix(fp, pg, sm(pg - 4, 0.12, 0.6)); };
   // Die Fahrt läuft im Film gleichmäßig durch (kein Vorauseilen und Warten mehr): der Film dauert rund 15 Sekunden
-  // Kurzer Film: von den Bergen in einem Zug in die Stadt. Die Fahrt ist nach CAM der Filmstrecke (rund 7 Sekunden) am Ziel,
-  // sanft anfahrend und auslaufend; die Texte laufen in ihrem eigenen Tempo über der Stadt weiter. Der Funke entfällt im Kurzfilm (SPARK).
-  const LEAD = 1, CAM = 2.3, SPARK = false, warp = (p) => { if (p >= 4) return p; const u = Math.min(1, p / CAM); return 4 * u * u * u * (u * (u * 6 - 15) + 10); };
+  // Kurzfilm mit direktem Übergang: erst ein ruhiger Blick in die Berge, dann blendet das Bild kurz ab (DIP) und kommt in der Stadt wieder,
+  // wo die Kamera nur noch heranfährt. Der Weg durchs Tal entfällt. Die Texte laufen in ihrem eigenen Tempo weiter. Der Funke entfällt (SPARK).
+  const LEAD = 1, CUT = 0.62, END = 1.5, SPARK = false, eo = (t) => 1 - Math.pow(1 - clamp(t), 3),
+    warp = (p) => p >= 4 ? p : p < CUT ? p * 0.45 : 3.5 + 0.5 * eo((p - CUT) / (END - CUT)),
+    dip = (p) => p >= 4 ? 0 : Math.max(0, 1 - Math.abs(p - CUT) / 0.13);
 
   function render(p) {
     size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;
@@ -504,7 +506,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     if (sea && (seaT += dt * 1.25) > T3 + 1.2) sea = null; body.classList.toggle("sea", !!sea && seaT < T3 - 0.6);
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
-    render(warp(shown)); if (!probe) return;
+    render(warp(shown)); { const d = dip(shown), o = (1 - d * d * (3 - 2 * d)).toFixed(3); if (cv.style.opacity !== o) { cv.style.transition = d > 0 ? "none" : ""; cv.style.opacity = o; } } if (!probe) return;
     // Echte Rechenzeit eines Bildes messen (nicht die Bildrate: verborgene oder gedrosselte Fenster sähen sonst wie schwache Grafik aus)
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const ms = performance.now() - t0; if (frames === 12) return;
     if (ms > 10 && q0 > 0.45) { q0 = Math.max(0.45, q0 * (ms > 24 ? 0.65 : 0.82)); frames = 12; }   // Ziel: unter 10 ms je Bild, damit die Fahrt auch auf schwächerer Grafik flüssig bleibt
