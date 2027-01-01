@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>imakio – Entwurf: der Baukasten</title>
+<style>
+@font-face { font-family: "Poppins"; font-weight: 700; font-display: swap; src: url("../fonts/poppins-700.woff") format("woff"); }
+@font-face { font-family: "Poppins"; font-weight: 500; font-display: swap; src: url("../fonts/poppins-500.woff") format("woff"); }
+@font-face { font-family: "Bodoni Moda"; font-weight: 800; font-display: swap; src: url("../fonts/bodoni-moda-800.woff") format("woff"); }
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 800; font-display: swap; src: url("../fonts/bodoni-moda-800-italic.woff") format("woff"); }
+:root { --bg: #030409; --ink: #F1F3FF; --mute: #A4AECB; --acc: #2F6BFF; --accl: #8FB2FF; }
+* { box-sizing: border-box; } html { scroll-behavior: smooth; } body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.55 "Poppins", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; } h1, h2 { margin: 0; font-family: "Bodoni Moda", Georgia, serif; font-weight: 800; text-transform: uppercase; line-height: .98; letter-spacing: -.01em; } em { font-style: italic; color: var(--acc); text-transform: none; }
+.nav { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px clamp(18px, 4vw, 48px); pointer-events: none; }
+.nav > * { pointer-events: auto; } .logo { font-weight: 700; font-size: 22px; text-decoration: none; border-bottom: 3px solid var(--acc); padding-bottom: 2px; }
+.tag { font: 500 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); border: 1px solid rgba(164,174,203,.35); border-radius: 99px; padding: 8px 12px; }
+.pill { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 99px; font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; background: var(--ink); color: #05060d; border: 0; cursor: pointer; font-family: inherit; }
+.pill.blue { background: var(--acc); color: #fff; box-shadow: 0 12px 44px rgba(47,107,255,.5); } .pill.ghost { background: transparent; color: var(--ink); border: 1px solid rgba(241,243,255,.4); }
+.stage { position: relative; height: 520vh; } .sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; } canvas:active { cursor: grabbing; }
+.shade { position: absolute; inset: auto 0 0 0; height: 46%; background: linear-gradient(transparent, rgba(3,4,9,.86)); pointer-events: none; }
+.chap { position: absolute; left: clamp(18px, 4vw, 48px); right: clamp(18px, 4vw, 48px); bottom: clamp(70px, 10vh, 110px); max-width: 620px; opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; }
+.chap.on { opacity: 1; transform: none; pointer-events: auto; } .chap h1 { font-size: clamp(36px, 5.2vw, 78px); max-width: 9.5em; } .chap h2 { font-size: clamp(30px, 4.2vw, 60px); }
+.eye { margin: 0 0 14px; font: 500 12px/1 ui-monospace, Menlo, monospace; letter-spacing: .24em; text-transform: uppercase; color: var(--accl); } .chap p.t { margin: 16px 0 0; max-width: 46ch; color: #CBD2E6; } .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.dots { position: absolute; right: clamp(16px, 3vw, 40px); top: 50%; transform: translateY(-50%); display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; } .dots i { display: block; width: 8px; height: 8px; border-radius: 50%; background: rgba(241,243,255,.28); transition: all .4s; } .dots i.on { background: var(--acc); box-shadow: 0 0 14px var(--acc); transform: scale(1.5); }
+.hint { position: absolute; right: clamp(18px, 4vw, 48px); bottom: clamp(70px, 10vh, 110px); margin: 0; font: 500 12px/1.5 ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); text-align: right; transition: opacity .5s; } .hint.off { opacity: 0; }
+.house { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; border-top: 1px solid rgba(143,178,255,.14); }
+.house .txt { position: absolute; z-index: 2; right: clamp(18px, 6vw, 90px); top: 50%; transform: translateY(-50%); max-width: 460px; pointer-events: none; } .house .txt > * { pointer-events: auto; } .house h2 { font-size: clamp(32px, 4.4vw, 64px); }
+.tip { margin: 18px 0 0; color: #CBD2E6; } .again { margin-top: 24px; opacity: 0; transform: translateY(8px); transition: all .5s .6s; pointer-events: none; } .house.down .again { opacity: 1; transform: none; pointer-events: auto; }
+.end { padding: clamp(90px, 14vh, 170px) clamp(18px, 4vw, 48px); text-align: center; border-top: 1px solid rgba(143,178,255,.14); background: radial-gradient(70% 90% at 50% 100%, rgba(47,107,255,.28), transparent 70%); } .end h2 { font-size: clamp(40px, 7vw, 110px); } .end p { margin: 20px auto 0; max-width: 50ch; color: #CBD2E6; } .end .row { justify-content: center; }
+footer { padding: 26px clamp(18px, 4vw, 48px); font-size: 13px; color: var(--mute); display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; border-top: 1px solid rgba(143,178,255,.14); }
+.gl-off canvas { display: none; } .nogl { display: none; } .gl-off .nogl { display: block; position: absolute; inset: 0; background: radial-gradient(60% 60% at 60% 40%, #16235e, var(--bg) 70%); }
+@media (max-width: 760px) { .tag { display: none; } .hint { display: none; } .house .txt { left: 18px; right: 18px; top: auto; bottom: 34px; transform: none; } .chap { bottom: 64px; } .dots { right: 12px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chap, .again { transition: none; } }
+</style>
+</head>
+<body>
+<header class="nav"><a class="logo" href="../">imakio</a><span class="tag">Entwurf · nicht verlinkt</span><a class="pill" href="../#kontakt">Idee einreichen</a></header>
+<main>
+<section class="stage" aria-label="Vom Einfall zum Projekt">
+  <div class="sticky">
+    <div class="nogl"></div><canvas id="gl" aria-hidden="true"></canvas><div class="shade"></div>
+    <div class="chap on"><p class="eye">Werkstatt für Ideen · Mainz</p><h1>Aus Einfällen werden Dinge, <em>die laufen.</em></h1><p class="t">64 Bausteine, eine Idee. Scroll weiter und sieh zu, wie daraus etwas wird.</p><div class="row"><a class="pill blue" href="../#kontakt">Idee einreichen</a><a class="pill ghost" href="#spiel">Zum Kartenhaus</a></div></div>
+    <div class="chap"><p class="eye">01 · Sammeln</p><h2>Ideen liegen <em>überall herum.</em></h2><p class="t">Halbe Einfälle, Notizen im Handy, „müsste man mal machen“. Wir sammeln sie ein, bevor sie verschwinden.</p></div>
+    <div class="chap"><p class="eye">02 · Sortieren</p><h2>Dann kommt <em>Ordnung rein.</em></h2><p class="t">Was braucht die Idee, was kann warten, was gehört zusammen? Aus dem Haufen wird eine klare Reihe.</p></div>
+    <div class="chap"><p class="eye">03 · Bauen</p><h2>Stein für Stein <em>etwas Echtes.</em></h2><p class="t">Klein anfangen, schnell etwas zeigen, dann besser machen. So entstehen Tools, Apps und Websites.</p></div>
+    <div class="chap"><p class="eye">04 · Live</p><h2>Und dann geht <em>das Licht an.</em></h2><p class="t">Was fertig ist, geht raus in die Welt. Die nächste Idee kann deine sein.</p><div class="row"><a class="pill blue" href="../#kontakt">Idee einreichen</a></div></div>
+    <ul class="dots" aria-hidden="true"><li><i class="on"></i></li><li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li></ul>
+    <p class="hint">Zieh den Würfel · fahr hindurch · klick für eine Welle</p>
+  </div>
+</section>
+<section class="house" id="spiel" aria-label="Kartenhaus">
+  <div class="nogl"></div><canvas id="gl2" aria-hidden="true"></canvas>
+  <div class="txt"><p class="eye">Zum Anfassen</p><h2>Ideen sind wacklig. <em>Bis jemand sie baut.</em></h2><p class="tip">Fass das Kartenhaus an und sieh, was passiert.</p><button class="pill again" type="button">Wieder aufbauen</button></div>
+</section>
+<section class="end"><h2>Leg deinen Stein <em>dazu.</em></h2><p>Zwei Sätze reichen. Kostenlos, unverbindlich, in jeder Sprache.</p><div class="row"><a class="pill blue" href="../#kontakt">Idee einreichen</a><a class="pill ghost" href="../">Zur jetzigen Seite</a></div></section>
+</main>
+<footer><span>imakio · I make it · Entwurf vom 01.01.2027</span><span>Diese Seite ist ein Gestaltungsvorschlag und nirgends verlinkt.</span></footer>
+<script src="app.js?v=202701010300" defer></script>
+</body>
+</html>
