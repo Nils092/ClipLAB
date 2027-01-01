@@ -23,6 +23,8 @@ const config = {
   inviteCode: env("INVITE_CODE"),
   dataDir: path.resolve(path.join(__dirname, ".."), env("DATA_DIR", "./data")),
   retentionDays: Number(env("RETENTION_DAYS", "14")),
+  // Rohmaterial (das große, geladene Video) bleibt nur so lange zum Nachschneiden liegen, danach wird es gelöscht. 0 = sofort nach dem Scan.
+  sourceKeepHours: Math.max(0, Number(env("SOURCE_KEEP_HOURS", "24"))),
   tiktok: {
     clientKey: env("TIKTOK_CLIENT_KEY"),
     clientSecret: env("TIKTOK_CLIENT_SECRET"),

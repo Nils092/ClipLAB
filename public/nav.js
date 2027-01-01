@@ -51,7 +51,8 @@
   .cltop .scan { display: none; align-items: center; gap: 8px; text-decoration: none; color: #F4F4F4; font: 500 12.5px/1 ui-monospace, "SF Mono", Menlo, monospace; padding: 9px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(20,20,20,.82); white-space: nowrap; }
   .cltop .scan.on { display: inline-flex; border-color: transparent; background: linear-gradient(rgba(20,16,30,.95), rgba(20,16,30,.95)) padding-box, conic-gradient(from var(--clang), var(--acc), #fff, var(--acc2), var(--acc)) border-box; animation: clang 3s linear infinite; }
   @keyframes clang { to { --clang: 360deg; } }
-  .cltop .scan i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #F4F4F4; animation: clspin 1s linear infinite; }
+  .cltop .scan span { overflow: hidden; text-overflow: ellipsis; max-width: clamp(40px, calc(50vw - 440px), 260px); }
+  .cltop .scan i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #F4F4F4; animation: clspin 1s linear infinite; }
   @keyframes clspin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .cltop .scan i { animation: none; } }
   .cltop .me { font: inherit; color: #F4F4F4; background: rgba(20,20,20,.82); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 6px 12px 6px 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; max-width: 200px; }

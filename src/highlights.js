@@ -249,7 +249,7 @@ ${context.title ? `Titel des Originalvideos: "${String(context.title).slice(0, 2
 
 Finde ${opts.count} Clips mit ${goal.what}. Jeder Clip muss für sich allein funktionieren, ohne dass man den Rest des Videos kennt.
 Regeln:
-- Jeder Clip ist ${opts.minLen} bis ${opts.maxLen} Sekunden lang. Clips dürfen sich nicht überschneiden.
+- Jeder Clip ist mindestens ${opts.minLen} und höchstens ${opts.maxLen} Sekunden lang (end minus start). Kürzere Clips sind unbrauchbar: Nimm dann mehr Aufbau vor der Pointe mit. Clips dürfen sich nicht überschneiden.
 - Start an einem Satzanfang (Zeitstempel einer Zeile), Ende ${goal.end}.
 - Gibt es weniger passende Momente, nimm die besten, die es gibt. Sortiere vom stärksten zum schwächsten.
 Für jeden Clip:
@@ -271,6 +271,8 @@ ${transcriptText(tr, loud, st, brain() === "groq" ? 16_000 : 120_000)}`;
       if (!isFinite(s) || !isFinite(e) || e <= s) return null;
       s = Math.max(0, s); e = Math.min(duration, e);
       if (e - s > opts.maxLen * 1.25) e = s + opts.maxLen;
+      // Zu kurz geliefert (passiert dem kleinen Sprachmodell oft): auf die Mindestlänge bringen, Aufbau vor der Pointe mitnehmen
+      if (e - s < opts.minLen) { const miss = opts.minLen - (e - s); s = Math.max(0, s - miss * 0.6); e = Math.min(duration, s + opts.minLen); s = Math.max(0, e - opts.minLen); }
       if (e - s < 4) return null;
       return {
         ...snap(s, e, words, duration, loud, st),

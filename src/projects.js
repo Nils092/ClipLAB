@@ -11,7 +11,8 @@ const yt = require("./download");
 const originTool = require("./origin");
 const push = require("./push");
 const { sendZip } = require("./zip");
-const { findHighlights } = require("./highlights");
+const { findHighlights, snap } = require("./highlights");
+const { planCuts, outDuration } = require("./polish");
 const { renderClip, thumbnail, preview, smaller, QUALITY } = require("./render");
 const { STYLES: SUB_STYLES } = require("./subtitles");
 
@@ -92,8 +93,8 @@ function newProject(user, fields) {
 }
 
 // Projekt aus einem Link anlegen und in die Warteschlange stellen (genutzt von der Oberfläche und vom Clip-Agenten)
-function createFromLink(user, { url, platform, name, section = null, opts, agent = null }) {
-  const p = newProject(user, { name: (name || `${platform}-Video`).slice(0, 120), url, platform, section, opts, autopost: opts.autopost, ...(agent ? { agent } : {}) });
+function createFromLink(user, { url, platform, name, section = null, opts, agent = null, fullLen = null }) {
+  const p = newProject(user, { name: (name || `${platform}-Video`).slice(0, 120), url, platform, section, fullLen, opts, autopost: opts.autopost, ...(agent ? { agent } : {}) });
   kick();
   return p;
 }
@@ -141,14 +142,21 @@ async function runProject(p) {
     if (!p.section && !fs.existsSync(path.join(dir, "transcript.json")))
       early = earlyTranscript(p, dir).catch((e) => console.error("Vorab-Transkript", p.id, e.message));
     let last = 0;
-    const file = await yt.download(p.url, dir, {
-      section: p.section || null,
+    // YouTube bremst das Laden einzelner Ausschnitte stark. Kürzere Videos deshalb ganz laden (schnell) und den Ausschnitt hier abschneiden.
+    const wholeFirst = Boolean(p.section && p.platform === "YouTube" && p.fullLen && p.fullLen <= 75 * 60);
+    let file = await yt.download(p.url, dir, {
+      section: wholeFirst ? null : p.section || null,
       onProgress: (x) => { if (x - last >= 0.02 || x === 1) { last = x; set(p, { progress: x }); } },
       onTitle: (t) => { if (!p.nameFromUser) set(p, { name: t.slice(0, 120) }); },
       // Quelle aus dem Link übernehmen – vom Nutzer Eingetragenes hat Vorrang
       onMeta: (m) => { metaFromLink = m; },
     });
-    set(p, { srcFile: path.basename(file) });
+    if (wholeFirst) {
+      const cut = path.join(dir, "ausschnitt.mp4"), to = p.section.to != null ? p.section.to : p.fullLen;
+      await media.ffmpeg(["-ss", String(p.section.from || 0), "-i", file, "-t", String(Math.max(1, to - (p.section.from || 0))), "-c", "copy", "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", cut]);
+      fs.rmSync(file, { force: true }); file = cut;
+    }
+    set(p, { srcFile: path.basename(file), srcGone: false });
     if (early) { set(p, { status: "transkription", progress: 0.5 }); await early; }
   }
   if (!exists(p)) return;
@@ -173,7 +181,7 @@ async function runProject(p) {
       tr = await transcribe(wav, { onWait: (w) => exists(p) && set(p, { note: `Groq-Limit erreicht – geht in ca. ${Math.ceil(w / 60)} Min. automatisch weiter` }), onProgress: (x) => { if (x - last >= 0.01) { last = x; if (exists(p)) set(p, { progress: x, note: null }); } } });
     } else {
       tr = { language: null, segments: [] };
-      note = "Whisper ist nicht installiert – Clips ohne Untertitel";
+      note = config.groq.apiKey ? "Mitschreiben ist auf diesem Server nicht verfügbar – Clips ohne Untertitel" : "Auf dem Server fehlt der Groq-Schlüssel – Clips ohne Untertitel und ohne KI-Auswahl";
     }
     fs.writeFileSync(trFile, JSON.stringify(tr));
     fs.rm(wav, { force: true }, () => {});
@@ -200,7 +208,8 @@ async function runProject(p) {
   const camp = p.opts.campaign ? db.campaigns.find((c) => c.id === p.opts.campaign) : null;
   const hl = await findHighlights(tr, loud, info.duration, p.opts, { title: (origin && origin.title) || p.name, creator: origin && origin.creator, format: origin && origin.format, episode: origin && origin.episode, platform: p.platform, brief: camp && camp.brief, category: p.opts.category, find: p.opts.find });
   if (!hl.clips.length) throw new Error("Keine passenden Stellen gefunden – ist das Video lang genug?");
-  const clips = hl.clips.map((c) => withOrigin(c, origin)).map((c, i) => ({
+  const allW = (tr.segments || []).flatMap((s) => s.words || []);
+  const clips = fitLengths(p, hl.clips, allW, info.duration).map((c) => withOrigin(c, origin)).map((c, i) => ({
     id: `c${i + 1}`, ...c, layout: p.opts.layout, focus: p.opts.focus, cam: p.opts.cam, camSize: p.opts.camSize, status: "wartet", version: 0, error: null,
   }));
   set(p, { clips, method: hl.method, note: [note, hl.note].filter(Boolean).join(" · ") || null });
@@ -213,6 +222,7 @@ async function runProject(p) {
     set(p, { progress: (i + 1) / clips.length });
   }
   set(p, { status: "fertig", progress: 1 });
+  cleanup();
   await planAuto(p);
   const ready = p.clips.filter((c) => c.status === "bereit").length;
   // Der Agent meldet seine Clips selbst (agent.js)
@@ -252,8 +262,34 @@ function quietFor(p, start) {
   };
 }
 
+// Mindestlänge sichern: Das Sprachmodell liefert gern zu kurze Stellen, und der Pausenschnitt kürzt noch einmal.
+// Gemessen wird die Länge NACH dem Pausenschnitt; fehlt etwas, wird nach hinten (am Videoende nach vorn) verlängert.
+function fitLengths(p, list, allW, duration) {
+  const min = p.opts.minLen || 20, max = p.opts.maxLen || 60, useCuts = p.opts.cuts !== false;
+  const lenOf = (s, e) => { if (!useCuts) return e - s; const w = wordsFor(p, s, e); return w.length ? outDuration(planCuts(w, e - s, quietFor(p, s))) : e - s; };
+  const out = [];
+  for (const c of list) {
+    let { start, end } = c;
+    for (let i = 0; i < 10; i++) {
+      const miss = min - lenOf(start, end);
+      if (miss <= 0.5 || end - start >= max * 1.6) break;
+      if (duration - end > 0.5) end = Math.min(duration, end + miss + 0.5);
+      else if (start > 0) start = Math.max(0, start - miss - 0.5);
+      else break;
+    }
+    if (start !== c.start || end !== c.end) ({ start, end } = snap(start, end, allW, duration));
+    if (out.some((o) => start < o.end && o.start < end)) continue;   // durchs Verlängern doppelt erfasst – der bessere (frühere in der Liste) bleibt
+    out.push({ ...c, start, end });
+  }
+  return out;
+}
+
+const hasSource = (p) => Boolean(p.srcFile) && !p.srcGone && fs.existsSync(path.join(dirOf(p), p.srcFile));
+const GONE = "Das Rohmaterial dieses Scans ist schon gelöscht. Texte kannst du weiter ändern. Zum Nachschneiden scanne das Fenster neu.";
+
 async function renderOne(p, c) {
   const dir = dirOf(p);
+  if (!hasSource(p)) { c.status = fs.existsSync(path.join(dir, `${c.id}.mp4`)) ? "bereit" : "fehler"; c.error = c.status === "fehler" ? GONE : null; save(); return; }
   c.status = "rendern"; c.error = null; save();
   try {
     const dur = c.end - c.start;
@@ -279,7 +315,21 @@ async function renderOne(p, c) {
 }
 
 // ---------- Aufräumen ----------
+// Rohmaterial ist das, was Platz frisst (ein 20-Minuten-Fenster in 1080p: mehrere hundert MB). Es bleibt nur kurz zum Nachschneiden.
+function dropSource(p) {
+  const dir = dirOf(p);
+  try { for (const f of fs.readdirSync(dir)) if (f === p.srcFile || /^(source|ausschnitt|early-audio)\.|^(audio|early)\.wav$|\.part$|\.ytdl$/.test(f)) fs.rmSync(path.join(dir, f), { force: true }); } catch {}
+  p.srcGone = true; save();
+}
+const idle = (p) => ["fertig", "fehler"].includes(p.status) && !p.clips.some((c) => ["wartet", "rendern"].includes(c.status));
 function cleanup() {
+  const keep = config.sourceKeepHours * 3600_000;
+  for (const p of db.projects) if (idle(p) && p.srcFile && !p.srcGone && Date.now() - new Date(p.updatedAt).getTime() >= keep) dropSource(p);
+  // Notbremse: Wird die Platte knapp, geht das Rohmaterial aller fertigen Scans sofort weg (Clips bleiben)
+  fs.promises.statfs(config.dataDir).then((s) => {
+    if (s.bavail * s.bsize > 15e9) return;
+    for (const p of db.projects) if (idle(p) && p.srcFile && !p.srcGone) dropSource(p);
+  }).catch(() => {});
   const limit = Date.now() - config.retentionDays * 24 * 3600 * 1000;
   for (const p of db.projects.slice()) {
     if (new Date(p.updatedAt).getTime() > limit || !["fertig", "fehler"].includes(p.status)) continue;
@@ -309,6 +359,7 @@ const publicClip = (c) => ({
 });
 const publicProject = (p, full) => ({
   id: p.id, name: p.name, source: p.url ? (p.platform || "Link") : "upload", section: p.section || null, url: p.url || null, status: p.status, step: p.step, progress: p.progress,
+  hasSource: hasSource(p), sourceUntil: hasSource(p) && idle(p) ? new Date(new Date(p.updatedAt).getTime() + config.sourceKeepHours * 3600_000).toISOString() : null,
   error: p.error, note: p.note, method: p.method || null, duration: p.duration || null, createdAt: p.createdAt, updatedAt: p.updatedAt,
   opts: p.opts, origin: p.opts && p.opts.origin ? p.opts.origin : null, campaignName: p.opts && p.opts.campaign ? (db.campaigns.find((c) => c.id === p.opts.campaign)?.name || null) : null, autopost: Boolean(p.autopost), byAgent: Boolean(p.agent), clipCount: p.clips.length, ready: p.clips.filter((c) => c.status === "bereit").length,
   ...(full ? { clips: p.clips.map(publicClip) } : { cover: p.clips.find((c) => c.status === "bereit")?.id || null }),
@@ -375,7 +426,8 @@ function register(app, auth, d) {
     if (from != null && to != null && to <= from) return res.status(400).json({ error: "„Bis“ muss nach „Von“ liegen" });
     const section = from != null || to != null ? { from: from || 0, to: to ?? null } : null;
     const o = cleanOpts(req.body.opts);
-    const p = createFromLink(req.user, { url, platform, section, opts: o, name: typeof req.body.name === "string" && req.body.name.trim() ? req.body.name.trim() : undefined });
+    const fullLen = Number(req.body.duration) > 0 ? Math.round(Number(req.body.duration)) : null;
+    const p = createFromLink(req.user, { url, platform, section, fullLen, opts: o, name: typeof req.body.name === "string" && req.body.name.trim() ? req.body.name.trim() : undefined });
     res.status(201).json({ project: publicProject(p) });
   };
   app.post("/api/projects/link", auth.requireUser, fromLink);
@@ -432,6 +484,7 @@ function register(app, auth, d) {
   // Clip bearbeiten; sichtbare Änderungen lösen neues Rendern aus
   app.patch("/api/projects/:id/clips/:cid", auth.requireUser, (req, res) => {
     const p = mine(req), c = clipOf(p, req.params.cid), b = req.body || {};
+    const before = JSON.stringify(c);
     let rerender = false;
     if (typeof b.hook === "string" && b.hook.trim() !== c.hook) { c.hook = b.hook.trim().slice(0, 120); rerender = true; }
     if (typeof b.caption === "string") c.caption = b.caption.slice(0, 2000);
@@ -450,6 +503,10 @@ function register(app, auth, d) {
       const s = Math.max(0, Number(b.start ?? c.start)), e = Math.min(p.duration || Infinity, Number(b.end ?? c.end));
       if (!(e - s >= 3 && e - s <= 180)) return res.status(400).json({ error: "Clip muss zwischen 3 und 180 Sekunden lang sein" });
       if (s !== c.start || e !== c.end) { c.start = Math.round(s * 100) / 100; c.end = Math.round(e * 100) / 100; rerender = true; }
+    }
+    if (rerender && !hasSource(p)) {   // nichts halb übernehmen: Clip bleibt, wie er ist
+      for (const k of Object.keys(c)) delete c[k]; Object.assign(c, JSON.parse(before));
+      return res.status(409).json({ error: GONE });
     }
     if (rerender) { if (c.status === "rendern") return res.status(409).json({ error: "Clip wird gerade gerendert, bitte kurz warten" }); c.status = "wartet"; }
     p.updatedAt = now(); save();
@@ -535,7 +592,7 @@ function start() {
     for (const c of p.clips || []) if (c.status === "rendern") c.status = "wartet";
   }
   save();
-  setInterval(cleanup, 3600_000);
+  setInterval(cleanup, 1800_000); setTimeout(cleanup, 20_000);
   setTimeout(kick, 3000);
 }
 

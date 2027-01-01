@@ -179,7 +179,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
 </head>
 <body>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=15"></script>
+<script src="/nav.js?v=16"></script>
 <script src="/tiktok-ui.js?v=1"></script>
 <div class="wrap">
   <div class="top">
@@ -826,6 +826,7 @@ dialog.modal .accs label { padding: 10px 12px; border: 1px solid var(--line); bo
     actions.append(del);
     bodyEl.append(actions);
     if (p.note && openClips.has(p.id)) bodyEl.append(el("p", { class: "hint" }, p.note));
+    if (p.status === "fertig" && openClips.has(p.id)) bodyEl.append(el("p", { class: "hint" }, p.sourceUntil ? `Nachschneiden möglich bis ${new Date(p.sourceUntil).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" })} Uhr, dann wird das Rohmaterial gelöscht. Die Clips bleiben.` : p.hasSource ? "" : "Rohmaterial gelöscht. Die Clips bleiben, zum Nachschneiden das Fenster neu scannen."));
     if (p.clips && openClips.has(p.id)) {
       const grid = el("div", { class: "clips" });
       p.clips.forEach((c) => {

@@ -71,6 +71,8 @@ async function check() {
     else alert("crash:" + crashed.at, "mittel", "ClipLab wurde unerwartet neu gestartet", `Der Dienst lief ${crashed.uptimeMin} Min. und wurde nicht sauber beendet (Absturz oder Server-Neustart). Laufende Scans wurden fortgesetzt.`, { cooldownH: 1 });
     crashed = null;
   }
+  // 1b. Ohne Mitschreiben gibt es weder Untertitel noch KI-Auswahl – das soll niemand erst an den Clips merken
+  if (!config.groq.apiKey && os.totalmem() < 6 * 1024 ** 3) alert("nosubs", "hoch", "Untertitel sind aus", "Auf diesem Server ist kein Groq-Schlüssel eingetragen. Clips entstehen ohne Untertitel und ohne KI-Auswahl. Beheben: auf dem Server „bash /opt/cliplab/deploy/configure.sh“ ausführen und den Groq-Schlüssel eintragen.", { cooldownH: 24 });
   // 2. Hängende Scans
   for (const p of db.projects) {
     if (!RUNNING.includes(p.status)) continue;

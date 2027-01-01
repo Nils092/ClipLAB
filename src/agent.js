@@ -97,7 +97,7 @@ function startNext(user) {
   const job = q.shift();
   const s = settings(user);
   const opts = projects.cleanOpts({ count: job.count || s.count, minLen: s.minLen, maxLen: s.maxLen, layout: s.layout, goal: s.goal, quality: s.quality, campaign: job.campaign || null, autopost: true });
-  projects.createFromLink(user, { url: job.url, platform: job.platform, name: job.name, section: job.section || null, opts, agent: { campaign: job.campaign || null, source: job.source, video: job.video } });
+  projects.createFromLink(user, { url: job.url, platform: job.platform, name: job.name, section: job.section || null, fullLen: job.duration || null, opts, agent: { campaign: job.campaign || null, source: job.source, video: job.video } });
   save();
   return true;
 }
@@ -157,7 +157,7 @@ async function runUser(user, { fresh = false } = {}) {
         // Clips auf die Fenster verteilen, damit ein Video nicht mehr Clips liefert als eingestellt
         const per = Math.max(1, Math.ceil(s.count / wins.length));
         user.agentQueue = user.agentQueue || [];
-        wins.forEach((w) => user.agentQueue.push({ url: e.url, platform, name: (e.title || `${platform}-Video`).slice(0, 100) + (w && wins.length > 1 ? ` (${hm(w.from)}–${hm(w.to)})` : ""), section: w, count: per, campaign: c.id, source: src.id, video: e.id }));
+        wins.forEach((w) => user.agentQueue.push({ url: e.url, platform, name: (e.title || `${platform}-Video`).slice(0, 100) + (w && wins.length > 1 ? ` (${hm(w.from)}–${hm(w.to)})` : ""), section: w, duration: e.duration || null, count: per, campaign: c.id, source: src.id, video: e.id }));
         user.agentSeen[key(e)] = Date.now();
         user.agentStarts.push(Date.now());
         started++;

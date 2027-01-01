@@ -163,7 +163,7 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
 }
 </style>
 <script src="/bg.js?v=2"></script>
-<script src="/nav.js?v=15"></script>
+<script src="/nav.js?v=16"></script>
 </head>
 <body>
 <div class="wrap">
@@ -555,7 +555,7 @@ section[id^="v"]:not([hidden]) { animation: viewin .45s cubic-bezier(.2,.8,.2,1)
   async function start(body, btn) {
     btn.disabled = true;
     try {
-      const j = await api("/api/projects/link", { method: "POST", body: { url: cur.url, name: cur.title, ...body } });
+      const j = await api("/api/projects/link", { method: "POST", body: { url: cur.url, name: cur.title, duration: cur.duration || null, ...body } });
       window.clipLabNav && window.clipLabNav.pollScan();
       go("scan=" + encodeURIComponent(j.project.id));
     } catch (e) { banner(e.message, true); } finally { btn.disabled = false; }
