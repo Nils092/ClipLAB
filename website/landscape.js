@@ -150,15 +150,16 @@ void main(){ if(uClip>.5&&w.y<0.) discard; vec3 N=normalize(n), v=w-uC; float di
   vec3 q=uSpark-w; c+=alb*mix(uAcc*1.7,vec3(.75,.86,1.),.45)*max(dot(N,normalize(q))*.7+.3,0.)*uSp*9./(1.8+dot(q,q));
   vec3 hz=haze(normalize(vec3(v.x,max(v.y,.015),v.z))); c=mix(c,hz*1.05,1.-exp(-pow(dist*mix(.024,.0135,uDawn),1.7))); c=mix(c,hz*mix(1.35,1.12,uDawn),clamp(exp(-w.y*1.25)*(1.-exp(-dist*.075))*mix(.38,.16,uDawn),0.,1.)); o=vec4(c,1.); }`),
       // Hafen, Brücke, Boote: Körper mit Farbe und Material (0 matt, 1 leuchtend, 2 mit Fenstern)
-      prop: prog(COMMON + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aA; uniform mat4 uM; uniform float uFlip,uTime,uBuild,uCz; out vec3 w,n,l; out vec4 c; out float ord;
+      prop: prog(COMMON + `layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; layout(location=3) in vec4 aA; uniform mat4 uM; uniform float uFlip,uTime,uBuild,uCz,uTrain; out vec3 w,n,l; out vec4 c; out float ord;
+float rx(float z){ return 1.75; }
 void main(){ vec3 p=aP,m=aN; float z=aA.y, e=1.; if(aA.z!=0.&&aA.w>-1.5){ float u=mod(aA.y-33.4+uTime*aA.z,15.6); z=33.4+u; e=smoothstep(0.,.7,u)*smoothstep(15.6,14.9,u); if(aA.z<0.){ p.xz=-p.xz; m.xz=-m.xz; } }
-  bool car=aA.w<-1.5, boat=aA.w<0.&&!car; float cx=0.; if(car){ z=38.; float u=mod(aA.x+uTime*aA.z+4.2,8.4)-4.2; e=smoothstep(4.2,3.9,abs(u))*smoothstep(.93,.97,uBuild); p=aP; m=aN; if(aA.z<0.){ p.x=-p.x; m.x=-m.x; } p*=max(e,.001); p.y+=deck(u+p.x)+.004; p.z+=aA.y; cx=u; } if(boat){ e*=smoothstep(.30,.55,uBuild); float ph=aA.x*7.+aA.y*3.; p*=max(e,.001); p.y+=sin(uTime*1.1+ph)*.006; p.x+=p.y*sin(uTime*.8+ph)*.03; }
-  float t=boat?atan(xc(z+.5)-xc(z-.5)):0.; mat2 R=mat2(cos(t),-sin(t),sin(t),cos(t)); p.xz=R*p.xz; n=m; n.xz=R*n.xz; w=vec3(xc(z)+(car?cx:aA.x)+p.x,p.y,z+p.z+uCz); l=aP; c=aC; ord=boat||car?-1.:aA.w; vec3 g=w; g.y*=uFlip; gl_Position=uM*vec4(g,1.); }`,
+  bool rail=aA.w<-2.5, car=aA.w<-1.5&&!rail, boat=aA.w<0.&&!car&&!rail; float cx=0.; if(rail){ z=aA.y; e=1.; if(aA.w<-3.5){ z=aA.y*2.+uTrain; p=vec3(p.x,p.y-.134,p.z)*2.+vec3(0.,.134,0.); } } if(car){ z=38.; float u=mod(aA.x+uTime*aA.z+4.2,8.4)-4.2; e=smoothstep(4.2,3.9,abs(u))*smoothstep(.93,.97,uBuild); p=aP; m=aN; if(aA.z<0.){ p.x=-p.x; m.x=-m.x; } p*=max(e,.001); p.y+=deck(u+p.x)+.004; p.z+=aA.y; cx=u; } if(boat){ e*=smoothstep(.30,.55,uBuild); float ph=aA.x*7.+aA.y*3.; p*=max(e,.001); p.y+=sin(uTime*1.1+ph)*.006; p.x+=p.y*sin(uTime*.8+ph)*.03; }
+  float t=boat?atan(xc(z+.5)-xc(z-.5)):rail?atan((xc(z+.25)+rx(z+.25)-xc(z-.25)-rx(z-.25))*2.):0.; mat2 R=mat2(cos(t),-sin(t),sin(t),cos(t)); p.xz=R*p.xz; n=m; n.xz=R*n.xz; w=vec3(xc(z)+(car?cx:rail?rx(z):aA.x)+p.x,p.y,z+p.z+uCz); l=aP; c=aC; ord=boat||car||rail?-1.:aA.w; vec3 g=w; g.y*=uFlip; gl_Position=uM*vec4(g,1.); }`,
         COMMON + NOISE + SKY + `in vec3 w,n,l; in vec4 c; in float ord; uniform vec3 uC; uniform float uClip,uBuild,uTime; out vec4 o;
 void main(){ if(uClip>.5&&w.y<0.) discard; if(ord>uBuild*1.06) discard; vec3 N=normalize(n), v=w-uC; float dist=length(v); v/=dist; float nt=1.-uDawn; vec3 a=c.rgb*(.86+.22*vn(l.xz*37.+l.y*51.));
   vec3 lum=vec3(.60,.72,1.)*max(dot(N,normalize(vec3(.8,.52,.42))),0.)*.55*nt+vec3(.030,.042,.070)*(1.+.4*N.y)+uDawn*(vec3(.13,.16,.23)+sunCol()*max(dot(N,normalize(vec3(.8,max(uSun.y,.16)+.1,.42)))*.8+.2,0.)*.9);
   lum+=nt*vec3(1.,.80,.56)*(.30*exp(-w.y*1.6)+.10)*(.45+.55*max(N.y,abs(N.x)*.8)); vec3 rf=reflect(v,N); vec3 r=a*lum+haze(vec3(rf.x,abs(rf.y),rf.z))*.10*pow(1.-max(dot(N,-v),0.),3.);
-  if(c.a>1.5&&abs(N.y)<.6){ vec2 g=vec2(abs(N.x)>.6?l.z:l.x,l.y)*vec2(46.,34.); vec2 f=fract(g), px=max(fwidth(g),vec2(1e-4)); float m=smoothstep(.18-px.x,.18+px.x,f.x)*(1.-smoothstep(.82-px.x,.82+px.x,f.x))*smoothstep(.3-px.y,.3+px.y,f.y)*(1.-smoothstep(.78-px.y,.78+px.y,f.y)); m=mix(m,.31,smoothstep(.5,1.1,max(px.x,px.y))); r=mix(r,mix(vec3(.02,.03,.045),vec3(1.,.80,.54)*(.35+.5*h21(ivec2(floor(g))+7)),step(.70,h21(ivec2(floor(g))))*mix(.15,1.,nt)),m*.92); }
+  if(c.a>1.5&&abs(N.y)<.6){ vec2 g=vec2(abs(N.x)>.6?l.z:l.x,l.y)*vec2(46.,34.); vec2 f=fract(g), px=max(fwidth(g),vec2(1e-4)); float m=smoothstep(.18-px.x,.18+px.x,f.x)*(1.-smoothstep(.82-px.x,.82+px.x,f.x))*smoothstep(.3-px.y,.3+px.y,f.y)*(1.-smoothstep(.78-px.y,.78+px.y,f.y)); m=mix(m,.31,smoothstep(.5,1.1,max(px.x,px.y))); r=mix(r,mix(vec3(.02,.03,.045),vec3(1.,.80,.54)*(.35+.5*h21(ivec2(floor(g))+7))*(c.a>2.5?2.6:1.),(c.a>2.5?.9:step(.70,h21(ivec2(floor(g))))*mix(.15,1.,nt))),m*.92); }
   else if(c.a>.5) r=c.rgb*mix(.35,1.,nt);
   if(ord>=0.) r+=mix(uAcc+.2,vec3(.85,.93,1.),.6)*exp(-max(uBuild*1.06-ord,0.)*60.)*.7*step(uBuild,.995);
   vec3 hz=haze(normalize(vec3(v.x,max(v.y,.015),v.z))); r=mix(r,hz*1.1,1.-exp(-pow(dist*.028,1.8))); r=mix(r,hz*1.15,exp(-w.y*1.9)*(1.-exp(-dist*.035))*.45); o=vec4(r,1.); }`),
@@ -340,6 +341,26 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
         if (bus) { col = [0.60, 0.62, 0.66, 2]; bx(0, 0.006, 0, len, 0.056, 0.042); } else { col = [...PAINT[Math.floor(r() * 6)], 0]; bx(0, 0.006, 0, len, 0.017, 0.038, 0.97, 0.95); col = [0.03, 0.04, 0.055, 0]; bx(-0.006, 0.023, 0, len * 0.56, 0.015, 0.034, 0.68, 0.88); }
         dot(x0 + e * len * 0.52, 0.020, lz, [1, 0.96, 0.88], 0.085, sp, 0.9, 0, 1); dot(x0 - e * len * 0.52, 0.020, lz, [1, 0.10, 0.06], 0.062, sp, 0.9, 0, 1); }
       ordF = null; for (const e of [-1, 1]) for (const b of [-1, 1]) dot(e * TS, TH + 0.05, Z + b * 0.155, [1, 0.26, 0.2], 0.075, 0, 0.6, 0.2); }
+    // Bahn: ein Viadukt am rechten Ufer entlang durchs ganze Tal bis in die Stadt (Kennung −3), darauf ein Zug (Kennung −4), dessen Lage uTrain vorgibt
+    const railStart = V.length / 14; ordF = null;
+    for (let i = -16; i < 65; i++) { const z = i * 0.5; anc = [0, z + 0.25, 0, -3]; col = [0.15, 0.16, 0.18, 0]; bx(0, 0.112, 0, 0.17, 0.022, 0.5); col = [0.46, 0.49, 0.55, 0]; for (const e of [-1, 1]) bx(e * 0.042, 0.134, 0, 0.007, 0.004, 0.5);
+      col = [0.11, 0.12, 0.14, 0]; for (const e of [-1, 1]) bx(e * 0.081, 0.134, 0, 0.004, 0.016, 0.5); if (i % 3 === 0) { col = [0.19, 0.20, 0.23, 0]; bx(0, -0.46, 0, 0.07, 0.572, 0.09, 1.6, 1.5); }
+      if (i % 2 === 0) { col = [0.14, 0.15, 0.17, 0]; bx(-0.083, 0.134, 0, 0.004, 0.075, 0.004); col = [2.6, 2.1, 1.4, 1]; bx(-0.078, 0.205, 0, 0.016, 0.006, 0.010); } }   // Laternen am Viadukt
+    { anc = [0, 32.55, 0, -3]; col = [0.30, 0.32, 0.36, 0]; bx(0, 0.134, 0, 0.13, 0.05, 0.04); col = [2.4, 0.2, 0.12, 1]; bx(0, 0.186, 0, 0.02, 0.012, 0.02);
+      for (let k = 0; k < 3; k++) { anc = [0, 31.25 + k * 0.5, 0, -3]; col = [0.22, 0.23, 0.26, 0]; bx(0.17, 0.100, 0, 0.16, 0.046, 0.5); bx(0.17, 0.33, 0, 0.19, 0.012, 0.5, 0.9, 1);                 // Bahnsteig mit Dach
+        col = [0.14, 0.15, 0.17, 0]; bx(0.215, 0.146, 0, 0.008, 0.185, 0.008); col = [2.4, 2.1, 1.6, 1]; bx(0.17, 0.324, 0, 0.11, 0.005, 0.32); } }                                   // Prellbock am Ende der Strecke
+    { const LEN = 0.46, GAP = 0.018, CARS = 4; for (let k = 0; k <= CARS; k++) { const off = -k * (LEN + GAP), loco = k === 0; anc = [0, off, 0, -4];
+        col = [0.07, 0.075, 0.09, 0]; bx(0, 0.139, 0, 0.040, 0.012, LEN * 0.9); for (const e of [-1, 1]) bx(0, 0.137, e * LEN * 0.33, 0.046, 0.010, 0.07);   // Fahrwerk, Drehgestelle
+        col = loco ? [0.10, 0.14, 0.26, 0] : [0.50, 0.53, 0.58, 0]; bx(0, 0.150, 0, 0.058, 0.0265, LEN);                               // Wagenkasten unten
+        col = loco ? [0.05, 0.06, 0.09, 0] : [0.10, 0.11, 0.13, 3]; bx(0, 6 / 34, loco ? -LEN * 0.12 : 0, 0.058, 1 / 34, loco ? LEN * 0.76 : LEN * 0.96);   // Fensterband (Muster aus dem Schattierer)
+        if (!loco) { col = [0.50, 0.53, 0.58, 0]; for (const e of [-1, 1]) bx(0, 6 / 34, e * LEN * 0.49, 0.058, 1 / 34, LEN * 0.02); }
+        col = [0.20, 0.21, 0.24, 0]; bx(0, 7 / 34, 0, 0.056, 0.008, LEN, 0.82, 0.995);                                                // Dach
+        if (loco) { col = [0.10, 0.14, 0.26, 0]; bx(0, 0.150, LEN * 0.5 + 0.03, 0.054, 0.046, 0.06, 0.8, 0.35);                       // schräge Nase
+          col = [0.55, 0.75, 1.0, 1]; bx(0, 0.183, LEN * 0.5 + 0.012, 0.040, 0.012, 0.004);                                           // Frontscheibe, beleuchtet
+          col = [3, 2.8, 2.4, 1]; for (const e of [-1, 1]) bx(e * 0.017, 0.157, LEN * 0.5 + 0.058, 0.009, 0.007, 0.004); bx(0, 0.196, LEN * 0.5 + 0.03, 0.008, 0.006, 0.004);   // Spitzenlicht
+          col = [0.16, 0.17, 0.19, 0]; rod([0, 0.214, -0.05], [0, 0.236, 0.0], 0.0016); rod([0, 0.236, 0.0], [0, 0.236, 0.06], 0.0016); }   // Stromabnehmer
+        if (k === CARS) { col = [2.6, 0.2, 0.12, 1]; for (const e of [-1, 1]) bx(e * 0.018, 0.158, -LEN * 0.5 - 0.002, 0.008, 0.006, 0.004); } } }
+    const railN = V.length / 14 - railStart;
     const pa = gl.createVertexArray(); gl.bindVertexArray(pa); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); [[3, 0], [3, 12], [4, 24], [4, 40]].forEach(([c, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, 56, o); });
     const F = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, -1]], p = [], n = [];
     F.forEach((f) => { const u = f[0] ? [0, 1, 0] : [1, 0, 0], w = f[2] ? [0, 1, 0] : [0, 0, 1]; [[-1, -1], [1, -1], [-1, 1], [-1, 1], [1, -1], [1, 1]].forEach(([a, d]) => { for (let i = 0; i < 3; i++) p.push((f[i] + u[i] * a + w[i] * d) * 0.5); n.push(...f); }); });
@@ -350,7 +371,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const ca = vao([[new Float32Array(cp), 3], [new Float32Array(cn), 3]]); gl.bindVertexArray(ca); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cu), gl.STATIC_DRAW); gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 1, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(BR), gl.STATIC_DRAW);
     for (let i = 0; i < 3; i++) { gl.enableVertexAttribArray(2 + i); gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(2 + i, 1); }
     const da = gl.createVertexArray(); gl.bindVertexArray(da); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.STATIC_DRAW); [[3, 0], [4, 12], [4, 28]].forEach(([c, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, 44, o); }); gl.bindVertexArray(null);
-    return { a, n: p.length / 3, m: B.length / 12, ca, cn: cp.length / 3, cm: BR.length / 12, da, dn: D.length / 11, pa, pn: V.length / 14, move: MOVE }; })();
+    return { a, n: p.length / 3, m: B.length / 12, ca, cn: cp.length / 3, cm: BR.length / 12, da, dn: D.length / 11, pa, pn: railStart, rs: railStart, rn: railN, move: MOVE }; })();
   // Wald: Bäume nach Weg sortiert, damit nur der sichtbare Abschnitt gezeichnet wird
   const wood = (() => { let s = 97; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), N = small ? 11000 : 36000, A = []; for (let i = 0; i < N; i++) { const u = r(); A.push([(r() < 0.5 ? -1 : 1) * (2.2 + 13.5 * Math.pow(u, 1.35)), r() * L, 0.15 + r() * r() * 0.20, r()]); } A.sort((a, b) => a[1] - b[1]);
     const S = small ? 5 : 6, R = small ? [0, 0.24, 0.26, 0.6, 1] : [0, 0.235, 0.25, 0.485, 0.5, 0.735, 0.75, 1], p = []; for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < S; i++) { const a = i / S * Math.PI * 2, b = (i + 1) / S * Math.PI * 2, y0 = R[j], y1 = R[j + 1]; p.push(a, y0, 0, a, y1, 0, b, y0, 0, b, y0, 0, a, y1, 0, b, y1, 0); }
@@ -402,7 +423,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
   const wanted = () => "land3d" in body.dataset && !LIGHT.includes(body.dataset.theme);
 
   // ---- Kamera: Höhe, Blick und Weg je Kapitel ----
-  const KEY = [/* Höhe, Neigung, Weg */ [0.95, 0.045, 0], [0.62, 0.07, 7], [6.6, -0.10, 16], [2.3, -0.02, 27.0], [1.05, 0.03, 31.2],
+  const KEY = [/* Höhe, Neigung, Weg */ [0.95, 0.045, 0], [0.62, 0.05, 7, 0.13], [1.5, -0.03, 16, 0.15], [1.35, -0.02, 27.0, 0.08], [1.05, 0.03, 31.2],
     // Nach dem Hero bleibt der Blick auf der Stadt: die Kamera steigt über die ganze Seite hinweg nur langsam auf und zieht sich zurück, bis zum Sonnenaufgang am Schluss
     [1.2, 0.028, 31.0], [1.45, 0.02, 30.6], [1.8, 0.01, 30.2], [2.2, -0.005, 29.7], [2.7, -0.025, 29.1], [3.4, -0.045, 28.3], [4.2, -0.07, 27.5]];
   // Kamerafahrt ohne Halt: zwischen den Stützpunkten läuft eine durchgehende Kurve (monotone kubische Spline). Sie bremst nur dort,
@@ -425,14 +446,14 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     pg = 4 + (pg - 4) * 7 / SECS.length;   // die Fahrt hinter der Seite reicht immer bis zum Sonnenaufgang (Stand 11), egal wie viele Abschnitte es gibt
     return mix(fp, pg, sm(pg - 4, 0.12, 0.6)); };
   // Die Fahrt läuft im Film gleichmäßig durch (kein Vorauseilen und Warten mehr): der Film dauert rund 15 Sekunden
-  // Kurzfilm mit direktem Übergang: erst ein ruhiger Blick in die Berge, dann blendet das Bild kurz ab (DIP) und kommt in der Stadt wieder,
-  // wo die Kamera nur noch heranfährt. Der Weg durchs Tal entfällt. Die Texte laufen in ihrem eigenen Tempo weiter. Der Funke entfällt (SPARK).
-  const LEAD = 1, CUT = 0.62, END = 1.5, SPARK = false, eo = (t) => 1 - Math.pow(1 - clamp(t), 3),
-    warp = (p) => p >= 4 ? p : p < CUT ? p * 0.45 : 3.5 + 0.5 * eo((p - CUT) / (END - CUT)),
-    dip = (p) => p >= 4 ? 0 : Math.max(0, 1 - Math.abs(p - CUT) / 0.13);
+  // Zeitreise in rund neun Sekunden: die Kamera fährt in einem Zug von den Bergen durchs Tal in die Stadt (sanft an, sanft aus), dabei laufen
+  // Jahreszeiten und Tageszeit durch. Ein Zug überholt die Kamera am Anfang, zieht auf dem Viadukt voraus und fährt in die Stadt ein.
+  // Die Texte laufen in ihrem eigenen Tempo weiter. Der Funke entfällt (SPARK).
+  const LEAD = 1, CAM = 3.0, SPARK = false, warp = (p) => { if (p >= 4) return p; const u = Math.min(1, p / CAM); return 4 * u * u * u * (u * (u * 6 - 15) + 10); };
+  const trainZ = (p) => { const q = Math.min(p, 4); return at(q, 2) - 3.4 + 9.6 * sm(q, 0.05, 0.75) - 5.35 * sm(q, 3.0, 4); }, railX = (z) => 1.75;
 
   function render(p) {
-    size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1;
+    size(); colors(); const asp = W / H, C = [0, 0, 0]; const z = at(p, 2) + drift; C[2] = z; C[1] = at(p, 0) - smy * 0.35 + Math.sin(time * 0.31) * 0.035; const CZ = 0; C[0] = xc(z) + smx * 0.7 + Math.sin(time * 0.17) * 0.1 + 0.55 * sm(p, 0.3, 1) * (1 - sm(p, 3, 3.8));   // während der Fahrt rückt die Kamera zum Gleis
     const ahead = xc(z + 9) - xc(z), yaw = Math.atan2(ahead, 9) * 0.85 + smx * 0.07 + at(p, 3), pit = at(p, 1) - smy * 0.04 + (asp < 1 ? 0.02 : 0);
     const F = [Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)], Rr = [Math.cos(yaw), 0, -Math.sin(yaw)], U = [-Math.sin(yaw) * Math.sin(pit), Math.cos(pit), -Math.cos(yaw) * Math.sin(pit)];
     const ty = asp < 1 ? 0.62 : 0.46, tx = ty * asp, n = 0.08, f = 95, d3 = (a) => -(a[0] * C[0] + a[1] * C[1] + a[2] * C[2]);
@@ -441,15 +462,16 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     const day = year(p, 6), warm = year(p, 7), SUN = norm([year(p, 8), year(p, 9), 1 - 0.55 * sm(p, 1, 1.5) + 0.55 * sm(p, 2.1, 2.45)]), mk = sm(p, 1.2, 2.2), MOON = norm([mix(0.44, -0.075, mk), mix(0.40, 0.235, mk), 1]), live = sm(p, 3.3, 3.95), build = clamp((p - 2.35) / 1.15), st = window.imakioStory || {}, glow = st.auto || 0;
     const sp = [C[0] + F[0] * 6.2, C[1] + 1.75, C[2] + F[2] * 6.2]; let spk = (0.16 + 0.34 * glow + Math.max(sm(p, 0.35, 1) * (1 - sm(p, 1.35, 2)), 0) * 0.95) * (1 - day * 0.45) * (1 - sm(p, 2.6, 3.2) * 0.8) * (0.94 + 0.06 * Math.sin(time * 2.3)) * rise;
     if (sea && seaT > T1 * 0.55) { const q = sea.pos(seaT), k = sm(seaT, T1 * 0.55, T1 + 0.2) * (1 - sm(seaT, T3 - 0.9, T3 + 0.3)); sp[0] = mix(sp[0], q[0], k); sp[1] = mix(sp[1], Math.max(q[1], 0.35), k); sp[2] = mix(sp[2], q[2], k); spk = mix(spk, 1.5 + 1.2 * Math.exp(-Math.max(0, seaT - T1) * 2.2), k) * rise; }
+    const tz = trainZ(p); { const k = sm(p, 0.15, 0.6) * (1 - sm(p, 3.75, 4.05)), hz = tz + 0.9; sp[0] = mix(sp[0], xc(hz) + railX(hz), k); sp[1] = mix(sp[1], 0.42, k); sp[2] = mix(sp[2], hz, k); spk = mix(spk, 1.15 * rise, k * (1 - day * 0.55)); }   // das Licht im Tal reist mit der Lok
     const SNOW = year(p, 1), GRASS = year(p, 2), LEAF = year(p, 3), BARE = year(p, 4), BLOOM = year(p, 5);
     // gemeinsame Werte
     const set = (g, flip) => { gl.useProgram(g.p); const u = g.u; gl.uniform3fv(u.uAcc, acc); gl.uniform3fv(u.uMoon, MOON); gl.uniform3fv(u.uSun, SUN); gl.uniform1f(u.uDawn, day); gl.uniform1f(u.uCz, CZ); gl.uniform1f(u.uAur, 1 + 1.6 * sm(p, 5.3, 6) * (1 - sm(p, 6.4, 7.3))); gl.uniform1f(u.uWarm, warm); gl.uniform1f(u.uTown, build * (1 - day) * 0.55); gl.uniform1f(u.uMR, mix(0.99955, 0.99925, mk)); gl.uniform1f(u.uSnow, SNOW); gl.uniform3fv(u.uGrass, GRASS); gl.uniform3fv(u.uLeaf, LEAF); gl.uniform1f(u.uBare, BARE); gl.uniform1f(u.uBloom, BLOOM); gl.uniform1f(u.uRise, rise); gl.uniform1f(u.uBuild, build); gl.uniform1f(u.uT, time); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uStars, Math.max(0, 1 - day * 1.8) * (1 + 0.9 * sm(p, 6.3, 7) * (1 - sm(p, 7.4, 8.2))));
-      gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uC, C); gl.uniform3fv(u.uSpark, sp); gl.uniform1f(u.uSp, spk); gl.uniform1f(u.uFlip, flip); gl.uniform1f(u.uClip, flip < 0 ? 1 : 0); };
+      gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3fv(u.uC, C); gl.uniform1f(u.uTrain, tz); gl.uniform3fv(u.uSpark, sp); gl.uniform1f(u.uSp, spk); gl.uniform1f(u.uFlip, flip); gl.uniform1f(u.uClip, flip < 0 ? 1 : 0); };
     const scene = (flip) => {
       set(P.land, flip); bind(0, tH, P.land.u.uH); bind(1, tB, P.land.u.uB); bind(2, tD, P.land.u.uD); gl.uniform1f(P.land.u.uRise, rise); gl.uniform1f(P.land.u.uBuild, build); const k0 = Math.floor(z / L);
       for (let k = k0; k <= k0 + 1; k++) { if (k * L - z > 78) continue; const g = flip > 0 && k === k0 ? hi : lo; gl.uniform1f(P.land.u.uZ, k * L); gl.bindVertexArray(g.a); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, 0); }
       if (rise > 0.98) { set(P.tree, flip); bind(0, tH, P.tree.u.uH); bind(1, tB, P.tree.u.uB); const far = flip < 0 ? 13 : 32; for (let k = k0; k <= k0 + 1; k++) { gl.uniform1f(P.tree.u.uZ, k * L); wood.draw(z - 1 - k * L, z + far - k * L); } }
-      if (build > 0) { set(P.prop, flip); gl.bindVertexArray(city.pa); gl.drawArrays(gl.TRIANGLES, 0, city.pn); }
+      if (build > 0 || rise > 0.98) { set(P.prop, flip); gl.bindVertexArray(city.pa); if (build > 0) gl.drawArrays(gl.TRIANGLES, 0, city.pn); if (rise > 0.98) gl.drawArrays(gl.TRIANGLES, city.rs, city.rn); }
       if (build > 0) { set(P.box, flip); gl.uniform1f(P.box.u.uBuild, build); gl.uniform1f(P.box.u.uLive, live); gl.bindVertexArray(city.a); gl.vertexAttrib1f(5, -9); gl.drawArraysInstanced(gl.TRIANGLES, 0, city.n, city.m); gl.bindVertexArray(city.ca); gl.drawArraysInstanced(gl.TRIANGLES, 0, city.cn, city.cm); }
       set(P.sky, flip); gl.uniform3fv(P.sky.u.uR, Rr); gl.uniform3fv(P.sky.u.uU, U); gl.uniform3fv(P.sky.u.uF, F); gl.uniform2f(P.sky.u.uTan, tx, ty); gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (build > 0) { set(P.dots, flip); gl.uniform1f(P.dots.u.uBuild, build); gl.uniform1f(P.dots.u.uPx, (flip < 0 ? R.mh : H) / (2 * ty) * 2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.bindVertexArray(city.da); gl.drawArrays(gl.POINTS, 0, city.dn); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(quad); } };
@@ -506,7 +528,7 @@ void main(){ vec3 c=texture(uX,v).rgb; vec3 g=textureLod(uY,v,2.5).rgb*.5+textur
     if (sea && (seaT += dt * 1.25) > T3 + 1.2) sea = null; body.classList.toggle("sea", !!sea && seaT < T3 - 0.6);
     const probe = ++frames === 12 || frames === 24 || frames % 240 === 0, t0 = probe ? performance.now() : 0;
     if (probe) gl.finish();
-    render(warp(shown)); { const d = dip(shown), o = (1 - d * d * (3 - 2 * d)).toFixed(3); if (cv.style.opacity !== o) { cv.style.transition = d > 0 ? "none" : ""; cv.style.opacity = o; } } if (!probe) return;
+    render(warp(shown)); if (!probe) return;
     // Echte Rechenzeit eines Bildes messen (nicht die Bildrate: verborgene oder gedrosselte Fenster sähen sonst wie schwache Grafik aus)
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const ms = performance.now() - t0; if (frames === 12) return;
     if (ms > 10 && q0 > 0.45) { q0 = Math.max(0.45, q0 * (ms > 24 ? 0.65 : 0.82)); frames = 12; }   // Ziel: unter 10 ms je Bild, damit die Fahrt auch auf schwächerer Grafik flüssig bleibt
